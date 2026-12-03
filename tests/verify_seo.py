@@ -47,6 +47,7 @@ for filename, data in PAGES.items():
     if filename == 'index.html':
         website = next(entry for entry in graph if entry['@type'] == 'WebSite')
         assert website['name'] == 'Sim Racing Ecuador' and website['url'] == BASE+'/'
+        assert 'alternateName' not in website
     else:
         assert len(re.findall(r'<nav class="seo-breadcrumb',text)) == 1, filename
         crumbs = next(entry for entry in graph if entry['@type'] == 'BreadcrumbList')['itemListElement']
