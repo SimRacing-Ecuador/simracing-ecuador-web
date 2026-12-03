@@ -13,6 +13,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://simracingec.com/"
 NAME = "Sim Racing Ecuador"
+# Así, junto, se llama la marca en su Perfil de Empresa de Google, Instagram y Facebook.
+# Google usa alternateName como respaldo cuando no confía en el nombre principal: sin él,
+# la web y esos perfiles parecen dos negocios distintos.
+ALT_NAME = "SimRacing Ecuador"
 VERIFY = "Gu_d4Ptti0s6A-qwPAxk8G0DzkrN6_cwcLYZ2DY35jA"
 START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 
@@ -47,13 +51,13 @@ def render_pages(script_versions):
         if filename == "index.html":
             tags.append(f'<meta name="google-site-verification" content="{VERIFY}" />')
             graph.extend([
-                {'@type': 'WebSite', '@id': BASE+'#website', 'url': BASE, 'name': NAME, 'inLanguage': 'es-EC', 'publisher': {'@id':BASE+'#organization'}},
-                {'@type':'Store','@id':BASE+'#organization','name':NAME,'url':BASE,'logo':BASE+'brand-logo.png',
+                {'@type': 'WebSite', '@id': BASE+'#website', 'url': BASE, 'name': NAME, 'alternateName': ALT_NAME, 'inLanguage': 'es-EC', 'publisher': {'@id':BASE+'#organization'}},
+                {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAME,'url':BASE,'logo':BASE+'brand-logo.png',
                  'image': BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
                  'telephone':'+593989019836','areaServed':{'@type':'Country','name':'Ecuador'},
                  'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro 40-348','addressLocality':'Quito','postalCode':'170513','addressCountry':'EC'},
                  'currenciesAccepted':'USD',
-                 'sameAs':['https://www.instagram.com/SimRacingEcuador/','https://www.facebook.com/simracingecuador','https://www.tiktok.com/@simracingec']}])
+                 'sameAs':['https://www.instagram.com/SimRacingEcuador/','https://www.facebook.com/simracingec','https://www.tiktok.com/@simracingec']}])
         crumbs = [{'@type':'ListItem','position':1,'name':'Inicio','item':BASE}]
         if 'item_id' in data:
             crumbs.append({'@type':'ListItem','position':2,'name':'Productos','item':BASE+'productos'})
