@@ -47,7 +47,12 @@ for filename, data in PAGES.items():
     if filename == 'index.html':
         website = next(entry for entry in graph if entry['@type'] == 'WebSite')
         assert website['name'] == 'Sim Racing Ecuador' and website['url'] == BASE+'/'
-        assert 'alternateName' not in website
+        # Un solo alias: la grafía de los perfiles de la marca (Google, Instagram, Facebook).
+        assert website.get('alternateName') == 'SimRacing Ecuador', website.get('alternateName')
+        store = next(entry for entry in graph if entry['@type'] == 'Store')
+        assert store.get('alternateName') == 'SimRacing Ecuador'
+        # /simracingecuador no existe en Facebook; la página real es /simracingec.
+        assert 'https://www.facebook.com/simracingec' in store['sameAs'], store['sameAs']
     else:
         assert len(re.findall(r'<nav class="seo-breadcrumb',text)) == 1, filename
         crumbs = next(entry for entry in graph if entry['@type'] == 'BreadcrumbList')['itemListElement']
