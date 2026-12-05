@@ -1,0 +1,37 @@
+# Sim Racing Ecuador: auditoría SEO, 5 de diciembre de 2026
+
+Ninguna web puede garantizar el primer puesto en todos los buscadores. Esta revisión deja el sitio sin bloqueos técnicos, con contenido que responde a lo que la gente busca sobre simracing en Ecuador y con datos estructurados que los buscadores y asistentes de IA pueden leer. El resto depende de señales externas: ficha de Google, reseñas y enlaces, detalladas al final.
+
+## Diagnóstico
+
+| Área | Estado previo | Corrección |
+|---|---|---|
+| Enlaces internos | 96 enlaces a `*.html`, que Cloudflare redirige con 308 a la URL limpia | Todos apuntan a la canónica (`/productos`, `/#setups`…); la prueba lo impide en adelante |
+| Contenido | Portada con lemas, sin "simulador de carreras", PS5, Xbox, Guayaquil o Cuenca; R5 con 247 palabras | FAQ visible en portada (6 preguntas), catálogo (3) y cada ficha (3) con datos ya publicados en las fichas |
+| Cobertura de búsquedas | Sin página para consultas informativas ("cómo armar un simulador", "cuánto cuesta") | Nueva guía pilar `/guia-simracing-ecuador`, enlazada desde el pie de todas las páginas, la FAQ y el catálogo |
+| H1 del catálogo | "Elige tu punto de pista" (sin palabra clave) | "Simracing en Ecuador" |
+| Titles y descriptions | Sin precio, plataforma ni envío | Precio, plataforma (PS5/Xbox/PC) y "envíos a todo Ecuador"; 52–69 y 132–149 caracteres |
+| Product / Offer | Retirado en la PR #19 porque Product sin oferta no es apto | Product con Offer: precio publicado en USD, vendedor y área. Sin stock, SKU, GTIN ni reseñas, que no están verificados |
+| FAQPage | No existía | Generada desde las preguntas visibles (`<section data-faq>`); la prueba exige que coincidan |
+| Store | Dirección y teléfono | + coordenadas y enlace de la ficha de Maps, región, rango de precios, contacto comercial, catálogo |
+| Catálogo | CollectionPage sin lista | ItemList con las siete fichas |
+| Idioma | `lang="es"` | `lang="es-EC"`, señal de país para Bing |
+| IA generativa | Sin resumen | `/llms.txt` generado del mismo inventario |
+| IndexNow | Sin clave | Clave en la raíz y `tools/indexnow.py` para avisar a Bing, Yandex, Seznam y Naver tras cada despliegue |
+
+Los rich results de FAQ en Google solo se muestran hoy para sitios gubernamentales y de salud. El contenido visible sigue sirviendo para posicionar consultas largas y para que Bing y los asistentes de IA citen respuestas. El marcado Product con Offer hace la página apta para mostrar el precio en el resultado; Google decide si lo muestra. Search Console puede avisar de campos recomendados que faltan (`availability`, envío, devoluciones): no son errores y solo deben añadirse cuando el negocio los confirme.
+
+## Después de publicar
+
+1. En Search Console: reenviar `sitemap.xml`, inspeccionar `/guia-simracing-ecuador` y `/` y solicitar indexación una vez. Revisar Mejoras → Fragmentos de producto en 3–7 días.
+2. Ejecutar `python3 tools/indexnow.py` cuando la clave responda en producción.
+3. Bing Webmaster Tools: importar la propiedad desde Search Console (sin código nuevo). Bing alimenta DuckDuckGo, Yahoo, Ecosia y la búsqueda de ChatGPT y Copilot.
+
+## Acciones fuera del repositorio, por impacto
+
+1. **Perfil de Empresa de Google** (la mayor palanca para "sim racing Quito" y el mapa): conseguir la administración de la ficha "SimRacing Ecuador", añadir `https://simracingec.com/`, categoría principal "Tienda de videojuegos" o "Tienda de electrónica", horario con cita, fotos reales de la tienda y productos. Separarla definitivamente de "Racing Hobbies".
+2. **Reseñas**: pedir reseña en Google a cada cliente tras la entrega. El volumen y la frecuencia de reseñas pesan en el paquete local.
+3. **`www` → raíz**: `https://www.simracingec.com/` sigue respondiendo 200. Crear en Cloudflare una regla de redirección 301 (`www.simracingec.com/*` → `https://simracingec.com/${1}`, conservando la consulta).
+4. **Enlaces**: la nota de Expreso sobre la comunidad de SIM Racing Ecuador, ANETA, organizadores de torneos (Panam GP Virtual, Torneo Nacional de SIM Racing) y comunidades en Facebook o Discord. Pedir que enlacen a `https://simracingec.com/` o a la guía.
+5. **Coherencia NAP**: el mismo nombre, dirección y teléfono (098 901 9836) en Instagram, Facebook, TikTok, Maps y directorios ecuatorianos.
+6. **Contenido continuo**: una guía al mes basada en preguntas reales de WhatsApp (por ejemplo, mejor volante para PS5, cómo configurar MOZA Pit House, torneos en Ecuador). Añadir cada una a `seo-pages.json` y regenerar.

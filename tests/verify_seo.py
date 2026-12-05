@@ -50,6 +50,7 @@ for filename, data in PAGES.items():
         # Un solo alias: la grafía de los perfiles de la marca (Google, Instagram, Facebook).
         assert website.get('alternateName') == 'SimRacing Ecuador', website.get('alternateName')
         store = next(entry for entry in graph if entry['@type'] == 'Store')
+        assert store['address']['addressLocality'] == 'Quito' and store['geo']['latitude'] < 0 and store['telephone'] == '+593989019836'
         assert store.get('alternateName') == 'SimRacing Ecuador'
         # /simracingecuador no existe en Facebook; la página real es /simracingec.
         assert 'https://www.facebook.com/simracingec' in store['sameAs'], store['sameAs']
@@ -57,11 +58,35 @@ for filename, data in PAGES.items():
         assert len(re.findall(r'<nav class="seo-breadcrumb',text)) == 1, filename
         crumbs = next(entry for entry in graph if entry['@type'] == 'BreadcrumbList')['itemListElement']
         assert crumbs[-1]['item'] == BASE+route
+    assert '<html lang="es-EC"' in text, (filename, 'document language must signal Spanish for Ecuador')
+    # Internal links must point at the canonical route, not at a URL that redirects (308).
+    assert not re.search(r'href="/?[a-z0-9-]+\.html', text), (filename, 'internal link to a redirecting .html URL')
+    title_text = re.search(r'<title>(.*?)</title>', text)[1]; description = re.search(r'<meta name="description" content="([^"]+)"', text)[1]
+    assert len(title_text) <= 70 and 70 <= len(description) <= 160, (filename, len(title_text), len(description))
     if 'item_id' in data:
         page = next(entry for entry in graph if entry['@type'] == 'ItemPage')
-        assert not any(entry['@type'] == 'Product' for entry in graph), 'Do not emit incomplete Google Product snippets without verified offers/reviews'
-        assert not any(key in page for key in ['offers', 'aggregateRating', 'review', 'gtin', 'sku'])
+        product = next(entry for entry in graph if entry['@type'] == 'Product')
+        assert page['mainEntity'] == {'@id': product['@id']}
+        offer = product['offers']
+        # The offer must repeat the price the visitor sees; never invent stock, SKU, GTIN or reviews.
+        assert offer['priceCurrency'] == 'USD' and float(offer['price']) == data['price'], (filename, offer)
+        assert '$'+f"{data['price']:,}".replace(',', '.') in text, (filename, 'offer price must be visible on the page')
+        assert not any(key in product for key in ['aggregateRating', 'review', 'gtin', 'sku']) and 'availability' not in offer
         assert data['name'].split()[0].lower() in text.lower()
+    else:
+        assert not any(entry['@type'] == 'Product' for entry in graph), filename
+    # FAQPage only mirrors questions that are visible in a <section data-faq>.
+    visible = re.findall(r'<section\b[^>]*data-faq[^>]*>[\s\S]*?</section>', text)
+    faq = [entry for entry in graph if entry['@type'] == 'FAQPage']
+    if visible:
+        questions = [q['name'] for q in faq[0]['mainEntity']]
+        shown = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', q)).strip() for block in visible for q in re.findall(r'<h3\b[^>]*>([\s\S]*?)</h3>', block)]
+        assert len(faq) == 1 and questions == shown and len(questions) >= 3, (filename, questions, shown)
+    else:
+        assert not faq, (filename, 'FAQPage without visible questions')
+    if 'article' in data:
+        article = next(entry for entry in graph if entry['@type'] == 'Article')
+        assert article['datePublished'] == data['article']['published'] and article['headline'] in text
     for image in parser.images:
         assert image.get('width') and image.get('height'), (filename, image)
         assert (ROOT/unquote(image['src'].split('?')[0].lstrip('/'))).exists(), (filename, image['src'])
@@ -101,4 +126,9 @@ for filename, data in PAGES.items():
 assert 'lastmod' not in (ROOT/'sitemap.xml').read_text()
 assert 'Sitemap: '+BASE+'/sitemap.xml' in (ROOT/'robots.txt').read_text()
 assert 'noindex' in (ROOT/'404.html').read_text()
+keys = [p for p in ROOT.glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}\.txt', p.name)]
+assert len(keys) == 1 and keys[0].read_text() == keys[0].stem, 'IndexNow key file must contain its own name'
+llms = (ROOT/'llms.txt').read_text()
+for filename, data in PAGES.items():
+    if 'price' in data: assert BASE+'/'+filename[:-5] in llms, (filename, 'missing from llms.txt')
 print(f'PASS: SEO inventory, canonical URLs, structured data, headings, images and links ({len(PAGES)} pages)')

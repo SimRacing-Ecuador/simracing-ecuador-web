@@ -12,13 +12,13 @@ async (page) => {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       for (const origin of ['productos', 'moza-r9-kit']) {
-        await page.goto(base + '/' + origin + '.html');
+        await page.goto(base + '/' + origin);
         if (width <= 960) {
           await page.locator('#menu-toggle').click();
           await page.waitForFunction(() => document.activeElement === document.querySelector('#site-nav a'));
         }
         await Promise.all([
-          page.waitForURL('**/index.html#comunidad'),
+          page.waitForURL(url => url.pathname === '/' && url.hash === '#comunidad'),
           page.locator('#site-nav a').filter({ hasText: 'Asesoría' }).click()
         ]);
         await page.evaluate(() => document.fonts.ready);
