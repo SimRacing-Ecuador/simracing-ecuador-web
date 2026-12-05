@@ -44,3 +44,14 @@ Los rich results de FAQ en Google solo se muestran hoy para sitios gubernamental
 - Search Console: sitemap reenviado, leído el mismo día, «Correcto», 11 páginas descubiertas. Indexación solicitada para `/guia-simracing-ecuador`; la portada ya estaba indexada y la cuota diaria de solicitudes se agotó.
 - IndexNow: HTTP 202 para las 11 URLs.
 - Pendiente en Cloudflare (requiere la cuenta del proyecto): redirección 301 de `www.simracingec.com` a la raíz y cancelar la vista previa atascada de `seo/posicionamiento-integral` si sigue en la lista.
+
+## Línea base de posiciones (Google Ecuador, 5-12-2026, sin personalización)
+
+Medida antes de que Google vuelva a rastrear los cambios: todavía muestra el title anterior.
+
+| Búsqueda | Posiciones de la marca | Competidores por delante |
+|---|---|---|
+| sim racing ecuador | 1 Instagram · **2 simracingec.com** · 3 Facebook | Ninguno |
+| simuladores de carreras ecuador | 1 Instagram · 2 Facebook · **4 simracingec.com** | 3 nomadaware.com.ec (página dedicada "simulador de carreras Ecuador") |
+
+Otros dominios que aparecen: pcgaming.com.ec, andesracing.com (academia), fdrive.com.ec, MercadoLibre. Repetir esta medición en 2–4 semanas: el nuevo title de la portada y la guía apuntan a "simuladores de carreras".
