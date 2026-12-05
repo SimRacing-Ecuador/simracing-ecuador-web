@@ -35,3 +35,12 @@ Los rich results de FAQ en Google solo se muestran hoy para sitios gubernamental
 4. **Enlaces**: la nota de Expreso sobre la comunidad de SIM Racing Ecuador, ANETA, organizadores de torneos (Panam GP Virtual, Torneo Nacional de SIM Racing) y comunidades en Facebook o Discord. Pedir que enlacen a `https://simracingec.com/` o a la guía.
 5. **Coherencia NAP**: el mismo nombre, dirección y teléfono (098 901 9836) en Instagram, Facebook, TikTok, Maps y directorios ecuatorianos.
 6. **Contenido continuo**: una guía al mes basada en preguntas reales de WhatsApp (por ejemplo, mejor volante para PS5, cómo configurar MOZA Pit House, torneos en Ecuador). Añadir cada una a `seo-pages.json` y regenerar.
+
+## Publicación comprobada (5 de diciembre de 2026)
+
+- La vista previa del PR #32 quedó atascada en Cloudflare y bloqueó la cola. Un push nuevo a `main` (`0dc5615`) disparó el despliegue de producción, que terminó con éxito. El push siguiente (`5b0c497`) también se desplegó solo: la integración GitHub → Cloudflare Pages funciona.
+- Las 11 páginas de producción coinciden byte a byte con el repositorio. `sitemap.xml`, `robots.txt`, `llms.txt` y la clave IndexNow responden 200 con su tipo correcto; las rutas desconocidas, 404; las URLs `.html`, 308 a la canónica.
+- Prueba de resultados enriquecidos de Google sobre `/moza-r3`: 3 elementos válidos (fragmentos de producto, fichas de comerciante y rutas de exploración). Los avisos no críticos son campos sin verificar (stock, envío, devoluciones).
+- Search Console: sitemap reenviado, leído el mismo día, «Correcto», 11 páginas descubiertas. Indexación solicitada para `/guia-simracing-ecuador`; la portada ya estaba indexada y la cuota diaria de solicitudes se agotó.
+- IndexNow: HTTP 202 para las 11 URLs.
+- Pendiente en Cloudflare (requiere la cuenta del proyecto): redirección 301 de `www.simracingec.com` a la raíz y cancelar la vista previa atascada de `seo/posicionamiento-integral` si sigue en la lista.
