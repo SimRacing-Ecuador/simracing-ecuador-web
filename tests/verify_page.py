@@ -72,7 +72,7 @@ for name, markup in pages.items():
     for link in ("https://www.instagram.com/SimRacingEcuador/", "https://www.tiktok.com/@simracingec", "https://wa.me/593989019836"):
         require(link in markup, f"Missing contact link on {name}: {link}")
     require('aria-controls="site-nav"' in markup and "aria-expanded" in markup, f"Mobile menu must expose aria state on {name}")
-    require('href="productos.html"' in markup, f"Main navigation must link to products on {name}")
+    require('href="/productos"' in markup, f"Main navigation must link to products on {name}")
     for tag in re.findall(r"<img\b[^>]*>", markup):
         require("alt=" in tag, f"Image without alt on {name}: {tag}")
         require('decoding="async"' in tag, f"Image without async decoding on {name}: {tag}")
@@ -101,7 +101,7 @@ for hook in ('class="hero-canvas"', 'class="marquee-band"', 'class="setups-track
     require(hook in html, f"Missing scrollytelling markup: {hook}")
 for category in ("Volantes", "Cockpits", "Accesorios"):
     require(category in html, f"Missing home product category: {category}")
-for link in ("productos.html#volantes-pedales", "productos.html#cockpits", "productos.html#accesorios", "moza-r3.html"):
+for link in ("/productos#volantes-pedales", "/productos#cockpits", "/productos#accesorios", "/moza-r3"):
     require(link in html, f"Missing home link: {link}")
 require('href="#setups"' in html and "Ver productos" in html, "Home product CTA must point to the setups section")
 require("https://wa.me/593989019836?text=Hola%2C%20quiero%20cotizar%20un%20simulador" in html, "Home quote CTA must point to WhatsApp")
@@ -117,9 +117,9 @@ for section in ('id="cockpits"', 'id="volantes-pedales"', 'id="accesorios"'):
 require('src="optimized/cockpit-silla-hero.webp"' in products, "Catalog hero must feature the cockpit pro image")
 require('alt="Cockpit Pro plegable con silla para simulación de carreras"' in products, "Catalog hero must describe the cockpit pro image")
 require(re.search(r'href="#cockpits"[^>]*>Ver cockpits', products) is not None, "Catalog hero CTA must point to the cockpit section")
-for link in ("simulador-tripode.html", "cockpit-con-silla.html", "moza-r3.html", "moza-r5.html", "moza-r9-kit.html", "moza-r12-kit.html"):
+for link in ("/simulador-tripode", "/cockpit-con-silla", "/moza-r3", "/moza-r5", "/moza-r9-kit", "/moza-r12-kit"):
     require(f'href="{link}"' in products, f"Missing catalog link: {link}")
-require('control-row-link" href="moza-r3.html"' in products, "MOZA R3 must open its own detail page from the catalog row")
+require('control-row-link" href="/moza-r3"' in products, "MOZA R3 must open its own detail page from the catalog row")
 require("https://wa.me/593989019836?text=Hola%2C%20quiero%20consultar%20la%20disponibilidad%20del%20cockpit%20con%20silla" in products,
         "Chair cockpit availability must link to WhatsApp")
 require(re.search(r'(?s)<article class="cockpit-feature cockpit-feature-chair">.*?<h3>Cockpit con silla</h3>.*?\$350', products) is not None, "Chair cockpit must show $350")
@@ -139,7 +139,7 @@ for product in ("simulador%20tipo%20tr%C3%ADpode", "volante%20Logitech%20G29"):
     require(f"disponibilidad%20del%20{product}" in products, f"Catalog availability link missing for {product}")
 require("disponibilidad%20del%20MOZA%20R3" in r3, "MOZA R3 availability must link to WhatsApp")
 require("disponibilidad%20del%20MOZA%20R5" in r5, "MOZA R5 availability must link to WhatsApp")
-require('index.html#comunidad"><span class="nav-index">03</span><span class="nav-label">Comunidad' not in "".join(pages.values()),
+require('/#comunidad"><span class="nav-index">03</span><span class="nav-label">Comunidad' not in "".join(pages.values()),
         "Navigation must not label the home CTA section as 'Comunidad'")
 
 # ---- Product sheets ---------------------------------------------------------
@@ -173,7 +173,7 @@ for detail in ("youtube.com/embed/IKJ4k8QA4Hk", "sandbox=", "900 grados de giro 
     require(detail in g29, f"Missing Logitech G29 detail: {detail}")
 for asset in ("bundle", "driver", "wheel-detail", "pedals", "wheel"):
     require(f"optimized/logitech-g29-{asset}.webp" in g29, f"Missing Logitech G29 asset: {asset}")
-require('href="logitech-g29.html"' in products, "Logitech G29 must open its own detail page from the catalog")
+require('href="/logitech-g29"' in products, "Logitech G29 must open its own detail page from the catalog")
 require("$375" in products, "Logitech G29 catalog price must be $375")
 require("$375" in g29, "Logitech G29 detail page price must be $375")
 require(re.search(r"\.g29-spec-heading figure \{[^}]*aspect-ratio:\s*1\s*/\s*1", css) is not None,

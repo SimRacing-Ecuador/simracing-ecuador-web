@@ -19,6 +19,28 @@ NAME = "Sim Racing Ecuador"
 ALT_NAME = "SimRacing Ecuador"
 VERIFY = "Gu_d4Ptti0s6A-qwPAxk8G0DzkrN6_cwcLYZ2DY35jA"
 START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
+# Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).
+GEO = {'@type': 'GeoCoordinates', 'latitude': -0.1675966, 'longitude': -78.4691482}
+MAPS = json.loads((ROOT / 'docs/seo/local-business-verified.json').read_text())['maps_url']
+
+
+def plain(fragment):
+    """Visible text of an HTML fragment, whitespace collapsed."""
+    text = re.sub(r'<[^>]+>', '', re.sub(r'<br\s*/?>', ' ', fragment))
+    return re.sub(r'\s+', ' ', html.unescape(text)).strip()
+
+
+def visible_faq(source):
+    """FAQPage entries taken from the questions actually shown in <section data-faq>."""
+    entries = []
+    for section in re.findall(r'<section\b[^>]*\bdata-faq\b[^>]*>([\s\S]*?)</section>', source):
+        for article in re.findall(r'<article\b[^>]*>([\s\S]*?)</article>', section):
+            question = re.search(r'<h3\b[^>]*>([\s\S]*?)</h3>', article)
+            answer = ' '.join(plain(p) for p in re.findall(r'<p\b[^>]*>([\s\S]*?)</p>', article))
+            if question and answer:
+                entries.append({'@type': 'Question', 'name': plain(question[1]),
+                                'acceptedAnswer': {'@type': 'Answer', 'text': answer}})
+    return entries
 
 
 def render_pages(script_versions):
@@ -37,11 +59,13 @@ def render_pages(script_versions):
         source = re.sub(r'<meta name="robots"[^>]*>\s*', '', source)
         source = re.sub(r'<link rel="canonical"[^>]*>\s*', '', source)
         source = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>\s*', '', source)
+        # Bing y otros buscadores usan el idioma del documento como señal de país.
+        source = re.sub(r'<html lang="[^"]*"', '<html lang="es-EC"', source, count=1)
         image = BASE + ("social-logo.png" if filename == "index.html" else data['image'])
         esc = lambda value: html.escape(value, quote=True)
         tags = [START, f'<title>{esc(data["title"])}</title>', f'<meta name="description" content="{esc(data["description"])}" />',
                 f'<link rel="canonical" href="{url}" />', '<meta name="robots" content="index, follow, max-image-preview:large" />',
-                '<meta property="og:locale" content="es_EC" />', f'<meta property="og:type" content="{"product" if "item_id" in data else "website"}" />',
+                '<meta property="og:locale" content="es_EC" />', f'<meta property="og:type" content="{"product" if "item_id" in data else "article" if "article" in data else "website"}" />',
                 f'<meta property="og:site_name" content="{NAME}" />', f'<meta property="og:title" content="{esc(data["title"])}" />',
                 f'<meta property="og:description" content="{esc(data["description"])}" />', f'<meta property="og:url" content="{url}" />',
                 f'<meta property="og:image" content="{esc(image)}" />', f'<meta property="og:image:alt" content="{esc(NAME if filename == "index.html" else data["name"])}" />',
@@ -55,22 +79,45 @@ def render_pages(script_versions):
                 {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAME,'url':BASE,'logo':BASE+'brand-logo.png',
                  'image': BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
                  'telephone':'+593989019836','areaServed':{'@type':'Country','name':'Ecuador'},
-                 'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro 40-348','addressLocality':'Quito','postalCode':'170513','addressCountry':'EC'},
-                 'currenciesAccepted':'USD',
+                 'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro 40-348','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
+                 'geo':GEO,'hasMap':MAPS,'currenciesAccepted':'USD',
+                 'priceRange':'USD '+f"{min(p['price'] for p in pages.values() if 'price' in p)}–{max(p['price'] for p in pages.values() if 'price' in p):,}".replace(',', '.'),
+                 'contactPoint':{'@type':'ContactPoint','telephone':'+593989019836','contactType':'sales','areaServed':'EC','availableLanguage':'es'},
+                 'knowsAbout':['Simracing','Simuladores de carreras','Volantes Direct Drive','Cockpits para simulación','Simulación de vuelo'],
+                 'hasOfferCatalog':{'@type':'OfferCatalog','name':'Catálogo de simracing en Ecuador','url':BASE+'productos'},
                  'sameAs':['https://www.instagram.com/SimRacingEcuador/','https://www.facebook.com/simracingec','https://www.tiktok.com/@simracingec']}])
         crumbs = [{'@type':'ListItem','position':1,'name':'Inicio','item':BASE}]
         if 'item_id' in data:
             crumbs.append({'@type':'ListItem','position':2,'name':'Productos','item':BASE+'productos'})
-            # Google Product snippets require an Offer or reviews. Stock is unconfirmed;
-            # describe the factual detail page as ItemPage until an offer can be verified.
+            # The published USD price is a real offer. Stock, SKU, GTIN and reviews are not
+            # verified, so they are left out instead of invented.
+            product = {'@type':'Product','@id':url+'#product','name':data['name'],'url':url,'description':data['description'],
+                       'image':image,'category':data['category'],'mainEntityOfPage':{'@id':url+'#page'},
+                       'offers':{'@type':'Offer','url':url,'price':f"{data['price']:.2f}",'priceCurrency':'USD',
+                                 'seller':{'@id':BASE+'#organization'},'areaServed':{'@type':'Country','name':'Ecuador'}}}
+            if data.get('brand'): product['brand'] = {'@type':'Brand','name':data['brand']}
+            graph.append(product)
         if filename != 'index.html':
             crumbs.append({'@type':'ListItem','position':len(crumbs)+1,'name':data['name'],'item':url})
             graph.append({'@type':'BreadcrumbList','@id':url+'#breadcrumbs','itemListElement':crumbs})
             source = re.sub(r'<nav class="seo-breadcrumb\b[^\"]*"[\s\S]*?</nav>\s*', '', source)
             links = ' <span aria-hidden="true">/</span> '.join(f'<a href="{c["item"].replace(BASE, "/")}">{esc(c["name"])}</a>' if c != crumbs[-1] else f'<span aria-current="page">{esc(c["name"])}</span>' for c in crumbs)
             source = re.sub(r'(<main\b[^>]*>)\s*', r'\1\n<nav class="seo-breadcrumb shell" aria-label="Ruta de navegación">'+links+'</nav>\n', source, count=1)
-        graph.append({'@type':'CollectionPage' if filename=='productos.html' else 'ItemPage' if 'item_id' in data else 'WebPage','@id':url+'#page','url':url,'name':data['title'],'description':data['description'],
-                      'image':image,'inLanguage':'es-EC','isPartOf':{'@id':BASE+'#website'}})
+        page = {'@type':'CollectionPage' if filename=='productos.html' else 'ItemPage' if 'item_id' in data else 'WebPage','@id':url+'#page','url':url,'name':data['title'],'description':data['description'],
+                'image':image,'inLanguage':'es-EC','isPartOf':{'@id':BASE+'#website'},'about':{'@id':BASE+'#organization'}}
+        if 'item_id' in data: page['mainEntity'] = {'@id':url+'#product'}
+        if filename == 'productos.html':
+            items = [(name, details) for name, details in pages.items() if 'item_id' in details]
+            page['mainEntity'] = {'@type':'ItemList','numberOfItems':len(items),'itemListElement':[
+                {'@type':'ListItem','position':i+1,'url':BASE+name[:-5],'name':details['name']} for i, (name, details) in enumerate(items)]}
+        graph.append(page)
+        if 'article' in data:
+            article = data['article']
+            graph.append({'@type':'Article','@id':url+'#article','headline':article['headline'],'description':data['description'],'image':image,
+                          'datePublished':article['published'],'dateModified':article.get('modified', article['published']),'inLanguage':'es-EC',
+                          'author':{'@id':BASE+'#organization'},'publisher':{'@id':BASE+'#organization'},'mainEntityOfPage':{'@id':url+'#page'}})
+        faq = visible_faq(source)
+        if faq: graph.append({'@type':'FAQPage','@id':url+'#faq','url':url,'inLanguage':'es-EC','mainEntity':faq})
         tags += ['<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')+'</script>', END]
         source = re.sub(r'\s*</head>', '\n'+'\n'.join(tags)+'\n</head>', source, count=1)
         output[filename] = source
@@ -108,6 +155,20 @@ def main():
         sitemap_entries.append(entry+'  </url>\n')
     output['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+''.join(sitemap_entries)+'</urlset>\n'
     output['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: '+BASE+'sitemap.xml\n'
+    # Resumen para asistentes de IA (llmstxt.org), generado del mismo inventario publicado.
+    lines = [f'# {NAME}', '', f'> Tienda y asesoría de simracing en Ecuador ({ALT_NAME}): volantes, pedales, cockpits y simuladores de carreras. '
+             'Tienda física en Quito (Av. Eloy Alfaro 40-348, atención con cita previa) y envíos a todo el Ecuador. '
+             'Precios publicados en USD. Contacto: WhatsApp y teléfono +593 98 901 9836.', '', '## Productos', '']
+    for filename, details in data.items():
+        if 'price' in details:
+            lines.append(f"- [{details['name']}]({BASE}{filename[:-5]}): ${details['price']:,}".replace(',', '.')+f" USD. {details['description']}")
+    lines += ['', '## Guías y catálogo', '']
+    for filename, details in data.items():
+        if 'price' not in details and filename not in ('index.html', 'privacidad.html'):
+            lines.append(f"- [{details['name']}]({BASE}{filename[:-5]}): {details['description']}")
+    lines += ['', '## Optional', '', f"- [Privacidad y cookies]({BASE}privacidad)", f'- [Instagram](https://www.instagram.com/SimRacingEcuador/)',
+              '- [Facebook](https://www.facebook.com/simracingec)', '- [TikTok](https://www.tiktok.com/@simracingec)', '']
+    output['llms.txt'] = '\n'.join(lines)
     stale = []
     for name, content in output.items():
         path = ROOT/name
