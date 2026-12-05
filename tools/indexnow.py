@@ -14,6 +14,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = 'simracingec.com'
+# Cloudflare rechaza el User-Agent por defecto de urllib (403).
+HEADERS = {'User-Agent': 'simracingec-indexnow/1.0'}
 
 
 def main():
@@ -29,11 +31,11 @@ def main():
     payload = {'host': HOST, 'key': key, 'keyLocation': f'https://{HOST}/{key}.txt', 'urlList': urls}
     if dry_run:
         print(json.dumps(payload, indent=2)); return 0
-    live = urllib.request.urlopen(payload['keyLocation'], timeout=20).read().decode().strip()
+    live = urllib.request.urlopen(urllib.request.Request(payload['keyLocation'], headers=HEADERS), timeout=20).read().decode().strip()
     if live != key:
         print('The key file is not live yet; deploy first.'); return 1
     request = urllib.request.Request('https://api.indexnow.org/indexnow', data=json.dumps(payload).encode(),
-                                     headers={'Content-Type': 'application/json; charset=utf-8'})
+                                     headers={**HEADERS, 'Content-Type': 'application/json; charset=utf-8'})
     with urllib.request.urlopen(request, timeout=30) as response:
         print(f'IndexNow: HTTP {response.status} for {len(urls)} URLs')
     return 0
