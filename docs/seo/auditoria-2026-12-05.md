@@ -43,7 +43,10 @@ Los rich results de FAQ en Google solo se muestran hoy para sitios gubernamental
 - Prueba de resultados enriquecidos de Google sobre `/moza-r3`: 3 elementos válidos (fragmentos de producto, fichas de comerciante y rutas de exploración). Los avisos no críticos son campos sin verificar (stock, envío, devoluciones).
 - Search Console: sitemap reenviado, leído el mismo día, «Correcto», 11 páginas descubiertas. Indexación solicitada para `/guia-simracing-ecuador`; la portada ya estaba indexada y la cuota diaria de solicitudes se agotó.
 - IndexNow: HTTP 202 para las 11 URLs.
-- Pendiente en Cloudflare (requiere la cuenta del proyecto): redirección 301 de `www.simracingec.com` a la raíz y cancelar la vista previa atascada de `seo/posicionamiento-integral` si sigue en la lista.
+- Cloudflare (cuenta del proyecto, revisada el mismo día): Pages conectado a `SimRacing-Ecuador/simracing-ecuador-web`, rama de producción `main`, despliegues automáticos de producción y vista previa activos. Los dos despliegues fallidos (`8742ff97`, `81edb0cb`) murieron en «initialize» con «unable to submit build job», un fallo de Cloudflare ajeno al código; no quedó nada atascado.
+- Regla de redirección 301 creada: `www.simracingec.com/*` → `https://simracingec.com/*`, conservando ruta y consulta. «Always Use HTTPS» activado. Todas las variantes llegan a la raíz HTTPS con una sola redirección.
+- Bots: sin Bot Fight Mode ni bloqueo de rastreadores de IA; `robots.txt` lo sirve el repositorio. Browser Integrity Check rechaza User-Agents genéricos (por eso `tools/indexnow.py` envía uno propio); los rastreadores verificados pasan.
+- Crawler Hints sigue desactivado: activarlo exige aceptar términos suplementarios de Cloudflare. Decisión del propietario.
 
 ## Línea base de posiciones (Google Ecuador, 5-12-2026, sin personalización)
 
