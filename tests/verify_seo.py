@@ -84,6 +84,15 @@ for filename, data in PAGES.items():
         assert len(faq) == 1 and questions == shown and len(questions) >= 3, (filename, questions, shown)
     else:
         assert not faq, (filename, 'FAQPage without visible questions')
+    if 'collection' in data:
+        # A category or intent page lists in ItemList only product pages it really links to.
+        page = next(entry for entry in graph if entry['@type'] == 'CollectionPage')
+        listed = [row['url'] for row in page['mainEntity']['itemListElement']]
+        assert listed == [BASE+'/'+name[:-5] for name in data['collection']], (filename, listed)
+        for name in data['collection']:
+            assert 'item_id' in PAGES[name] and f'href="/{name[:-5]}"' in text, (filename, name, 'listed product must be linked')
+    if data.get('parent'):
+        assert crumbs[1]['item'] == BASE+'/'+data['parent'][:-5], (filename, 'breadcrumb must pass through its parent')
     if 'article' in data:
         article = next(entry for entry in graph if entry['@type'] == 'Article')
         assert article['datePublished'] == data['article']['published'] and article['headline'] in text
@@ -102,6 +111,12 @@ for filename, data in PAGES.items():
         assert target.exists(), (filename, link)
         if url.fragment and target.suffix == '.html':
             assert re.search(r'\bid=["\']'+re.escape(unquote(url.fragment))+r'["\']', target.read_text()), (filename, link, 'missing fragment')
+
+# No orphan pages: every indexable page is one click from the home page or the catalogue.
+hubs = (ROOT/'index.html').read_text() + (ROOT/'productos.html').read_text()
+for filename in PAGES:
+    if filename in ('index.html', 'privacidad.html'): continue
+    assert f'href="/{filename[:-5]}"' in hubs, (filename, 'not linked from the home page or the catalogue')
 
 tree = ET.parse(ROOT/'sitemap.xml')
 ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9', 'image': 'http://www.google.com/schemas/sitemap-image/1.1'}

@@ -2180,3 +2180,16 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 .video-load { position: absolute; inset: 40% 12%; z-index: 1; height: fit-content; }
 .video-load[hidden] { display: none; }
 @media (max-width: 680px) { .consent-panel { padding: 18px; } .consent-actions { gap: 8px; } .consent-actions button { flex: 1 1 45%; } .seo-breadcrumb { padding-top: 96px; } }
+
+/* Enlaces del pie hacia las páginas de búsqueda: categorías, plataformas, tienda. */
+.footer-explore { font-family: var(--mono); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding-block: 18px; border-top: 1px solid var(--line); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+.footer-explore a { color: var(--text-dim); transition: color .3s ease; }
+.footer-explore a:hover { color: var(--cyan); }
+.footer-explore .footer-kicker { width: 100%; }
+@media (max-width: 680px) { .footer-explore a { display: inline-flex; align-items: center; min-height: 40px; } }
+/* Bloque de búsquedas relacionadas al final de las guías y páginas de categoría. */
+.guide-related { margin-block: 40px 8px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ink-2); }
+.guide-related p { margin: 0; font: 12px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.guide-copy .guide-related ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.guide-related a { color: var(--cyan); }
+@media (max-width: 680px) { .guide-copy .button { max-width: 100%; white-space: normal; } }

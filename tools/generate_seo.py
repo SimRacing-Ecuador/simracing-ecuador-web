@@ -97,17 +97,21 @@ def render_pages(script_versions):
                                  'seller':{'@id':BASE+'#organization'},'areaServed':{'@type':'Country','name':'Ecuador'}}}
             if data.get('brand'): product['brand'] = {'@type':'Brand','name':data['brand']}
             graph.append(product)
+        if data.get('parent'):
+            parent = data['parent']
+            crumbs.append({'@type':'ListItem','position':2,'name':pages[parent]['name'],'item':BASE+parent[:-5]})
         if filename != 'index.html':
             crumbs.append({'@type':'ListItem','position':len(crumbs)+1,'name':data['name'],'item':url})
             graph.append({'@type':'BreadcrumbList','@id':url+'#breadcrumbs','itemListElement':crumbs})
             source = re.sub(r'<nav class="seo-breadcrumb\b[^\"]*"[\s\S]*?</nav>\s*', '', source)
             links = ' <span aria-hidden="true">/</span> '.join(f'<a href="{c["item"].replace(BASE, "/")}">{esc(c["name"])}</a>' if c != crumbs[-1] else f'<span aria-current="page">{esc(c["name"])}</span>' for c in crumbs)
             source = re.sub(r'(<main\b[^>]*>)\s*', r'\1\n<nav class="seo-breadcrumb shell" aria-label="Ruta de navegación">'+links+'</nav>\n', source, count=1)
-        page = {'@type':'CollectionPage' if filename=='productos.html' else 'ItemPage' if 'item_id' in data else 'WebPage','@id':url+'#page','url':url,'name':data['title'],'description':data['description'],
+        page = {'@type':'CollectionPage' if 'collection' in data else 'ItemPage' if 'item_id' in data else 'WebPage','@id':url+'#page','url':url,'name':data['title'],'description':data['description'],
                 'image':image,'inLanguage':'es-EC','isPartOf':{'@id':BASE+'#website'},'about':{'@id':BASE+'#organization'}}
         if 'item_id' in data: page['mainEntity'] = {'@id':url+'#product'}
-        if filename == 'productos.html':
-            items = [(name, details) for name, details in pages.items() if 'item_id' in details]
+        if 'collection' in data:
+            # Category and intent pages list only the product pages they actually show.
+            items = [(name, pages[name]) for name in data['collection']]
             page['mainEntity'] = {'@type':'ItemList','numberOfItems':len(items),'itemListElement':[
                 {'@type':'ListItem','position':i+1,'url':BASE+name[:-5],'name':details['name']} for i, (name, details) in enumerate(items)]}
         graph.append(page)

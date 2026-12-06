@@ -9,7 +9,16 @@
     "title": "Volantes, pedales y cockpits en Ecuador | Sim Racing Ecuador",
     "description": "Compara volantes Logitech G29 y MOZA Direct Drive, pedales y cockpits plegables con precios en USD. Tienda en Quito y envíos a todo Ecuador.",
     "name": "Productos",
-    "image": "optimized/cockpit-silla-hero.webp"
+    "image": "optimized/cockpit-silla-hero.webp",
+    "collection": [
+      "cockpit-con-silla.html",
+      "simulador-tripode.html",
+      "moza-r3.html",
+      "moza-r5.html",
+      "moza-r9-kit.html",
+      "moza-r12-kit.html",
+      "logitech-g29.html"
+    ]
   },
   "guia-simracing-ecuador.html": {
     "title": "Simulador de carreras en Ecuador: guía y precios | Sim Racing Ecuador",
@@ -18,6 +27,94 @@
     "image": "optimized/kit-components-bg.webp",
     "article": {
       "headline": "Cómo armar tu simulador de carreras en Ecuador",
+      "published": "2026-12-05"
+    }
+  },
+  "volantes-simracing-ecuador.html": {
+    "title": "Volantes y pedales de simracing en Ecuador | Sim Racing Ecuador",
+    "description": "Volantes para simulador de carreras en Ecuador: Logitech G29 desde $375 y MOZA Direct Drive de 3,9 a 12 Nm. Para PS5, Xbox y PC, con envíos al país.",
+    "name": "Volantes y pedales",
+    "image": "optimized/logitech-g29-bundle.webp",
+    "parent": "productos.html",
+    "collection": [
+      "logitech-g29.html",
+      "moza-r3.html",
+      "moza-r5.html",
+      "moza-r9-kit.html",
+      "moza-r12-kit.html"
+    ]
+  },
+  "cockpits-simracing-ecuador.html": {
+    "title": "Cockpits y soportes para simulador en Ecuador | Sim Racing Ecuador",
+    "description": "Cockpit de simracing en Ecuador: soporte tipo trípode plegable a $185 y cockpit con silla a $350, compatibles con Logitech, Fanatec y Thrustmaster.",
+    "name": "Cockpits y soportes",
+    "image": "optimized/cockpit-silla-scene.webp",
+    "parent": "productos.html",
+    "collection": [
+      "simulador-tripode.html",
+      "cockpit-con-silla.html"
+    ]
+  },
+  "moza-racing-ecuador.html": {
+    "title": "MOZA Racing en Ecuador: volantes Direct Drive | Sim Racing Ecuador",
+    "description": "Compra MOZA Racing en Ecuador: R3 Bundle $580, base R5 $675, R9 Kit $1.640 y R12 Kit $1.820. Tienda en Quito con cita previa y envíos a todo el país.",
+    "name": "MOZA Racing en Ecuador",
+    "image": "optimized/moza-r12-kit-hero-cutout-ai.webp",
+    "parent": "productos.html",
+    "collection": [
+      "moza-r3.html",
+      "moza-r5.html",
+      "moza-r9-kit.html",
+      "moza-r12-kit.html"
+    ]
+  },
+  "volante-ps5-ecuador.html": {
+    "title": "Volante para PS5 y PS4 en Ecuador | Sim Racing Ecuador",
+    "description": "Volante para PS5 en Ecuador: Logitech G29 con pedales a $375, compatible con PS5, PS4 y PC. Setups con trípode o cockpit y envíos a todo el país.",
+    "name": "Volante para PS5",
+    "image": "optimized/logitech-g29-driver.webp",
+    "parent": "productos.html",
+    "collection": [
+      "logitech-g29.html"
+    ]
+  },
+  "volante-xbox-ecuador.html": {
+    "title": "Volante para Xbox en Ecuador: MOZA R3 | Sim Racing Ecuador",
+    "description": "Volante para Xbox en Ecuador: MOZA R3 Bundle Direct Drive con volante y pedales a $580, compatible con Xbox y PC. Envíos a todo el Ecuador.",
+    "name": "Volante para Xbox",
+    "image": "optimized/r3-bundle-ai.webp",
+    "parent": "productos.html",
+    "collection": [
+      "moza-r3.html"
+    ]
+  },
+  "volante-pc-ecuador.html": {
+    "title": "Volante para PC en Ecuador: Logitech y MOZA | Sim Racing Ecuador",
+    "description": "Volantes para PC en Ecuador: Logitech G29 ($375), MOZA R3 ($580), R5 ($675), R9 Kit y R12 Kit Direct Drive. Compara y cotiza por WhatsApp.",
+    "name": "Volante para PC",
+    "image": "optimized/moza-r5-base-ai.webp",
+    "parent": "productos.html",
+    "collection": [
+      "logitech-g29.html",
+      "moza-r3.html",
+      "moza-r5.html",
+      "moza-r9-kit.html",
+      "moza-r12-kit.html"
+    ]
+  },
+  "tienda-simracing-quito.html": {
+    "title": "Tienda de simracing en Quito y envíos a Ecuador | Sim Racing Ecuador",
+    "description": "Tienda de simracing en Quito (Av. Eloy Alfaro 40-348) con cita previa: volantes, pedales y cockpits. Envíos a Guayaquil, Cuenca y todo el Ecuador.",
+    "name": "Tienda en Quito",
+    "image": "optimized/setup-garage-bg.webp"
+  },
+  "que-es-simracing.html": {
+    "title": "Qué es el simracing y cómo empezar en Ecuador | Sim Racing Ecuador",
+    "description": "Qué es el simracing, en qué se diferencia de un juego de carreras, qué equipo necesitas y cuánto cuesta empezar en Ecuador con PS5, Xbox o PC.",
+    "name": "Qué es el simracing",
+    "image": "optimized/pitlane-community-bg.webp",
+    "article": {
+      "headline": "Qué es el simracing y cómo empezar en Ecuador",
       "published": "2026-12-05"
     }
   },

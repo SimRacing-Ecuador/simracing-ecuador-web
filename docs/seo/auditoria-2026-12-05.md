@@ -58,3 +58,24 @@ Medida antes de que Google vuelva a rastrear los cambios: todavía muestra el ti
 | simuladores de carreras ecuador | 1 Instagram · 2 Facebook · **4 simracingec.com** | 3 nomadaware.com.ec (página dedicada "simulador de carreras Ecuador") |
 
 Otros dominios que aparecen: pcgaming.com.ec, andesracing.com (academia), fdrive.com.ec, MercadoLibre. Repetir esta medición en 2–4 semanas: el nuevo title de la portada y la guía apuntan a "simuladores de carreras".
+
+## Búsquedas sin marca (segunda ronda, 5-12-2026)
+
+Search Console (28-10 a 4-12): 9 de 11 páginas indexadas, 177 impresiones y 26 clics. Casi todo viene de "sim racing ecuador" y "simracing ecuador". La indexación funciona; el sitio no tenía páginas que respondieran a búsquedas sin la marca.
+
+Páginas nuevas, una por intención de búsqueda, con contenido propio y solo con datos ya publicados en las fichas:
+
+| URL | Búsquedas objetivo |
+|---|---|
+| `/volantes-simracing-ecuador` | volante simracing Ecuador, volante con pedales, pedales simracing, volante para simulador |
+| `/cockpits-simracing-ecuador` | cockpit simracing Ecuador, soporte para volante, asiento simulador de carreras |
+| `/moza-racing-ecuador` | MOZA Ecuador, MOZA Racing Ecuador, volante Direct Drive Ecuador |
+| `/volante-ps5-ecuador` | volante PS5 Ecuador, volante PS4, timón para PS5, simulador PS5 |
+| `/volante-xbox-ecuador` | volante Xbox Ecuador, volante Direct Drive Xbox |
+| `/volante-pc-ecuador` | volante para PC Ecuador, volante iRacing / Assetto Corsa |
+| `/tienda-simracing-quito` | tienda simracing Quito, simulador de carreras Quito, envíos a Guayaquil y Cuenca |
+| `/que-es-simracing` | qué es simracing, cómo empezar en simracing, simracing Ecuador |
+
+Enlazado interno: pie de todas las páginas con un bloque "Simracing en Ecuador", FAQ de la portada, catálogo, guía y fichas del G29 y el R3 apuntan a estas páginas; cada una termina con "También te puede interesar". Las páginas de categoría y plataforma son `CollectionPage` con `ItemList` de las fichas que enlazan, y su ruta de navegación pasa por Productos. La prueba `verify_seo.py` exige que cada producto listado esté enlazado y que ninguna página quede a más de un clic de la portada o del catálogo.
+
+Después de publicar: reenviar el sitemap, pedir indexación de las páginas nuevas en Search Console (cuota diaria limitada: priorizar volante PS5, volantes, cockpits y tienda en Quito) y ejecutar `python3 tools/indexnow.py`.
