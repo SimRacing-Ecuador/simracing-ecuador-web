@@ -79,3 +79,11 @@ Páginas nuevas, una por intención de búsqueda, con contenido propio y solo co
 Enlazado interno: pie de todas las páginas con un bloque "Simracing en Ecuador", FAQ de la portada, catálogo, guía y fichas del G29 y el R3 apuntan a estas páginas; cada una termina con "También te puede interesar". Las páginas de categoría y plataforma son `CollectionPage` con `ItemList` de las fichas que enlazan, y su ruta de navegación pasa por Productos. La prueba `verify_seo.py` exige que cada producto listado esté enlazado y que ninguna página quede a más de un clic de la portada o del catálogo.
 
 Después de publicar: reenviar el sitemap, pedir indexación de las páginas nuevas en Search Console (cuota diaria limitada: priorizar volante PS5, volantes, cockpits y tienda en Quito) y ejecutar `python3 tools/indexnow.py`.
+
+## Seguimiento, 6 de diciembre de 2026
+
+- `site:simracingec.com` en Google: 10 páginas, ya con la guía. Las 8 páginas del PR #33 aún no aparecen. La solicitud de indexación de `/volante-ps5-ecuador` volvió a dar «Cuota superada»: la cuota se renueva a medianoche de California, no de Ecuador.
+- «simuladores de carreras ecuador»: 1 Instagram · 2 Facebook · **3 simracingec.com** · 4 nomadaware.com.ec. La marca ocupa ahora las tres primeras posiciones (antes la web era 4.ª, detrás de nomadaware).
+- «simracing quito»: 1 Facebook · 2 Instagram · **3 simracingec.com**.
+- Línea base sin marca, antes de indexar las páginas nuevas: «volante ps5 ecuador», «cockpit simracing ecuador» y «moza racing ecuador» no muestran la web en el top 10. Por delante: MercadoLibre, pcgaming.com.ec, nomadaware.com.ec, idcmayoristas.com. Repetir cuando Search Console muestre las páginas nuevas como indexadas.
+- Bing pide un captcha para `site:`; se comprobará desde Bing Webmaster Tools cuando el propietario lo conecte.
