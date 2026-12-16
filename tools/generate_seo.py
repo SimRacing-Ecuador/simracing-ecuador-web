@@ -12,11 +12,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://simracingec.com/"
-NAME = "Sim Racing Ecuador"
-# Así, junto, se llama la marca en su Perfil de Empresa de Google, Instagram y Facebook.
-# Google usa alternateName como respaldo cuando no confía en el nombre principal: sin él,
-# la web y esos perfiles parecen dos negocios distintos.
-ALT_NAME = "SimRacing Ecuador"
+# Nombre oficial: así, junto, se llama la marca en su Perfil de Empresa de Google, Instagram,
+# Facebook y TikTok. "Sim Racing Ecuador" (separado) coincide palabra por palabra con la búsqueda
+# genérica "sim racing ecuador": Google descarta nombres genéricos y, con la portada rastreada el
+# 14-12-2026 con ese nombre, mostraba el dominio. Ver docs/seo/nombre-del-sitio-2026-12-16.md.
+NAME = "SimRacing Ecuador"
+# La grafía separada queda como alternativa para el sistema de nombres de sitio de Google.
+ALT_NAME = "Sim Racing Ecuador"
 VERIFY = "Gu_d4Ptti0s6A-qwPAxk8G0DzkrN6_cwcLYZ2DY35jA"
 START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 # Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).

@@ -1,4 +1,4 @@
-"""Static page contract for the Sim Racing Ecuador site (dependency-free).
+"""Static page contract for the SimRacing Ecuador site (dependency-free).
 
 Checks content that must never regress (products, prices, specs, links,
 contact details) plus the structural hooks the GSAP scroll system relies on.
