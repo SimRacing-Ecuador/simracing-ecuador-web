@@ -34,15 +34,17 @@ Nombre oficial elegido por el propietario: **SimRacing Ecuador**, el mismo de su
 - Sin cambios de diseño, URLs, precios ni datos de contacto.
 - `tests/verify_seo.py` exige que WebSite, Store, `<title>`, `og:site_name`, el texto visible de la portada y el manifiesto usen el mismo nombre, que haya un solo nodo WebSite y que la grafía separada solo aparezca como alternativa.
 
-## Verificación y estados
+## Verificación y estados (16-12-2026)
 
-Cada estado se registra aquí con su evidencia; ninguno implica el siguiente.
+| Estado | Evidencia | Resultado |
+|---|---|---|
+| 1. Implementado en el repositorio | PR #34, commit `966fd8f` en `main`; CI `static-security` y vista previa de Cloudflare en verde | Hecho |
+| 2. Desplegado en producción | Las 19 páginas, `site.webmanifest`, `llms.txt`, `sitemap.xml` y `analytics-catalog.js` publicados son idénticos byte a byte al repositorio. Con User-Agent de Googlebot, la portada sirve `"name": "SimRacing Ecuador", "alternateName": "Sim Racing Ecuador"` | Hecho |
+| 3. Accesible para Googlebot | Search Console → «Probar URL publicada» de `https://simracingec.com/`: «La URL está disponible para Google». El HTML probado contiene WebSite `name` «SimRacing Ecuador», `<title>SimRacing Ecuador | Simuladores de carreras y volantes</title>` y `og:site_name` «SimRacing Ecuador» (19 apariciones del nombre) | Hecho |
+| 4. Procesado por Google | Indexación de la portada solicitada: «Se ha añadido la URL a una cola de rastreo prioritaria». Último rastreo registrado al pedirla: 14-12-2026, anterior al cambio | Pendiente de Google: comprobar que «Último rastreo» sea posterior al 16-12 y que «Ver página rastreada» muestre el nombre nuevo |
+| 5. Reflejado en resultados | Buscar `sim racing ecuador` y leer el nombre del sitio del resultado de simracingec.com | Pendiente; al 16-12 sigue mostrando `simracingec.com` |
 
-1. Implementado en el repositorio: ver el PR.
-2. Desplegado en producción: comparación byte a byte de las páginas publicadas con el repositorio.
-3. Accesible para Googlebot: prueba de la URL publicada en Search Console.
-4. Procesado por Google: nuevo «Último rastreo» posterior al despliegue con el nombre nuevo en «Ver página rastreada».
-5. Reflejado en resultados: búsqueda `sim racing ecuador` mostrando «SimRacing Ecuador» como nombre del sitio. Google decide el nombre y no hay fecha garantizada.
+Ese mismo día también se pidió la indexación de `/volante-ps5-ecuador` y `/volantes-simracing-ecuador`. Las de las demás páginas nuevas quedaron sin confirmar porque el navegador se desconectó.
 
 ## Pendiente fuera del repositorio
 
