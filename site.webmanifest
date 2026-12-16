@@ -1,6 +1,6 @@
 {
-  "name": "Sim Racing Ecuador",
-  "short_name": "Sim Racing EC",
+  "name": "SimRacing Ecuador",
+  "short_name": "SimRacing EC",
   "description": "Equipos y asesoría para simulación de carreras en Ecuador.",
   "start_url": "/",
   "display": "standalone",

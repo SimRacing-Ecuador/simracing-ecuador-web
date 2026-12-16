@@ -46,12 +46,20 @@ for filename, data in PAGES.items():
     graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S)[1])['@graph']
     if filename == 'index.html':
         website = next(entry for entry in graph if entry['@type'] == 'WebSite')
-        assert website['name'] == 'Sim Racing Ecuador' and website['url'] == BASE+'/'
-        # Un solo alias: la grafía de los perfiles de la marca (Google, Instagram, Facebook).
-        assert website.get('alternateName') == 'SimRacing Ecuador', website.get('alternateName')
+        # Nombre del sitio: el mismo en WebSite, Store, <title>, og:site_name, texto visible y
+        # manifiesto, igual al de la ficha de Google y las redes. La grafía separada, solo alternativa.
+        name = 'SimRacing Ecuador'
+        assert website['name'] == name and website['url'] == BASE+'/', website
+        assert website.get('alternateName') == 'Sim Racing Ecuador', website.get('alternateName')
+        assert len([entry for entry in graph if entry['@type'] == 'WebSite']) == 1, 'one WebSite node only'
+        assert title.startswith(name+' | '), title
+        assert f'<meta property="og:site_name" content="{name}" />' in text
+        body = re.sub(r'<script\b[\s\S]*?</script>', '', text.split('</head>', 1)[1])
+        assert name in re.sub(r'<[^>]+>', ' ', body) and 'Sim Racing Ecuador' not in body, 'visible brand must match the site name'
+        assert json.loads((ROOT/'site.webmanifest').read_text())['name'] == name
         store = next(entry for entry in graph if entry['@type'] == 'Store')
         assert store['address']['addressLocality'] == 'Quito' and store['geo']['latitude'] < 0 and store['telephone'] == '+593989019836'
-        assert store.get('alternateName') == 'SimRacing Ecuador'
+        assert store['name'] == name and store.get('alternateName') == 'Sim Racing Ecuador'
         # /simracingecuador no existe en Facebook; la página real es /simracingec.
         assert 'https://www.facebook.com/simracingec' in store['sameAs'], store['sameAs']
     else:

@@ -1,6 +1,6 @@
-# CLAUDE.md — Sim Racing Ecuador Guidelines
+# CLAUDE.md — SimRacing Ecuador Guidelines
 
-High-performance, dependency-free static website for **Sim Racing Ecuador** (`simracingec.com`).
+High-performance, dependency-free static website for **SimRacing Ecuador** (`simracingec.com`).
 
 ## Commands to Run
 
