@@ -1,8 +1,8 @@
 """Verify every page's local links, assets and accessibility hooks without network or dependencies.
 
 Covers all *.html files (404 included): links, fragments, img/srcset/preload targets, JSON-LD
-syntax, image attributes, the skip link, unused image preloads, CSS url() targets, manifest icons
-and the content hash of versioned CSS/JS. Exit code 0 means every check passed.
+syntax, image attributes, the skip link, unused image preloads, srcset width descriptors, CSS url()
+targets, manifest icons and the content hash of versioned CSS/JS. Exit code 0 means every check passed.
 """
 from html.parser import HTMLParser
 from pathlib import Path
@@ -22,6 +22,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids, self.refs, self.images, self.preloads, self.json_ld = set(), [], [], [], []
+        self.descriptors = []
         self.skip_targets, self._in_ld, self._buffer = [], False, ''
 
     def handle_starttag(self, tag, attrs):
@@ -31,7 +32,9 @@ class Page(HTMLParser):
             if attrs.get(key): self.refs.append((tag, attrs[key]))
         for key in ('srcset', 'imagesrcset'):
             for candidate in (attrs.get(key) or '').split(','):
-                if candidate.strip(): self.refs.append((tag, candidate.split()[0]))
+                if candidate.strip():
+                    self.refs.append((tag, candidate.split()[0]))
+                    if len(candidate.split()) > 1: self.descriptors.append(tuple(candidate.split()[:2]))
         if tag == 'img': self.images.append(attrs)
         if tag == 'link' and attrs.get('rel') == 'preload' and attrs.get('as') == 'image': self.preloads.append(attrs['href'])
         if tag == 'a' and 'skip-link' in (attrs.get('class') or '').split(): self.skip_targets.append(attrs.get('href', ''))
@@ -43,6 +46,17 @@ class Page(HTMLParser):
 
     def handle_data(self, data):
         if self._in_ld: self._buffer += data
+
+
+def webp_width(path):
+    """Pixel width read from a WebP header (VP8, VP8L or VP8X), or None for anything else."""
+    head = path.read_bytes()[:30]
+    if head[:4] != b'RIFF' or head[8:12] != b'WEBP': return None
+    chunk = head[12:16]
+    if chunk == b'VP8X': return int.from_bytes(head[24:27], 'little') + 1
+    if chunk == b'VP8L': return (int.from_bytes(head[21:23], 'little') & 0x3FFF) + 1
+    if chunk == b'VP8 ': return int.from_bytes(head[26:28], 'little') & 0x3FFF
+    return None
 
 
 def resolve(page, path):
@@ -83,6 +97,13 @@ for name, parser in pages.items():
     for href in parser.skip_targets:
         if not href.startswith('#') or href[1:] not in parser.ids:
             errors.append(f'{name}: skip link target {href} does not exist')
+    # A wrong "480w" makes the browser pick a copy that is too small (blurry) or too large (wasted bytes).
+    for ref, descriptor in parser.descriptors:
+        target = resolve(name, urlsplit(ref).path)
+        if target and descriptor.endswith('w') and target.endswith('.webp'):
+            actual = webp_width(ROOT / target)
+            if actual is not None and int(descriptor[:-1]) != actual:
+                errors.append(f'{name}: srcset says {ref} is {descriptor} but the file is {actual}px wide')
     used = {ref.split('?')[0].lstrip('/') for tag, ref in parser.refs if tag in ('img', 'source')}
     for href in parser.preloads:
         if href.split('?')[0].lstrip('/') not in used:
