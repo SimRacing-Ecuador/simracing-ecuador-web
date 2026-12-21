@@ -6,6 +6,7 @@
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
 
 /404
   X-Robots-Tag: noindex
@@ -37,3 +38,7 @@ https://:deployment.racinghobbies-web.pages.dev/*
 
 /sequence/*
   Cache-Control: public, max-age=2592000
+
+# Imágenes de contenido: cambian poco; una semana evita volver a descargarlas en cada visita.
+/optimized/*
+  Cache-Control: public, max-age=604800
