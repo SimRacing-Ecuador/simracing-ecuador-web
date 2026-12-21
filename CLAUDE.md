@@ -17,6 +17,9 @@ python3 tests/verify_links.py
 # After editing styles.css, script.js, boot.js, vendor/ or any SEO data, regenerate versioned URLs and metadata
 python3 tools/generate_seo.py
 
+# After replacing a MOZA hero cutout, rebuild its 480/768/960 px srcset copies (dev only, needs Pillow)
+python3 tools/responsive_heroes.py
+
 # Local development (any static file server, e.g. python)
 python3 -m http.server 8000
 ```

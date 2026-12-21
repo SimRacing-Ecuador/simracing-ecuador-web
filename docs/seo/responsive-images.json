@@ -161,5 +161,68 @@
         "bytes": 181450
       }
     ]
+  },
+  {
+    "original": "optimized/moza-r5-hero-cutout-ai.webp",
+    "original_bytes": 277544,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r5-hero-cutout-ai-480.webp",
+        "bytes": 44040
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r5-hero-cutout-ai-768.webp",
+        "bytes": 83788
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r5-hero-cutout-ai-960.webp",
+        "bytes": 114464
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-r9-kit-hero-cutout-ai.webp",
+    "original_bytes": 369182,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r9-kit-hero-cutout-ai-480.webp",
+        "bytes": 80436
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r9-kit-hero-cutout-ai-768.webp",
+        "bytes": 136796
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r9-kit-hero-cutout-ai-960.webp",
+        "bytes": 177518
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-r12-kit-hero-cutout-ai.webp",
+    "original_bytes": 375218,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r12-kit-hero-cutout-ai-480.webp",
+        "bytes": 78904
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r12-kit-hero-cutout-ai-768.webp",
+        "bytes": 127034
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r12-kit-hero-cutout-ai-960.webp",
+        "bytes": 174474
+      }
+    ]
   }
 ]
