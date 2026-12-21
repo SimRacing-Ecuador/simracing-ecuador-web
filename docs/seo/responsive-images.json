@@ -145,5 +145,21 @@
         "bytes": 168420
       }
     ]
+  },
+  {
+    "original": "optimized/simulador-vuelo-ai.webp",
+    "original_bytes": 1391470,
+    "variants": [
+      {
+        "width": 640,
+        "file": "optimized/responsive/simulador-vuelo-ai-640.webp",
+        "bytes": 87916
+      },
+      {
+        "width": 1019,
+        "file": "optimized/responsive/simulador-vuelo-ai-1019.webp",
+        "bytes": 181450
+      }
+    ]
   }
 ]

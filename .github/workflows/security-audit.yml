@@ -9,12 +9,20 @@ on:
 permissions:
   contents: read
 
+# Un push nuevo a la misma rama cancela la comprobación anterior, que ya no sirve.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   static-security:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Run dependency-free static audit
         run: python3 tests/security_audit.py
       - name: Run static page contract
@@ -23,3 +31,7 @@ jobs:
         run: python3 tools/generate_seo.py --check && python3 tests/verify_seo.py
       - name: Verify consent and event payloads without sending traffic
         run: node tests/verify_analytics.js
+      - name: Verify setup advice navigation
+        run: node tests/verify_advice_navigation.js
+      - name: Verify links, assets, JSON-LD, skip links and versioned CSS/JS
+        run: python3 tests/verify_links.py

@@ -90,8 +90,11 @@ python3 tools/generate_seo.py --check
 python3 tests/verify_seo.py
 node tests/verify_analytics.js
 node tests/verify_advice_navigation.js
+python3 tests/verify_links.py
 ```
+
+`tests/verify_links.py` revisa en las 20 páginas (404 incluida) enlaces y anclas internas, imágenes, `srcset`, precargas, JSON-LD, el enlace «Saltar al contenido» y que cada `?v=` de CSS y JS coincida con el contenido real del archivo.
 
 Estas comprobaciones complementan las dos pruebas obligatorias anteriores. El sitemap incluye las imágenes principales reales sin modificar el inventario de páginas. La inclusión en un buscador y su posición dependen del buscador.
 
-El generador versiona las URLs de los tres scripts de medición según su contenido para evitar copias antiguas de navegador/CDN. Regenera también después de cambiar `analytics.js` o `measurement-config.js`; conserva el orden de carga y `defer`.
+El generador versiona según su contenido las URLs de `styles.css`, `boot.js`, `script.js`, `vendor/*.js` y los tres scripts de medición, para evitar que un navegador o Cloudflare combine HTML nuevo con CSS o JS antiguos. Regenera después de cambiar cualquiera de ellos; conserva el orden de carga y `defer`.
