@@ -228,6 +228,11 @@ for filename, data in PAGES.items():
         assert any(row.get('src') == relative for row in parser.images), (filename, 'image must appear on the page')
 assert {node.find('s:loc', ns).text: node.find('s:lastmod', ns).text for node in entries} == {
     BASE+('/' if filename == 'index.html' else '/'+filename[:-5]): row['date'] for filename, row in LEDGER.items()}, 'sitemap dates must come from the ledger'
+# The old long link also carried the listing of another business.
+MAPS = json.loads((ROOT/'docs/seo/local-business-verified.json').read_text())['maps_profile_url']
+for page in ROOT.glob('*.html'):
+    links = set(re.findall(r'href="(https://(?:www\.google\.com/maps|maps\.)[^"]*)"', page.read_text()))
+    assert links <= {MAPS}, (page.name, 'map links must open the store profile', links)
 assert 'Sitemap: '+BASE+'/sitemap.xml' in (ROOT/'robots.txt').read_text()
 assert 'noindex' in (ROOT/'404.html').read_text()
 keys = [p for p in ROOT.glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}\.txt', p.name)]
