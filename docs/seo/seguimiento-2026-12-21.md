@@ -20,7 +20,7 @@ DuckDuckGo: «sim racing ecuador», 1 y 2; «simulador de carreras ecuador», 1 
 ## Indexación (Search Console)
 
 - Indexadas, con último rastreo: portada (21-12, 8:33), `/volante-ps5-ecuador` (16-12), `/volante-xbox-ecuador`, `/volante-pc-ecuador`, `/tienda-simracing-quito` y `/que-es-simracing` (21-12).
-- «Descubierta: actualmente sin indexar», sin rastreo todavía: `/simulador-f1-ecuador`, `/volante-por-juego`, `/soporte-volante-logitech-ecuador` y `/logitech-g29-vs-g923`. Son las cuatro del PR #37. La solicitud de indexación del 21-12 (hora del Pacífico) respondió «Cuota superada».
+- «Descubierta: actualmente sin indexar», sin rastreo todavía: `/simulador-f1-ecuador`, `/volante-por-juego`, `/soporte-volante-logitech-ecuador` y `/logitech-g29-vs-g923`. Son las cuatro del PR #37. La solicitud de indexación del 21-12 (hora del Pacífico) respondió «Cuota superada». Repetida el 22-12 a las 03:05 de Ecuador, ya pasada la medianoche del Pacífico, respondió lo mismo: la cuota no se reinicia a esa hora. Ninguna de las cuatro solicitudes quedó aceptada.
 - Sitemap: leído el 21-12, correcto, 23 páginas. IndexNow: HTTP 200 para 23 URL tras el PR #42.
 
 ## Nombre del sitio
