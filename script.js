@@ -772,7 +772,6 @@
       ghost = bundle.cloneNode(false);
       ghost.classList.replace('part-bundle', 'part-ghost');
       ghost.classList.add('part-bundle');
-      ghost.removeAttribute('loading');
       stage.insertBefore(ghost, base);
       burst = createElement('span', 'stage-burst');
       stage.append(burst);
