@@ -34,7 +34,15 @@
 ├── optimized/                   # Recursos visuales optimizados (.webp)
 ├── tests/                       # Suite de pruebas automatizadas
 │   ├── verify_page.py           # Contrato estático de contenido, productos y estructura
-│   └── security_audit.py        # Auditoría de seguridad estricta y CSP
+│   ├── security_audit.py        # Auditoría de seguridad estricta y CSP
+│   ├── verify_seo.py            # Metadatos, datos estructurados e inventario indexable
+│   ├── verify_links.py          # Enlaces, anclas, imágenes y versiones de CSS/JS
+│   ├── verify_exposure.py       # Archivos internos que la web no debe servir
+│   ├── verify_analytics.js      # Consentimiento y eventos, sin enviar tráfico
+│   └── verify_browser.js        # Todas las páginas abiertas en Chrome
+├── tools/                       # Generador de SEO, copias de imágenes y vista previa local
+├── seo-pages.json               # Datos de cada página para el generador
+├── _headers, _redirects         # Cabeceras de seguridad y archivos ocultos en Cloudflare Pages
 ├── docs/                        # Especificaciones de diseño y planes de ejecución
 ├── AGENTS.md                    # Estándares obligatorios para agentes de IA
 ├── CLAUDE.md                    # Guía de referencia rápida para Claude Code
@@ -59,7 +67,7 @@ python3 -m http.server 8000
 
 ## Verificación y pruebas
 
-El repositorio cuenta con dos suites de verificación automatizadas (ejecutadas también en GitHub Actions CI):
+Estas son todas las comprobaciones. GitHub Actions las ejecuta en cada pull request y en `main`:
 
 ```bash
 # 1. Verificar el contrato estático de páginas (productos, precios, enlaces y hooks)
@@ -67,9 +75,25 @@ python3 tests/verify_page.py
 
 # 2. Ejecutar la auditoría estricta de seguridad (CSP, DOM seguro, target=_blank)
 python3 tests/security_audit.py
+
+# 3. SEO generado al día, metadatos y datos estructurados
+python3 tools/generate_seo.py --check
+python3 tests/verify_seo.py
+
+# 4. Consentimiento y eventos de medición, sin enviar tráfico
+node tests/verify_analytics.js
+
+# 5. Enlaces, anclas, imágenes y versiones de CSS/JS
+python3 tests/verify_links.py
+
+# 6. Archivos internos que la web no debe servir
+python3 tests/verify_exposure.py
+
+# 7. Todas las páginas en Chrome, en móvil y escritorio (necesita Chrome y Node 20 o posterior)
+node tests/verify_browser.js
 ```
 
-Ambas pruebas deben finalizar con código de salida `0` para que cualquier cambio sea admitido.
+Todas deben finalizar con código de salida `0` para que cualquier cambio sea admitido.
 
 ---
 
@@ -83,21 +107,14 @@ Ambas pruebas deben finalizar con código de salida `0` para que cualquier cambi
 
 La configuración existente utiliza GA4 con consentimiento, metadatos y sitemap generados desde `seo-pages.json`. Consulta el [estado y las tareas de cierre del 5 de noviembre de 2026](docs/seo/auditoria-2026-11-05.md), que separa publicación, medición y ajustes privados de Google. La atribución desde asistentes de IA conserva únicamente orígenes y campañas aprobados; no conserva conversaciones.
 
-Al modificar contenido, imágenes del inventario o scripts de medición, ejecuta `python3 tools/generate_seo.py` y después:
+Al modificar contenido, imágenes del inventario o scripts de medición, ejecuta `python3 tools/generate_seo.py` y después todas las comprobaciones de [Verificación y pruebas](#verificación-y-pruebas).
 
-```bash
-python3 tools/generate_seo.py --check
-python3 tests/verify_seo.py
-node tests/verify_analytics.js
-node tests/verify_advice_navigation.js
-python3 tests/verify_links.py
-python3 tests/verify_exposure.py
-```
+`tests/verify_browser.js` abre cada página en Chrome sin conexión a otros sitios y con las cabeceras de `_headers`. Falla si hay errores de consola o de CSP, archivos que no cargan, desplazamiento lateral, peticiones a terceros antes de aceptar las cookies o si el enlace «Asesoría» del menú no llega a su sección.
 
-`tests/verify_links.py` revisa en las 20 páginas (404 incluida) enlaces y anclas internas, imágenes, `srcset`, precargas, JSON-LD, el enlace «Saltar al contenido» y que cada `?v=` de CSS y JS coincida con el contenido real del archivo.
+`tests/verify_links.py` revisa en todas las páginas (404 incluida) enlaces y anclas internas, `id` repetidos, imágenes, `srcset`, precargas, JSON-LD, el enlace «Saltar al contenido» y que cada `?v=` de CSS y JS coincida con el contenido real del archivo.
 
 `tests/verify_exposure.py` evita que la web sirva archivos internos. Cloudflare Pages publica la raíz completa del repositorio, así que `_redirects` oculta con un 404 `docs/`, `tests/`, `tools/`, `.github/`, los `.md` y los datos del generador. Si añades un archivo o carpeta interna fuera de esas rutas, agrega su regla en `_redirects`; si es un recurso público nuevo, inclúyelo en la lista de la prueba. Esto solo lo quita de la web: el repositorio sigue siendo público en GitHub.
 
-Estas comprobaciones complementan las dos pruebas obligatorias anteriores. El sitemap incluye las imágenes principales reales sin modificar el inventario de páginas. La inclusión en un buscador y su posición dependen del buscador.
+El sitemap incluye las imágenes principales reales sin modificar el inventario de páginas. La inclusión en un buscador y su posición dependen del buscador.
 
 El generador versiona según su contenido las URLs de `styles.css`, `boot.js`, `script.js`, `vendor/*.js` y los tres scripts de medición, para evitar que un navegador o Cloudflare combine HTML nuevo con CSS o JS antiguos. Regenera después de cambiar cualquiera de ellos; conserva el orden de carga y `defer`.
