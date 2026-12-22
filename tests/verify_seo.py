@@ -1,5 +1,7 @@
 """Verify SEO relationships against files, indexable inventory and real content."""
 from pathlib import Path
+import datetime
+import sys
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import json
@@ -10,6 +12,12 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://simracingec.com'
 PAGES = json.loads((ROOT/'seo-pages.json').read_text())
+sys.path.insert(0, str(ROOT/'tools'))
+sys.dont_write_bytecode = True
+from generate_seo import MONTHS, content_digest
+# Registro de fechas: la fecha de cada página solo avanza cuando cambia su contenido visible.
+LEDGER = json.loads((ROOT/'seo-lastmod.json').read_text())
+assert list(LEDGER) == list(PAGES), 'seo-lastmod.json must list exactly the indexable pages'
 urls = []
 titles = set()
 
@@ -50,7 +58,10 @@ for filename, data in PAGES.items():
         # manifiesto, igual al de la ficha de Google y las redes. La grafía separada, solo alternativa.
         name = 'SimRacing Ecuador'
         assert website['name'] == name and website['url'] == BASE+'/', website
-        assert website.get('alternateName') == 'Sim Racing Ecuador', website.get('alternateName')
+        # Alternativas por orden de preferencia. Declarar el dominio le diría a Google que lo muestre.
+        alternates = website.get('alternateName')
+        assert alternates[0] == 'Sim Racing Ecuador' and name not in alternates, alternates
+        assert not any('simracingec.com' in value.lower() for value in alternates), alternates
         assert len([entry for entry in graph if entry['@type'] == 'WebSite']) == 1, 'one WebSite node only'
         assert title.startswith(name+' | '), title
         assert f'<meta property="og:site_name" content="{name}" />' in text
@@ -59,7 +70,10 @@ for filename, data in PAGES.items():
         assert json.loads((ROOT/'site.webmanifest').read_text())['name'] == name
         store = next(entry for entry in graph if entry['@type'] == 'Store')
         assert store['address']['addressLocality'] == 'Quito' and store['geo']['latitude'] < 0 and store['telephone'] == '+593989019836'
-        assert store['name'] == name and store.get('alternateName') == 'Sim Racing Ecuador'
+        assert store['name'] == name and store.get('alternateName') == alternates
+        # Los encabezados de la portada son otra fuente del nombre del sitio.
+        heading = re.sub(r'<[^>]+>', ' ', re.search(r'<h1\b[\s\S]*?</h1>', text)[0])
+        assert name in heading and 'Simuladores de carreras' in heading, heading
         # /simracingecuador no existe en Facebook; la página real es /simracingec.
         assert 'https://www.facebook.com/simracingec' in store['sameAs'], store['sameAs']
     else:
@@ -71,6 +85,20 @@ for filename, data in PAGES.items():
     assert not re.search(r'href="/?[a-z0-9-]+\.html', text), (filename, 'internal link to a redirecting .html URL')
     title_text = re.search(r'<title>(.*?)</title>', text)[1]; description = re.search(r'<meta name="description" content="([^"]+)"', text)[1]
     assert len(title_text) <= 70 and 70 <= len(description) <= 160, (filename, len(title_text), len(description))
+    # Un precio en el título tiene que ser el publicado en la ficha.
+    for amount in re.findall(r'\$([\d.]+)', title_text):
+        assert 'price' in data and amount.replace('.', '') == str(data['price']), (filename, title_text)
+    # La fecha declarada corresponde al contenido actual y no está en el futuro.
+    record = LEDGER[filename]
+    assert record['content'] == content_digest(text), (filename, 'content changed: run tools/generate_seo.py')
+    # Un día de margen: el registro usa la fecha de Ecuador y la CI corre en UTC.
+    modified = datetime.date.fromisoformat(record['date'])
+    assert modified <= datetime.date.today() + datetime.timedelta(days=1), (filename, 'future date')
+    webpage = next(entry for entry in graph if entry['@type'] in ('WebPage', 'CollectionPage', 'ItemPage'))
+    assert webpage['dateModified'] == record['date'], filename
+    printed = re.search(r'<p class="guide-updated">Última actualización: (\d+) de ([a-z]+) de (\d{4})', text)
+    if printed:
+        assert (int(printed[1]), MONTHS.index(printed[2])+1, int(printed[3])) == (modified.day, modified.month, modified.year), (filename, printed[0])
     if 'item_id' in data:
         page = next(entry for entry in graph if entry['@type'] == 'ItemPage')
         product = next(entry for entry in graph if entry['@type'] == 'Product')
@@ -146,7 +174,8 @@ for filename, data in PAGES.items():
         relative = image.removeprefix(BASE+'/')
         assert (ROOT/relative).is_file(), (filename, 'sitemap image must exist')
         assert any(row.get('src') == relative for row in parser.images), (filename, 'image must appear on the page')
-assert 'lastmod' not in (ROOT/'sitemap.xml').read_text()
+assert {node.find('s:loc', ns).text: node.find('s:lastmod', ns).text for node in entries} == {
+    BASE+('/' if filename == 'index.html' else '/'+filename[:-5]): row['date'] for filename, row in LEDGER.items()}, 'sitemap dates must come from the ledger'
 assert 'Sitemap: '+BASE+'/sitemap.xml' in (ROOT/'robots.txt').read_text()
 assert 'noindex' in (ROOT/'404.html').read_text()
 keys = [p for p in ROOT.glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}\.txt', p.name)]

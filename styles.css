@@ -462,7 +462,10 @@ p, li { text-wrap: pretty; }
   padding-top: var(--header-h);
 }
 .hero-copy { position: relative; min-width: 0; container-type: inline-size; }
+/* El H1 agrupa la línea de marca y el titular: la marca y la categoría cuentan como encabezado. */
+.hero-heading { margin: 0; font: inherit; font-stretch: inherit; letter-spacing: normal; text-transform: none; }
 .hero-eyebrow { margin-bottom: clamp(20px, 3.4svh, 34px); }
+.hero-heading .hero-title { display: block; }
 .hero-title { font-size: clamp(2.6rem, min(8vw, 15svh), 9.6rem); font-size: clamp(2.6rem, min(15.4cqi, 15svh), 10.4rem); }
 .hero-title .line { display: block; overflow: hidden; overflow: clip; padding: .02em .14em .04em 0; margin: -.02em 0 -.04em; white-space: nowrap; }
 .hero-title .line-inner { display: inline-block; will-change: transform; }
@@ -2159,12 +2162,15 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 .guide-figure figcaption { padding: 12px 16px; font: 12px/1.6 var(--mono); color: var(--text-dim); }
 .guide-toc { margin-block: 32px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ink-2); }
 .guide-toc p { margin: 0; font: 12px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
-.guide-table { margin-block: 20px; }
+.guide-table { margin-block: 20px; overflow-x: auto; }
 .guide-table table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .guide-table caption { text-align: left; padding-bottom: 10px; font: 12px/1.6 var(--mono); color: var(--text-dim); }
 .guide-table :is(th, td) { padding: 12px 14px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .guide-table th { font: 700 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--yellow); background: var(--ink-2); }
 .guide-table td:last-child { font-family: var(--mono); color: var(--paper); white-space: nowrap; }
+/* Tablas de compatibilidad: la última columna es texto, no un precio. */
+.guide-table-text td:last-child { font-family: inherit; color: inherit; white-space: normal; }
+.guide-table-text td:first-child { color: var(--paper); font-weight: 700; }
 .guide-copy .button { text-decoration: none; margin-top: 8px; }
 .guide-copy .guide-updated { font: 12px/1.6 var(--mono); }
 @media (max-width: 680px) { .guide-table table { font-size: .85rem; } .guide-table :is(th, td) { padding: 8px; } .guide-table td:last-child { white-space: normal; } }
