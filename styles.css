@@ -1327,7 +1327,7 @@ html:not(.motion-ready) .hero-cue { display: none; }
   margin: 24px 0 26px;
   font-size: clamp(3.3rem, min(7.4vw, 13svh), 8rem);
 }
-.catalog-hero h1 { max-width: 9ch; }
+.catalog-hero h1 { max-width: 9.5ch; overflow-wrap: normal; }
 :is(.catalog-hero-copy, .tripod-hero-copy, .chair-hero-copy, .r3-hero-copy) > p:not(.catalog-route):not(.r3-platform), .moza-hero h1 + p {
   max-width: 42ch;
   color: var(--text-dim);
@@ -2087,6 +2087,8 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 .g29-detail-card > div { display: grid; align-content: center; padding: clamp(22px, 3vw, 40px); }
 .g29-detail-card h3 { margin: 14px 0 16px; font-size: clamp(2rem, 4vw, 4.25rem); }
 .g29-detail-card > div > p:last-child { max-width: 26ch; margin: 0; color: var(--ink-2); }
+.g29-overview .product-code { color: var(--ink); }
+.g29-specs .product-code { color: var(--blue); }
 .g29-pedals-card { background: var(--blue); color: var(--paper); }
 .g29-pedals-card .product-code { color: var(--yellow); }
 .g29-pedals-card > div > p:last-child { color: var(--paper-2); }

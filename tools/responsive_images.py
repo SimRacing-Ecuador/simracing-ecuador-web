@@ -22,6 +22,7 @@ from responsive_heroes import REGISTRY, ROOT, TARGET, composite, psnr
 GUIDE = '(max-width: 960px) calc(100vw - 32px), 860px'
 PART = '(max-width: 960px) calc(100vw - 32px), 32vw'
 PANEL = '(max-width: 960px) 116vw, 58vw'
+HERO = '(max-width: 960px) 77vw, 37vw'
 FULL = '100vw'
 WIDTHS = (480, 768, 960)
 # imagen: (anchos de las copias, {página: ancho mostrado})
@@ -40,7 +41,9 @@ IMAGES = {
     'optimized/r3-base-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/r3-wheel-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/r3-pedals-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
-    'optimized/moza-r12-kit-hero-cutout-ai.webp': (WIDTHS, {'moza-racing-ecuador.html': GUIDE}),
+    'optimized/cockpit-silla-hero.webp': ((640, 960, 1280, 1920), {
+        'cockpit-con-silla.html': HERO, 'productos.html': HERO}),
+    'optimized/moza-r12-kit-hero-cutout-ai.webp': ((480, 640, 768, 960), {'moza-racing-ecuador.html': GUIDE}),
     'optimized/r3-bundle-ai.webp': (WIDTHS, {'volante-xbox-ecuador.html': GUIDE}),
     'optimized/moza-r5-base-ai.webp': (WIDTHS, {'volante-pc-ecuador.html': GUIDE, 'moza-r5.html': PART}),
     'optimized/logitech-g29-ai.webp': (WIDTHS, {'logitech-g29-vs-g923.html': GUIDE}),
