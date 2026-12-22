@@ -1,0 +1,12 @@
+# Cloudflare Pages publica la raíz completa del repositorio. Estas reglas evitan que sirva los
+# archivos internos: cada una reescribe (200) hacia /no-publicado, una ruta que no existe, y Pages
+# responde a lo que no existe con 404.html y código 404. No crees ningún archivo con ese nombre.
+# tests/verify_exposure.py falla si un archivo nuevo no es público ni está cubierto aquí.
+/.gitignore /no-publicado 200
+/seo-lastmod.json /no-publicado 200
+/seo-pages.json /no-publicado 200
+/.github/* /no-publicado 200
+/docs/* /no-publicado 200
+/tests/* /no-publicado 200
+/tools/* /no-publicado 200
+/*.md /no-publicado 200
