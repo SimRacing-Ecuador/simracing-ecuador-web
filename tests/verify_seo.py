@@ -36,7 +36,9 @@ for filename, data in PAGES.items():
     text = (ROOT/filename).read_text(); parser = Page(); parser.feed(text)
     policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"',text)[1]
     header = next(line.split(': ',1)[1] for line in (ROOT/'_headers').read_text().splitlines() if 'Content-Security-Policy:' in line)
-    assert policy == header, (filename, 'CSP differs between document and server')
+    # Browsers ignore frame-ancestors in <meta> (and log an error), so only the server sends it.
+    assert "frame-ancestors 'none'; " in header, 'server CSP must forbid framing'
+    assert policy == header.replace("frame-ancestors 'none'; ", ''), (filename, 'CSP differs between document and server')
     assert 'unsafe-inline' not in policy and 'unsafe-eval' not in policy and 'https://*' not in policy
     assert parser.h1 == 1, (filename, 'one main heading')
     assert len(parser.canonicals) == 1, filename
