@@ -45,8 +45,8 @@
     ]
   },
   "cockpits-simracing-ecuador.html": {
-    "title": "Cockpits y soportes para simulador en Ecuador | SimRacing Ecuador",
-    "description": "Cockpit de simracing en Ecuador: soporte tipo trípode plegable a $185 y cockpit con silla a $350, compatibles con Logitech, Fanatec y Thrustmaster.",
+    "title": "Cockpits y soportes para volante en Ecuador | SimRacing Ecuador",
+    "description": "Soportes para volante y sillas para simulador en Ecuador: trípode plegable a $185 y cockpit con silla a $350. Tienda en Quito y envíos al país.",
     "name": "Cockpits y soportes",
     "image": "optimized/cockpit-silla-scene.webp",
     "parent": "productos.html",
@@ -168,8 +168,8 @@
     }
   },
   "cockpit-con-silla.html": {
-    "title": "Cockpit plegable con silla en Ecuador | SimRacing Ecuador",
-    "description": "Cockpit plegable con silla a $350 en Ecuador: placa de volante inclinable, soporte para palanca y hasta 120 kg. Tienda en Quito y envíos al país.",
+    "title": "Silla para simulador de carreras a $350 | SimRacing Ecuador",
+    "description": "Silla para simulador de carreras a $350 en Ecuador: cockpit plegable con asiento y soportes para volante, pedales y palanca. Volante aparte.",
     "name": "Cockpit con silla",
     "image": "optimized/cockpit-silla-hero.webp",
     "item_id": "cockpit-con-silla",
@@ -178,8 +178,8 @@
     "brand": null
   },
   "simulador-tripode.html": {
-    "title": "Simulador trípode plegable en Ecuador | SimRacing Ecuador",
-    "description": "Simulador tipo trípode plegable a $185, sin silla: soporte de acero para volante y pedales que se guarda fácilmente. Envíos a todo Ecuador.",
+    "title": "Soporte para volante y pedales a $185 | SimRacing Ecuador",
+    "description": "Soporte plegable para volante y pedales a $185 en Ecuador: simulador tipo trípode de acero, sin silla. Tienda en Quito y envíos a todo el país.",
     "name": "Simulador tipo trípode",
     "image": "optimized/tripode-cockpit-ai.webp",
     "item_id": "simulador-tripode",
