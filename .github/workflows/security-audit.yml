@@ -35,3 +35,5 @@ jobs:
         run: node tests/verify_advice_navigation.js
       - name: Verify links, assets, JSON-LD, skip links and versioned CSS/JS
         run: python3 tests/verify_links.py
+      - name: Verify internal files are not published
+        run: python3 tests/verify_exposure.py

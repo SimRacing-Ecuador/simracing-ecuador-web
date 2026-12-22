@@ -91,9 +91,12 @@ python3 tests/verify_seo.py
 node tests/verify_analytics.js
 node tests/verify_advice_navigation.js
 python3 tests/verify_links.py
+python3 tests/verify_exposure.py
 ```
 
 `tests/verify_links.py` revisa en las 20 páginas (404 incluida) enlaces y anclas internas, imágenes, `srcset`, precargas, JSON-LD, el enlace «Saltar al contenido» y que cada `?v=` de CSS y JS coincida con el contenido real del archivo.
+
+`tests/verify_exposure.py` evita que la web sirva archivos internos. Cloudflare Pages publica la raíz completa del repositorio, así que `_redirects` oculta con un 404 `docs/`, `tests/`, `tools/`, `.github/`, los `.md` y los datos del generador. Si añades un archivo o carpeta interna fuera de esas rutas, agrega su regla en `_redirects`; si es un recurso público nuevo, inclúyelo en la lista de la prueba. Esto solo lo quita de la web: el repositorio sigue siendo público en GitHub.
 
 Estas comprobaciones complementan las dos pruebas obligatorias anteriores. El sitemap incluye las imágenes principales reales sin modificar el inventario de páginas. La inclusión en un buscador y su posición dependen del buscador.
 

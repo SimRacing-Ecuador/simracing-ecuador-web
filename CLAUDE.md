@@ -14,6 +14,10 @@ python3 tests/security_audit.py
 # Verify links, assets, JSON-LD, skip links and content-hashed CSS/JS on every page
 python3 tests/verify_links.py
 
+# Verify that Cloudflare Pages does not serve internal files (the whole repo root is published;
+# _redirects hides docs/, tests/, tools/, .github/, *.md and the SEO data with a 404)
+python3 tests/verify_exposure.py
+
 # After editing styles.css, script.js, boot.js, vendor/, any SEO data or the visible text of a page,
 # regenerate versioned URLs, metadata and the real change dates in seo-lastmod.json (never edit it by hand)
 python3 tools/generate_seo.py
