@@ -17,6 +17,18 @@ Mediciones en Google con `hl=es&gl=ec&pws=0`, en DuckDuckGo (usa el índice de B
 
 DuckDuckGo: «sim racing ecuador», 1 y 2; «simulador de carreras ecuador», 1 y 2.
 
+### Otros buscadores, 22-12
+
+| Búsqueda | Bing | Yahoo | Brave |
+|---|---|---|---|
+| sim racing ecuador | 1 y 2 | 1 y 2 | no aparece |
+| simracing ecuador | sin medir | sin medir | 1 |
+| simulador de carreras ecuador | 1 y 3 | 1 y 3 | no aparece |
+| moza racing ecuador | 1 y 2 | sin medir | sin medir |
+| volante ps5 ecuador | 7 | sin medir | sin medir |
+
+Brave tiene su propio índice y conserva la tienda WordPress anterior de este dominio (trípode SXT V2, cockpit P1 V3.0, G29). El resultado del G29 lleva a `/?page_id=440`, que hoy responde 200 con la portada y `canonical` a `https://simracingec.com/`; `?page_id=366` y `?p=440` responden igual. `/cgi-sys/suspendedpage.cgi`, también en su índice, responde 404. No hace falta ninguna redirección: falta que Brave vuelva a rastrear.
+
 ## Indexación (Search Console)
 
 - Indexadas, con último rastreo: portada (21-12, 8:33), `/volante-ps5-ecuador` (16-12), `/volante-xbox-ecuador`, `/volante-pc-ecuador`, `/tienda-simracing-quito` y `/que-es-simracing` (21-12).
