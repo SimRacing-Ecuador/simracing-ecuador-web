@@ -334,6 +334,18 @@
       cursor.classList.toggle('is-light', Boolean(event.target.closest('[data-surface="light"]')));
     });
 
+    $$('.setup-panel').forEach((panel) => {
+      gsap.set(panel, { transformPerspective: 1200 });
+      const rx = gsap.quickTo(panel, 'rotationX', { duration: 0.9, ease: 'power3.out' });
+      const ry = gsap.quickTo(panel, 'rotationY', { duration: 0.9, ease: 'power3.out' });
+      panel.addEventListener('pointermove', (event) => {
+        const rect = panel.getBoundingClientRect();
+        ry(((event.clientX - rect.left) / rect.width - 0.5) * 7);
+        rx((0.5 - (event.clientY - rect.top) / rect.height) * 7);
+      });
+      panel.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+
     $$('.button').forEach((button) => {
       const bx = gsap.quickTo(button, 'x', { duration: 0.8, ease: 'elastic.out(1, 0.45)' });
       const by = gsap.quickTo(button, 'y', { duration: 0.8, ease: 'elastic.out(1, 0.45)' });
@@ -548,6 +560,7 @@
         const progress = this.progress();
         sequence?.seek(progress);
         updateHud(progress);
+        hero.classList.toggle('is-redline', progress > 0.965);
       },
     });
 
@@ -559,6 +572,18 @@
       .to('.hero-glow', { scale: 1.25, opacity: 0.7, duration: 1 }, 0);
 
     const windows = [[0.1, 0.36], [0.42, 0.66], [0.72, 1.2]];
+
+    const words = $$('.hero-words span', hero);
+    words.forEach((word, index) => {
+      const [enter, leave] = windows[index];
+      tl.fromTo(word, { autoAlpha: 0, x: () => window.innerWidth * 0.55 }, { autoAlpha: 1, x: () => window.innerWidth * 0.06, duration: 0.1, ease: 'power2.out' }, enter - 0.04)
+        .to(word, { x: () => -window.innerWidth * 0.12, duration: Math.min(leave, 1) - enter - 0.06 }, enter + 0.06);
+      if (leave < 1) tl.to(word, { autoAlpha: 0, x: () => -window.innerWidth * 0.5, duration: 0.07, ease: 'power2.in' }, leave);
+    });
+    if (isDesktop) {
+      tl.fromTo('.hero-screen', { rotateY: -11, rotateX: 4, transformPerspective: 1400 }, { rotateY: 7, rotateX: -2, transformPerspective: 1400, duration: 0.55, ease: 'sine.inOut' }, 0)
+        .to('.hero-screen', { rotateY: 0, rotateX: 0, duration: 0.4, ease: 'sine.inOut' }, 0.55);
+    }
     steps.forEach((step, index) => {
       const [enter, leave] = windows[index];
       tl.fromTo(step, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, enter);
@@ -734,13 +759,24 @@
     const base = $('.part-base', stage);
     const wheel = $('.part-wheel', stage);
     const pedals = $('.part-pedals', stage);
-    const bundle = $('.part-bundle', stage);
+    const bundle = $('.part-bundle:not(.part-ghost)', stage);
     const tags = [$('.stage-tag-base', stage), $('.stage-tag-wheel', stage), $('.stage-tag-pedals', stage)];
     const steps = $$('.assembly-step', section);
     const status = $('.stage-status', stage);
     const statusText = $('[data-stage-status]', stage);
-    const price = $('.assembly-price b', section);
-    const priceState = { value: 0 };
+
+    // Blueprint of the finished bundle that the real parts land on, plus a lock-in shockwave.
+    let ghost = $('.part-ghost', stage);
+    let burst = $('.stage-burst', stage);
+    if (!ghost) {
+      ghost = bundle.cloneNode(false);
+      ghost.classList.replace('part-bundle', 'part-ghost');
+      ghost.classList.add('part-bundle');
+      ghost.removeAttribute('loading');
+      stage.insertBefore(ghost, base);
+      burst = createElement('span', 'stage-burst');
+      stage.append(burst);
+    }
 
     // Where each part sits inside the real bundle photo (fractions of its box).
     const fit = {
@@ -803,12 +839,9 @@
       .fromTo(bundle, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 'assemble+=0.75')
       .to([base, wheel, pedals], { autoAlpha: 0, duration: 0.25, ease: 'none' }, 'assemble+=0.85')
       .fromTo('.assembly-price', { autoAlpha: 0.0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'assemble+=0.1')
-      .fromTo(priceState, { value: 0 }, {
-        value: 580,
-        duration: 0.9,
-        ease: 'power2.out',
-        onUpdate: () => { price.textContent = String(Math.round(priceState.value)); },
-      }, 'assemble+=0.2')
+      .fromTo(burst, { autoAlpha: 0, scale: 0.25 }, { autoAlpha: 1, scale: 0.9, duration: 0.2, ease: 'power2.out' }, 'assemble+=0.75')
+      .to(burst, { autoAlpha: 0, scale: 1.7, duration: 0.55, ease: 'power2.out' }, 'assemble+=0.95')
+      .to(ghost, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 'assemble+=0.4')
       .to('.stage-ring-b', { rotate: 180, duration: tl.duration(), ease: 'none' }, 0)
       .to({}, { duration: 0.5 });
 
@@ -839,6 +872,25 @@
       return best;
     };
 
+    let markers = $$('.chart-marker', chart);
+    if (!markers.length) {
+      markers = [262, 534, 852].map((x, index) => {
+        const marker = createElement('span', 'chart-marker', `Frenada T${index + 1}`);
+        marker.dataset.x = x;
+        chart.append(marker);
+        return marker;
+      });
+    }
+    const placeMarkers = (progress) => {
+      const box = chart.getBoundingClientRect();
+      const plot = svg.getBoundingClientRect();
+      markers.forEach((marker) => {
+        const x = Number(marker.dataset.x);
+        marker.style.transform = `translate(${plot.left - box.left + (x / 1200) * plot.width}px, ${plot.bottom - box.top - 16}px)`;
+        marker.classList.toggle('is-on', progress * 1200 >= x);
+      });
+    };
+
     gsap.set(car, { xPercent: -50, yPercent: -50 });
     reveal.setAttribute('width', '0');
 
@@ -854,6 +906,7 @@
       speedOut.textContent = pad(clamp(48 + (1 - (point.y - 30) / 180) * 262, 0, 330), 3);
       timeOut.textContent = (progress * 84.318).toFixed(3).padStart(6, '0');
       items.forEach((item, index) => item.classList.toggle('is-active', progress >= 0.08 + index * 0.24));
+      placeMarkers(progress);
     };
 
     if (isDesktop) {
@@ -963,6 +1016,95 @@
   }
 
   /* ------------------------------------------------------------------------
+     Home · chapter rail, hero outline words, manifesto circuit
+  ------------------------------------------------------------------------ */
+  function initHeroWords() {
+    const background = $('.hero-bg');
+    if (!background) return;
+    const layer = createElement('div', 'hero-words');
+    layer.setAttribute('aria-hidden', 'true');
+    ['Casa', 'Luces', 'Pista'].forEach((word) => layer.append(createElement('span', '', word)));
+    background.append(layer);
+  }
+
+  function initCircuit() {
+    const head = $('.manifesto-head');
+    if (!head) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const make = (name, attributes) => {
+      const node = document.createElementNS(ns, name);
+      Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+      return node;
+    };
+    const route = 'M60 250 L60 120 C60 70 100 50 140 60 L250 90 C290 100 300 60 340 40 C400 12 520 20 545 80 C565 130 520 150 470 150 C420 150 400 180 440 210 C490 245 470 285 410 285 L140 285 C90 285 60 275 60 250 Z';
+    const svg = make('svg', { class: 'circuit', viewBox: '0 0 600 320', 'aria-hidden': 'true', focusable: 'false' });
+    const line = make('path', { class: 'circuit-line', d: route });
+    const car = make('circle', { class: 'circuit-car', r: '11', cx: '60', cy: '250' });
+    svg.append(make('path', { class: 'circuit-base', d: route }), line, make('path', { class: 'circuit-flag', d: 'M44 214 H76' }), car);
+    head.append(svg);
+
+    const length = line.getTotalLength();
+    line.style.strokeDasharray = String(length);
+    const state = { progress: 0 };
+    const paint = () => {
+      line.style.strokeDashoffset = String(length * (1 - state.progress));
+      const point = line.getPointAtLength(length * state.progress);
+      car.setAttribute('cx', point.x.toFixed(1));
+      car.setAttribute('cy', point.y.toFixed(1));
+    };
+    paint();
+    gsap.to(state, { progress: 1, ease: 'none', onUpdate: paint, scrollTrigger: { trigger: '.manifesto', start: 'top 80%', end: 'bottom 55%', scrub: 0.6 } });
+  }
+
+  function initChapters() {
+    const list = [
+      ['.hero', 'Inicio'], ['.setups', 'Setups'], ['.manifesto', 'Experiencia'], ['.assembly', 'MOZA R3'],
+      ['.telemetry', 'Sensación'], ['.community', 'Boxes'], ['.flight', 'Vuelo'], ['.setup-guidance', 'Preguntas'],
+    ].map(([selector, label]) => ({ section: $(selector), label })).filter((entry) => entry.section);
+    const nav = createElement('nav', 'chapters');
+    nav.setAttribute('aria-label', 'Capítulos de la portada');
+    const ol = createElement('ol');
+    // A pinned section scrolls inside its spacer, so the spacer marks where the chapter really lives.
+    const boxOf = (section) => (section.parentElement.classList.contains('pin-spacer') ? section.parentElement : section);
+    list.forEach((entry) => {
+      const item = createElement('li');
+      const button = createElement('button');
+      button.type = 'button';
+      button.append(createElement('span', '', entry.label));
+      button.addEventListener('click', () => {
+        const y = boxOf(entry.section).getBoundingClientRect().top + window.scrollY;
+        if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+        else window.scrollTo({ top: y, behavior: 'smooth' });
+      });
+      entry.button = button;
+      item.append(button);
+      ol.append(item);
+    });
+    nav.append(ol);
+    document.body.append(nav);
+
+    let frame = 0;
+    let current = null;
+    const update = () => {
+      frame = 0;
+      const probe = window.innerHeight / 2;
+      let active = list[0];
+      list.forEach((entry) => { if (boxOf(entry.section).getBoundingClientRect().top <= probe) active = entry; });
+      if (active !== current) {
+        current?.button.removeAttribute('aria-current');
+        active.button.setAttribute('aria-current', 'true');
+        current = active;
+      }
+      nav.classList.toggle('is-light', active.section.dataset.surface === 'light');
+    };
+    const request = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    ScrollTrigger.addEventListener('refresh', request);
+    update();
+  }
+
+  /* ------------------------------------------------------------------------
      Shared reveals (every page)
   ------------------------------------------------------------------------ */
   function sharedReveals() {
@@ -1036,8 +1178,6 @@
     });
 
     // Count-ups for prices and torque.
-    $$('.cockpit-price, .catalog-price').forEach((element) => countUp(element, { scrollTrigger: { trigger: element, start: 'top 92%', once: true } }));
-    $$('.product-price-line strong, .moza-buy-line strong').filter((element) => !paintedHero(element)).forEach((element) => countUp(element, { delay: 0.5 }));
     $$('.moza-power-value').forEach((element) => countUp(element, { delay: 0.35, duration: 2.2 }));
     $$('[data-torque]').forEach((gauge) => gsap.fromTo(gauge, { '--torque': 0 }, { '--torque': Number(gauge.dataset.torque), duration: 2.2, delay: 0.35, ease: 'power3.out' }));
   }
@@ -1075,6 +1215,7 @@
   if (isHome) {
     if (document.readyState === 'complete') sequence?.start();
     else window.addEventListener('load', () => sequence?.start(), { once: true });
+    initHeroWords();
     const mm = gsap.matchMedia();
     mm.add({ isDesktop: '(min-width: 961px)', isMobile: '(max-width: 960px)' }, (context) => {
       const { isDesktop } = context.conditions;
@@ -1088,6 +1229,8 @@
     });
     initMarquee();
     manifestoScroll();
+    initCircuit();
+    initChapters();
     flightScroll();
     sharedReveals();
     footerScroll();
