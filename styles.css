@@ -2369,7 +2369,7 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 .tripod-video-frame > iframe:not([src]) { display: none; }
 
 /* ---- Chair dimensions: balanced block ------------------------------------ */
-.chair-dimensions { grid-template-columns: minmax(260px, 560px) minmax(0, 1fr); }
+@media (min-width: 961px) { .chair-dimensions { grid-template-columns: minmax(260px, 560px) minmax(0, 1fr); } }
 .chair-dimensions p { max-width: 18ch; }
 
 /* ---- Consent: slim bar on desktop so the hero stays usable --------------- */
