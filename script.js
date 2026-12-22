@@ -719,9 +719,10 @@
       gsap.fromTo($('.setup-media img', panel), { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: along });
       const product = $('.setup-product', panel);
       if (product) gsap.fromTo(product, { xPercent: 22, rotate: 4 }, { xPercent: -16, rotate: -3, ease: 'none', scrollTrigger: { ...along } });
+      // Opacity only: with visibility hidden the link would have no name for screen readers.
       gsap.from($$('.setup-body > *, .setup-index', panel), {
         y: 46,
-        autoAlpha: 0,
+        opacity: 0,
         duration: 1.1,
         stagger: 0.07,
         scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left 78%', toggleActions: 'play none none reverse' },
