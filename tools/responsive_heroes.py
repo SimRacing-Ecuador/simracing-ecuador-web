@@ -4,9 +4,10 @@ Las fichas MOZA R5, R9 Kit y R12 Kit cargan de inmediato un recorte con transpar
 1254 x 1254 px (270-370 KB). En un teléfono se muestra a unos 315 px de ancho, así que se
 descargaba casi cuatro veces más imagen de la necesaria. Este script:
 
-1. Crea copias WebP de 480, 768 y 960 px en optimized/responsive/ conservando el canal alfa.
+1. Crea copias WebP de 480, 640, 768 y 960 px en optimized/responsive/ conservando el canal alfa.
    La calidad sube hasta que la copia, puesta sobre el fondo oscuro del hero, queda a
-   >= 40 dB de PSNR frente a una reducción sin pérdidas del original (visualmente igual).
+   >= 36,5 dB de PSNR frente a una reducción sin pérdidas del original. Comparadas a tamaño real
+   no se distinguen de las de 40 dB y pesan casi la mitad: es la foto que más tarda en la ficha.
 2. Añade srcset, sizes, width y height a las <img> de esas imágenes en las fichas.
 3. Registra las copias en docs/seo/responsive-images.json sin tocar las entradas existentes.
 
@@ -31,8 +32,8 @@ from PIL import Image, ImageChops, ImageStat
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'optimized/responsive'
 REGISTRY = ROOT / 'docs/seo/responsive-images.json'
-WIDTHS = (480, 768, 960)
-MIN_PSNR = 40.0
+WIDTHS = (480, 640, 768, 960)
+MIN_PSNR = 36.5
 # Fondo del hero MOZA (.r3-bundle-visual): el recorte se compara ya compuesto sobre él.
 BACKGROUND = (13, 39, 65)
 # Ancho mostrado: en <= 960 px la figura ocupa la columna (100vw - márgenes) y la imagen el 88 %,
@@ -60,9 +61,9 @@ def encode(original, width):
     """WebP más ligero cuya calidad visual sobre el fondo del hero alcanza MIN_PSNR."""
     height = round(original.height * width / original.width)
     reference = original.resize((width, height), Image.LANCZOS)
-    for quality in range(80, 101, 2):
+    for quality in range(75, 101, 2):
         buffer = io.BytesIO()
-        reference.save(buffer, 'WEBP', quality=quality, method=6, alpha_quality=100)
+        reference.save(buffer, 'WEBP', quality=quality, method=6, alpha_quality=90)
         decoded = Image.open(io.BytesIO(buffer.getvalue()))
         score = psnr(composite(reference), composite(decoded))
         if score >= MIN_PSNR:

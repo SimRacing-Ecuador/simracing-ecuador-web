@@ -43,7 +43,7 @@ IMAGES = {
     'optimized/r3-pedals-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/cockpit-silla-hero.webp': ((640, 960, 1280, 1920), {
         'cockpit-con-silla.html': HERO, 'productos.html': HERO}),
-    'optimized/moza-r12-kit-hero-cutout-ai.webp': (WIDTHS, {'moza-racing-ecuador.html': GUIDE}),
+    'optimized/moza-r12-kit-hero-cutout-ai.webp': ((480, 640, 768, 960), {'moza-racing-ecuador.html': GUIDE}),
     'optimized/r3-bundle-ai.webp': (WIDTHS, {'volante-xbox-ecuador.html': GUIDE}),
     'optimized/moza-r5-base-ai.webp': (WIDTHS, {'volante-pc-ecuador.html': GUIDE, 'moza-r5.html': PART}),
     'optimized/logitech-g29-ai.webp': (WIDTHS, {'logitech-g29-vs-g923.html': GUIDE}),

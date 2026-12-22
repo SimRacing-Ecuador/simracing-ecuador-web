@@ -1327,7 +1327,7 @@ html:not(.motion-ready) .hero-cue { display: none; }
   margin: 24px 0 26px;
   font-size: clamp(3.3rem, min(7.4vw, 13svh), 8rem);
 }
-.catalog-hero h1 { max-width: 9ch; overflow-wrap: normal; }
+.catalog-hero h1 { max-width: 9.5ch; overflow-wrap: normal; }
 :is(.catalog-hero-copy, .tripod-hero-copy, .chair-hero-copy, .r3-hero-copy) > p:not(.catalog-route):not(.r3-platform), .moza-hero h1 + p {
   max-width: 42ch;
   color: var(--text-dim);
