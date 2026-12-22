@@ -1,9 +1,12 @@
 """Generate consistent static metadata and a sitemap from the actual HTML pages.
 
-Run after changing seo-pages.json. No timestamps are fabricated. --check is safe in CI.
+Run after changing seo-pages.json or the visible text of a page. Dates are never fabricated:
+seo-lastmod.json keeps a hash of each page's visible content and its date only advances when that
+content changes. --check is safe in CI.
 """
 from pathlib import Path
 import argparse
+import datetime
 import html
 import hashlib
 import json
@@ -17,8 +20,11 @@ BASE = "https://simracingec.com/"
 # genérica "sim racing ecuador": Google descarta nombres genéricos y, con la portada rastreada el
 # 14-12-2026 con ese nombre, mostraba el dominio. Ver docs/seo/nombre-del-sitio-2026-12-16.md.
 NAME = "SimRacing Ecuador"
-# La grafía separada queda como alternativa para el sistema de nombres de sitio de Google.
+# Alternativas por orden de preferencia, como pide Google cuando su sistema no confía en el nombre
+# principal: la grafía separada y la forma corta del dominio y de los usuarios @simracingec.
+# El dominio no se declara: Google lo tomaría como preferencia y es justo lo que se quiere evitar.
 ALT_NAME = "Sim Racing Ecuador"
+ALT_NAMES = [ALT_NAME, "SimRacing EC"]
 VERIFY = "Gu_d4Ptti0s6A-qwPAxk8G0DzkrN6_cwcLYZ2DY35jA"
 START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 # Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).
@@ -50,6 +56,28 @@ def visible_faq(source):
     return entries
 
 
+LASTMOD = ROOT / 'seo-lastmod.json'
+MONTHS = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
+# Solo las guías: la fecha de la política de privacidad la decide el propietario.
+UPDATED = re.compile(r'(<p class="guide-updated">Última actualización: )\d{1,2} de [a-z]+ de \d{4}')
+
+
+def content_digest(source):
+    """Hash of the visible text of <main>, ignoring the breadcrumb and the printed update date."""
+    main = re.search(r'<main\b[\s\S]*</main>', source)[0]
+    main = re.sub(r'<nav class="seo-breadcrumb\b[\s\S]*?</nav>', '', main)
+    main = re.sub(r'Última actualización: [^.<]*\.', '', main)
+    return hashlib.sha256(plain(main).encode()).hexdigest()[:12]
+
+
+def last_modified(filename, source, ledger):
+    """Keep the recorded date while the visible content is the same; otherwise it changed today."""
+    digest = content_digest(source)
+    if ledger.get(filename, {}).get('content') != digest:
+        ledger[filename] = {'content': digest, 'date': datetime.date.today().isoformat()}
+    return ledger[filename]['date']
+
+
 # Hojas de estilo y scripts propios: su URL lleva un hash del contenido para que, tras un despliegue,
 # ningún navegador ni la caché de Cloudflare combine HTML nuevo con CSS o JS antiguos.
 VERSIONED_ASSETS = ['styles.css', 'boot.js', 'script.js', 'vendor/gsap.min.js', 'vendor/ScrollTrigger.min.js',
@@ -64,7 +92,7 @@ def version_assets(source, versions):
     return source
 
 
-def render_pages(script_versions):
+def render_pages(script_versions, ledger):
     pages = json.loads((ROOT / "seo-pages.json").read_text())
     output = {}
     for filename, data in pages.items():
@@ -79,6 +107,9 @@ def render_pages(script_versions):
         source = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>\s*', '', source)
         # Bing y otros buscadores usan el idioma del documento como señal de país.
         source = re.sub(r'<html lang="[^"]*"', '<html lang="es-EC"', source, count=1)
+        modified = last_modified(filename, source, ledger)
+        year, month, day = map(int, modified.split('-'))
+        source = UPDATED.sub(rf'\g<1>{day} de {MONTHS[month-1]} de {year}', source)
         image = BASE + ("social-logo.png" if filename == "index.html" else data['image'])
         social = BASE + SOCIAL[data['image']] if filename != "index.html" and data['image'] in SOCIAL else image
         esc = lambda value: html.escape(value, quote=True)
@@ -94,8 +125,8 @@ def render_pages(script_versions):
         if filename == "index.html":
             tags.append(f'<meta name="google-site-verification" content="{VERIFY}" />')
             graph.extend([
-                {'@type': 'WebSite', '@id': BASE+'#website', 'url': BASE, 'name': NAME, 'alternateName': ALT_NAME, 'inLanguage': 'es-EC', 'publisher': {'@id':BASE+'#organization'}},
-                {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAME,'url':BASE,'logo':BASE+'brand-logo.png',
+                {'@type': 'WebSite', '@id': BASE+'#website', 'url': BASE, 'name': NAME, 'alternateName': ALT_NAMES, 'inLanguage': 'es-EC', 'publisher': {'@id':BASE+'#organization'}},
+                {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAMES,'url':BASE,'logo':BASE+'brand-logo.png',
                  'image': BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
                  'telephone':'+593989019836','areaServed':{'@type':'Country','name':'Ecuador'},
                  'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro 40-348','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
@@ -126,7 +157,7 @@ def render_pages(script_versions):
             links = ' <span aria-hidden="true">/</span> '.join(f'<a href="{c["item"].replace(BASE, "/")}">{esc(c["name"])}</a>' if c != crumbs[-1] else f'<span aria-current="page">{esc(c["name"])}</span>' for c in crumbs)
             source = re.sub(r'(<main\b[^>]*>)\s*', r'\1\n<nav class="seo-breadcrumb shell" aria-label="Ruta de navegación">'+links+'</nav>\n', source, count=1)
         page = {'@type':'CollectionPage' if 'collection' in data else 'ItemPage' if 'item_id' in data else 'WebPage','@id':url+'#page','url':url,'name':data['title'],'description':data['description'],
-                'image':image,'inLanguage':'es-EC','isPartOf':{'@id':BASE+'#website'},'about':{'@id':BASE+'#organization'}}
+                'image':image,'inLanguage':'es-EC','dateModified':modified,'isPartOf':{'@id':BASE+'#website'},'about':{'@id':BASE+'#organization'}}
         if 'item_id' in data: page['mainEntity'] = {'@id':url+'#product'}
         if 'collection' in data:
             # Category and intent pages list only the product pages they actually show.
@@ -137,7 +168,7 @@ def render_pages(script_versions):
         if 'article' in data:
             article = data['article']
             graph.append({'@type':'Article','@id':url+'#article','headline':article['headline'],'description':data['description'],'image':image,
-                          'datePublished':article['published'],'dateModified':article.get('modified', article['published']),'inLanguage':'es-EC',
+                          'datePublished':article['published'],'dateModified':modified,'inLanguage':'es-EC',
                           'author':{'@id':BASE+'#organization'},'publisher':{'@id':BASE+'#organization'},'mainEntityOfPage':{'@id':url+'#page'}})
         faq = visible_faq(source)
         if faq: graph.append({'@type':'FAQPage','@id':url+'#faq','url':url,'inLanguage':'es-EC','mainEntity':faq})
@@ -160,7 +191,10 @@ def main():
     # Hash the catalogue we are about to write, so one generation is sufficient.
     versions = {asset: hashlib.sha256(catalog_source.encode('utf-8') if asset == 'analytics-catalog.js' else (ROOT/asset).read_bytes()).hexdigest()[:12]
                 for asset in VERSIONED_ASSETS}
-    output = render_pages(versions)
+    ledger = json.loads(LASTMOD.read_text()) if LASTMOD.exists() else {}
+    ledger = {name: ledger[name] for name in data if name in ledger}
+    output = render_pages(versions, ledger)
+    output['seo-lastmod.json'] = json.dumps({name: ledger[name] for name in data}, indent=2)+'\n'
     output['analytics-catalog.js'] = catalog_source
     locations = []
     sitemap_entries = []
@@ -169,7 +203,7 @@ def main():
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', source)[1]
         if re.search(r'content="noindex', source): continue
         locations.append(canonical)
-        entry = f'  <url>\n    <loc>{html.escape(canonical)}</loc>\n'
+        entry = f'  <url>\n    <loc>{html.escape(canonical)}</loc>\n    <lastmod>{ledger[filename]["date"]}</lastmod>\n'
         image = data[filename]['image']
         if image.startswith(('optimized/', 'sequence/')):
             if not (ROOT/image).is_file() or not re.search(r'<img\b[^>]*\bsrc="'+re.escape(image)+r'"', source):

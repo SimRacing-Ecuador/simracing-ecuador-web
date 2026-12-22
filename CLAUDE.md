@@ -14,7 +14,8 @@ python3 tests/security_audit.py
 # Verify links, assets, JSON-LD, skip links and content-hashed CSS/JS on every page
 python3 tests/verify_links.py
 
-# After editing styles.css, script.js, boot.js, vendor/ or any SEO data, regenerate versioned URLs and metadata
+# After editing styles.css, script.js, boot.js, vendor/, any SEO data or the visible text of a page,
+# regenerate versioned URLs, metadata and the real change dates in seo-lastmod.json (never edit it by hand)
 python3 tools/generate_seo.py
 
 # After replacing a MOZA hero cutout, rebuild its 480/768/960 px srcset copies (dev only, needs Pillow)

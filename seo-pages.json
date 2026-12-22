@@ -102,6 +102,55 @@
       "moza-r12-kit.html"
     ]
   },
+  "simulador-f1-ecuador.html": {
+    "title": "Simulador F1 en Ecuador: arma el tuyo en casa | SimRacing Ecuador",
+    "description": "Simulador F1 en Ecuador para tu casa: volante, pedales y cockpit para PS5, Xbox o PC desde $725. Tienda en Quito y envíos a Guayaquil y todo el país.",
+    "name": "Simulador F1",
+    "image": "optimized/telemetry-tech-bg.webp",
+    "parent": "productos.html",
+    "collection": [
+      "logitech-g29.html",
+      "moza-r3.html",
+      "moza-r9-kit.html",
+      "moza-r12-kit.html",
+      "cockpit-con-silla.html"
+    ]
+  },
+  "volante-por-juego.html": {
+    "title": "Volante para Gran Turismo 7, Forza y F1 25 | SimRacing Ecuador",
+    "description": "Qué volante sirve para Gran Turismo 7, Forza Horizon, F1 25 y Euro Truck Simulator 2 en PS5, Xbox y PC. Precios en Ecuador desde $375 con pedales.",
+    "name": "Volante por juego",
+    "image": "optimized/logitech-g29-driver.webp",
+    "parent": "productos.html",
+    "collection": [
+      "logitech-g29.html",
+      "moza-r3.html",
+      "cockpit-con-silla.html"
+    ]
+  },
+  "soporte-volante-logitech-ecuador.html": {
+    "title": "Soporte para volante Logitech en Ecuador | SimRacing Ecuador",
+    "description": "Soporte para volante Logitech en Ecuador: cockpit con silla a $350 para G29, G920 y G923, y trípode plegable a $185. Medidas, montaje y envíos.",
+    "name": "Soporte para volante Logitech",
+    "image": "optimized/cockpit-silla-rear.webp",
+    "parent": "productos.html",
+    "collection": [
+      "cockpit-con-silla.html",
+      "simulador-tripode.html",
+      "logitech-g29.html"
+    ]
+  },
+  "logitech-g29-vs-g923.html": {
+    "title": "Logitech G29 vs G923 y G920: diferencias | SimRacing Ecuador",
+    "description": "Logitech G29 vs G923 y G920: consolas compatibles, fuerza, TRUEFORCE y palanca de cambios. Cuál te conviene en Ecuador y precio del G29: $375.",
+    "name": "Logitech G29 vs G923",
+    "image": "optimized/logitech-g29-ai.webp",
+    "parent": "productos.html",
+    "article": {
+      "headline": "Logitech G29 vs G923 y G920: diferencias",
+      "published": "2026-12-21"
+    }
+  },
   "tienda-simracing-quito.html": {
     "title": "Tienda de simracing en Quito y envíos a Ecuador | SimRacing Ecuador",
     "description": "Tienda de simracing en Quito (Av. Eloy Alfaro 40-348) con cita previa: volantes, pedales y cockpits. Envíos a Guayaquil, Cuenca y todo el Ecuador.",
@@ -179,7 +228,7 @@
     "brand": "MOZA"
   },
   "logitech-g29.html": {
-    "title": "Logitech G29 para PS5 y PC en Ecuador | SimRacing Ecuador",
+    "title": "Logitech G29 en Ecuador: precio $375 | SimRacing Ecuador",
     "description": "Logitech G29 a $375 en Ecuador: volante con Force Feedback, 900° de giro y tres pedales para PS5, PS4 y PC. Tienda en Quito y envíos al país.",
     "name": "Logitech G29",
     "image": "optimized/logitech-g29-bundle.webp",
