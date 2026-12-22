@@ -8,7 +8,10 @@
 
   root.classList.add('motion-pending');
 
-  if (root.getAttribute('data-page') === 'home' && !window.location.hash) {
+  // En móviles la portada entra directa: la animación de luces retrasaba unos 3 s el texto principal.
+  var mobile = window.matchMedia && window.matchMedia('(max-width: 960px)').matches;
+
+  if (root.getAttribute('data-page') === 'home' && !window.location.hash && !mobile) {
     try {
       if (window.sessionStorage.getItem('sre-intro') !== '1') root.classList.add('intro-pending');
     } catch (error) {
