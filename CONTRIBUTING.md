@@ -32,11 +32,8 @@ Agradecemos las contribuciones al proyecto. Para preservar la identidad visual, 
    - `docs/actualizacion-documentacion`
    - `perf/optimizacion-especifica`
 3. **Verificación local obligatoria:**
-   Antes de hacer commit, ejecuta las suites de prueba:
-   ```bash
-   python3 tests/verify_page.py
-   python3 tests/security_audit.py
-   ```
+   Antes de hacer commit, ejecuta todas las comprobaciones de
+   [README › Verificación y pruebas](README.md#verificación-y-pruebas). Son las mismas que exige la CI.
 4. **Convención de commits:**
    Usa [Conventional Commits](https://www.conventionalcommits.org/):
    - `feat: ...`
@@ -51,7 +48,7 @@ Agradecemos las contribuciones al proyecto. Para preservar la identidad visual, 
 
 Antes de solicitar revisión o fusionar a `main`, verifica:
 
-- [ ] Las suites `python3 tests/verify_page.py` y `python3 tests/security_audit.py` pasan sin errores.
+- [ ] Todas las comprobaciones de [README › Verificación y pruebas](README.md#verificación-y-pruebas) pasan sin errores.
 - [ ] No se añadieron atributos `style="..."` en ningún archivo HTML.
 - [ ] Todas las nuevas imágenes son formato `.webp`, optimizadas, con `alt` descriptivo y `decoding="async"`.
 - [ ] Todos los enlaces `target="_blank"` cuentan con `rel="noopener noreferrer"` o `rel="noreferrer"`.

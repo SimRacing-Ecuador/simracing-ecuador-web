@@ -1,7 +1,7 @@
 """Verify every page's local links, assets and accessibility hooks without network or dependencies.
 
 Covers all *.html files (404 included): links, fragments, img/srcset/preload targets, JSON-LD
-syntax, image attributes, the skip link, unused image preloads, srcset width descriptors, CSS url()
+syntax, image attributes, repeated ids, the skip link, unused image preloads, srcset width descriptors, CSS url()
 targets, manifest icons and the content hash of versioned CSS/JS. Exit code 0 means every check passed.
 """
 from html.parser import HTMLParser
@@ -22,12 +22,15 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids, self.refs, self.images, self.preloads, self.json_ld = set(), [], [], [], []
+        self.repeated_ids = set()
         self.descriptors = []
         self.skip_targets, self._in_ld, self._buffer = [], False, ''
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if attrs.get('id'): self.ids.add(attrs['id'])
+        if attrs.get('id'):
+            if attrs['id'] in self.ids: self.repeated_ids.add(attrs['id'])
+            self.ids.add(attrs['id'])
         for key in ('href', 'src', 'poster'):
             if attrs.get(key): self.refs.append((tag, attrs[key]))
         for key in ('srcset', 'imagesrcset'):
@@ -92,6 +95,8 @@ for name, parser in pages.items():
         missing = [key for key in ('alt', 'width', 'height') if key not in image]
         if missing or image.get('decoding') != 'async':
             errors.append(f'{name}: <img src="{image.get("src")}"> needs alt, width, height and decoding="async"')
+    # With a repeated id, every link to it lands on the first section, not the one it means.
+    for repeated in sorted(parser.repeated_ids): errors.append(f'{name}: id="{repeated}" is used more than once')
     if not parser.skip_targets:
         errors.append(f'{name}: missing skip link (class="skip-link") for keyboard users')
     for href in parser.skip_targets:

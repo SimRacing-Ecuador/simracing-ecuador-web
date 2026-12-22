@@ -176,14 +176,29 @@ Always verify behavior at these core breakpoints:
 Before opening a pull request or committing changes, an agent **MUST execute**:
 
 ```bash
-# 1. Run the static page contract test (checks 8 pages for content, structure, styles, links)
+# 1. Run the static page contract test (content, structure, styles, links)
 python3 tests/verify_page.py
 
 # 2. Run the security audit (checks CSP, XSS, inline styles, unsafe iframe/links)
 python3 tests/security_audit.py
+
+# 3. Check generated SEO, metadata and structured data
+python3 tools/generate_seo.py --check && python3 tests/verify_seo.py
+
+# 4. Check consent and event payloads (sends no traffic)
+node tests/verify_analytics.js
+
+# 5. Check links, fragments, repeated ids, images and versioned CSS/JS
+python3 tests/verify_links.py
+
+# 6. Check that the site does not serve internal files
+python3 tests/verify_exposure.py
+
+# 7. Open every page in headless Chrome, mobile and desktop (needs Chrome and Node 20+)
+node tests/verify_browser.js
 ```
 
-Both commands must exit with code `0`.
+Every command must exit with code `0`. CI runs the same list.
 
 ### Agent Pre-Commit Checklist:
 - [ ] No `style="..."` attribute introduced anywhere in HTML.
@@ -191,6 +206,5 @@ Both commands must exit with code `0`.
 - [ ] All images have `alt`, `decoding="async"`, and are `.webp`.
 - [ ] No product specs, prices, or contact numbers modified without request.
 - [ ] `prefers-reduced-motion` functions cleanly with zero visual breakage.
-- [ ] `python3 tests/verify_page.py` passes.
-- [ ] `python3 tests/security_audit.py` passes.
+- [ ] Every verification command above passes.
 - [ ] Git commit message follows Conventional Commits (e.g. `feat:`, `fix:`, `docs:`, `perf:`).
