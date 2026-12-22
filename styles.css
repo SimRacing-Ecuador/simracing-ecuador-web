@@ -611,6 +611,11 @@ html:not(.motion-ready) .hero-cue { display: none; }
 /* Hero choreography before GSAP takes over. */
 .motion-pending .hero-title { visibility: hidden; }
 .motion-pending [data-hero-in] { opacity: 0; }
+/* En móviles la foto principal se ve desde el primer pintado; solo espera el tablero que va encima. */
+@media (max-width: 960px) {
+  .motion-pending .hero-screen[data-hero-in] { opacity: 1; }
+  .motion-pending :is(.screen-dash, .screen-top) { opacity: 0; }
+}
 
 /* ---- Velocity marquee ---------------------------------------------------- */
 .marquee-band {
