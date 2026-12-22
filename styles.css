@@ -2442,8 +2442,11 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
   .assembly-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
   .assembly-stage { order: 0; height: calc(100svh - var(--header-h) - 24px); width: min(100%, calc((100svh - var(--header-h) - 24px) * 1.25)); }
   .assembly-copy .display-title { font-size: min(5.4vw, 10svh); }
-  .assembly-steps { height: 62px; margin-top: 8px; }
-  .assembly-step { padding-top: 8px; }
-  .assembly-footer { margin-top: 4px; gap: 8px 16px; }
+  .assembly-steps { height: 66px; margin-top: 6px; }
+  .assembly-step { padding-top: 7px; }
+  /* Price and button on one row, clear of the step rule above them. */
+  .assembly-footer { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-end; margin-top: 12px; gap: 18px; }
+  .assembly-pin { padding-bottom: 0; }
   .assembly-price strong { font-size: 2rem; }
+  .assembly-price span { white-space: nowrap; }
 }
