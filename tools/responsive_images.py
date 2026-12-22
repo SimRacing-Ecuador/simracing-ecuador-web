@@ -42,7 +42,8 @@ IMAGES = {
         'index.html': '(max-width: 960px) 58vw, 24vw', 'productos.html': '(max-width: 680px) 72vw, 36vw',
         'simulador-tripode.html': '(max-width: 960px) 78vw, 38vw'}),
     'optimized/r3-bundle-cut.webp': (WIDTHS, {
-        'index.html': '(max-width: 960px) 87vw, 50vw', 'moza-r3.html': '(max-width: 960px) 82vw, 40vw'}),
+        'index.html': '(max-width: 960px) 87vw, 50vw', 'moza-r3.html': '(max-width: 960px) 82vw, 40vw',
+        'volante-xbox-ecuador.html': GUIDE}),
     'optimized/r3-base-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/r3-wheel-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/r3-pedals-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
@@ -57,7 +58,6 @@ IMAGES = {
     'optimized/cockpit-silla-wheel-plate.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
     'optimized/cockpit-silla-pedal-plate.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
     'optimized/moza-r12-kit-hero-cutout-ai.webp': ((480, 640, 768, 960), {'moza-racing-ecuador.html': GUIDE}),
-    'optimized/r3-bundle-ai.webp': (WIDTHS, {'volante-xbox-ecuador.html': GUIDE}),
     'optimized/moza-r5-base-ai.webp': (WIDTHS, {'volante-pc-ecuador.html': GUIDE, 'moza-r5.html': PART}),
     'optimized/logitech-g29-ai.webp': (WIDTHS, {'logitech-g29-vs-g923.html': GUIDE}),
     'optimized/r3-base-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
