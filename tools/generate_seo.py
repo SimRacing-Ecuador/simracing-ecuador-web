@@ -92,6 +92,22 @@ def version_assets(source, versions):
     return source
 
 
+def hero_preload(source):
+    """Preload the first photo in <main> when it is marked fetchpriority="high".
+
+    It goes before the stylesheet: boot.js waits for the CSS, and with the CSP <meta> the browser
+    does not look ahead, so anything placed later would start downloading too late.
+    """
+    source = re.sub(r'<link rel="preload" as="image" [^>]*fetchpriority="high" />\n', '', source)
+    found = re.search(r'<main\b[\s\S]*?(<img\b[^>]*>)', source)
+    if not found or 'fetchpriority="high"' not in found.group(1): return source
+    attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', found.group(1)))
+    if f'<link rel="preload" href="{attrs["src"]}"' in source: return source
+    responsive = f' imagesrcset="{attrs["srcset"]}" imagesizes="{attrs["sizes"]}"' if 'srcset' in attrs else ''
+    link = f'<link rel="preload" as="image" href="{attrs["src"]}"{responsive} fetchpriority="high" />\n'
+    return re.sub(r'(?=<link rel="stylesheet")', lambda _: link, source, count=1)
+
+
 def render_pages(script_versions, ledger):
     pages = json.loads((ROOT / "seo-pages.json").read_text())
     output = {}
@@ -107,6 +123,7 @@ def render_pages(script_versions, ledger):
         source = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>\s*', '', source)
         # Bing y otros buscadores usan el idioma del documento como señal de país.
         source = re.sub(r'<html lang="[^"]*"', '<html lang="es-EC"', source, count=1)
+        source = hero_preload(source)
         modified = last_modified(filename, source, ledger)
         year, month, day = map(int, modified.split('-'))
         source = UPDATED.sub(rf'\g<1>{day} de {MONTHS[month-1]} de {year}', source)
