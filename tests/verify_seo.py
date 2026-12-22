@@ -14,7 +14,7 @@ BASE = 'https://simracingec.com'
 PAGES = json.loads((ROOT/'seo-pages.json').read_text())
 sys.path.insert(0, str(ROOT/'tools'))
 sys.dont_write_bytecode = True
-from generate_seo import MONTHS, content_digest
+from generate_seo import DETAILS, MONTHS, STORE_PAGES, content_digest, image_size
 # Registro de fechas: la fecha de cada página solo avanza cuando cambia su contenido visible.
 LEDGER = json.loads((ROOT/'seo-lastmod.json').read_text())
 assert list(LEDGER) == list(PAGES), 'seo-lastmod.json must list exactly the indexable pages'
@@ -54,6 +54,30 @@ for filename, data in PAGES.items():
         digest = hashlib.sha256((ROOT/asset).read_bytes()).hexdigest()[:12]
         assert asset+'?v='+digest in parser.scripts, (filename, asset, 'measurement URL must track actual file content')
     graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S)[1])['@graph']
+    # Each page is read on its own: a reference must resolve in it or say what and who it is.
+    declared = {entry['@id'] for entry in graph}
+    def references(node):
+        if isinstance(node, list): [references(value) for value in node]
+        elif isinstance(node, dict):
+            if '@id' in node and node['@id'] not in declared:
+                assert node.get('@type') and node.get('name') and node.get('url'), (filename, 'unresolved reference', node)
+            [references(value) for value in node.values()]
+    references(graph)
+    stores = [entry for entry in graph if entry['@type'] == 'Store']
+    assert len(stores) == (filename in STORE_PAGES), (filename, 'full Store only where the address is shown')
+    if stores:
+        shown = re.sub(r'<[^>]+>', ' ', text.split('</head>', 1)[1])
+        assert stores[0]['address']['streetAddress'] in shown and '098 901 9836' in shown, (filename, 'shop data must be visible')
+        # The long Maps link also names the shop next door (Racing Hobbies).
+        assert re.fullmatch(r'https://www\.google\.com/maps\?cid=\d+', stores[0]['hasMap']), stores[0]['hasMap']
+    # Preferred image: a photo of the page, never the logo, with its real size.
+    webpage = next(entry for entry in graph if entry['@type'] in ('WebPage', 'CollectionPage', 'ItemPage'))
+    if filename != 'privacidad.html':
+        preferred = webpage['primaryImageOfPage']; relative = preferred['url'].removeprefix(BASE+'/')
+        assert 'logo' not in relative and any(row.get('src') == relative for row in parser.images), (filename, relative)
+        assert (preferred['width'], preferred['height']) == image_size(relative), (filename, preferred)
+    shared = re.search(r'<meta property="og:image" content="https://simracingec\.com/([^"]+)"', text)[1]
+    assert tuple(int(re.search(rf'<meta property="og:image:{side}" content="(\d+)"', text)[1]) for side in ('width', 'height')) == image_size(shared), filename
     if filename == 'index.html':
         website = next(entry for entry in graph if entry['@type'] == 'WebSite')
         # Nombre del sitio: el mismo en WebSite, Store, <title>, og:site_name, texto visible y
@@ -96,7 +120,6 @@ for filename, data in PAGES.items():
     # Un día de margen: el registro usa la fecha de Ecuador y la CI corre en UTC.
     modified = datetime.date.fromisoformat(record['date'])
     assert modified <= datetime.date.today() + datetime.timedelta(days=1), (filename, 'future date')
-    webpage = next(entry for entry in graph if entry['@type'] in ('WebPage', 'CollectionPage', 'ItemPage'))
     assert webpage['dateModified'] == record['date'], filename
     printed = re.search(r'<p class="guide-updated">Última actualización: (\d+) de ([a-z]+) de (\d{4})', text)
     if printed:
@@ -111,6 +134,17 @@ for filename, data in PAGES.items():
         assert '$'+f"{data['price']:,}".replace(',', '.') in text, (filename, 'offer price must be visible on the page')
         assert not any(key in product for key in ['aggregateRating', 'review', 'gtin', 'sku']) and 'availability' not in offer
         assert data['name'].split()[0].lower() in text.lower()
+        assert offer['seller']['name'] == 'SimRacing Ecuador', (filename, 'the seller must be named')
+        assert f'<meta property="product:price:amount" content="{offer["price"]}" />' in text, filename
+        for photo in product['image']:
+            relative = photo.removeprefix(BASE+'/'); width, height = image_size(relative)
+            assert any(row['src'] == relative for row in parser.images) and width*height >= 50_000, (filename, photo)
+        assert product['image'][0] == BASE+'/'+data['image'] and len(set(product['image'])) == len(product['image'])
+        # Colour, material and part number only repeat what the specification tables show.
+        tables = re.sub(r'<[^>]+>', ' ', ' '.join(re.findall(r'<table\b[\s\S]*?</table>', text))).lower()
+        for key in ('mpn', 'color', 'material'):
+            assert product.get(key) == DETAILS[filename].get(key), (filename, key)
+            for part in product.get(key, '').split('/'): assert part.lower() in tables, (filename, key, 'not visible in the specifications')
     else:
         assert not any(entry['@type'] == 'Product' for entry in graph), filename
     # FAQPage only mirrors questions that are visible in a <section data-faq>.
