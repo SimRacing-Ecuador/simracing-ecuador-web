@@ -2397,3 +2397,16 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
   .assembly-step { position: relative; }
   .assembly-steps { height: auto; }
 }
+
+/* ---- Guide tables: stacked cards on phones ------------------------------- */
+@media (max-width: 680px) {
+  .guide-table table.is-stackable,
+  .guide-table table.is-stackable :is(caption, tbody, tr, th, td) { display: block; width: 100%; }
+  .guide-table table.is-stackable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .guide-table table.is-stackable tbody tr { padding: 16px; border-bottom: 1px solid var(--line); }
+  .guide-table table.is-stackable tbody tr:last-child { border-bottom: 0; }
+  .guide-table table.is-stackable tbody tr > * { padding: 0; border: 0; background: none; font-size: .95rem; white-space: normal; hyphens: manual; text-transform: none; letter-spacing: normal; }
+  .guide-table table.is-stackable tbody tr > :first-child { margin-bottom: 8px; color: var(--paper); font-family: inherit; font-size: 1.05rem; font-weight: 700; }
+  .guide-table table.is-stackable tbody tr > [data-label] { display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .guide-table table.is-stackable tbody [data-label]::before { content: attr(data-label); padding-top: 3px; font: 700 10.5px/1.45 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--yellow); overflow-wrap: anywhere; }
+}
