@@ -399,10 +399,12 @@
     const tl = gsap.timeline();
     tl.fromTo('.hero-title .line-inner', { yPercent: 112 }, { yPercent: 0, duration: 1.5, stagger: 0.11 }, 0)
       .fromTo('.hero-eyebrow', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.1)
-      .fromTo('.hero-screen', { autoAlpha: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
       .fromTo('.hero-lede, .hero-actions', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55)
       .fromTo('.hero-cue', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.1)
       .fromTo('.screen-dash, .screen-top', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
+    if (!mobileNav.matches) {
+      tl.fromTo('.hero-screen', { autoAlpha: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut', clearProps: 'clipPath' }, 0);
+    }
     root.classList.remove('motion-pending');
     return tl;
   }
@@ -1090,7 +1092,8 @@
 
     // Hold the hero hidden until the intro releases it.
     gsap.set('.hero-title .line-inner', { y: 0, yPercent: 112 });
-    gsap.set('[data-hero-in]', { autoAlpha: 0 });
+    // On phones the photo is already painted: it stays visible and only its overlays wait.
+    gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen), .screen-dash, .screen-top' : '[data-hero-in]', { autoAlpha: 0 });
     root.classList.remove('motion-pending');
     playIntro().then(heroEntrance);
   } else {
