@@ -1133,7 +1133,7 @@ html:not(.motion-ready) .hero-cue { display: none; }
   font-family: var(--mono);
   font-size: .68rem;
   letter-spacing: .08em;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 .footer-links { display: flex; flex-wrap: wrap; gap: 6px 22px; text-transform: uppercase; letter-spacing: .14em; }
 .footer-links a, .back-to-top { color: var(--text-dim); transition: color .3s ease; }
@@ -2184,6 +2184,12 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 .guide-copy .button { text-decoration: none; margin-top: 8px; }
 .guide-copy .guide-updated { font: 12px/1.6 var(--mono); }
 @media (max-width: 680px) { .guide-table table { font-size: .85rem; } .guide-table :is(th, td) { padding: 8px; } .guide-table td:last-child { white-space: normal; } }
+/* En teléfonos la última columna suele ser el precio: que quepa sin deslizar la tabla. */
+@media (max-width: 480px) {
+  .guide-table table { font-size: .78rem; }
+  .guide-table :is(th, td) { padding: 7px 5px; hyphens: auto; hyphenate-limit-chars: 9 4 4; }
+  .guide-table th { font-size: 10px; letter-spacing: 0; }
+}
 .setup-guidance { background: var(--ink-2); color: var(--paper); }
 .guidance-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .guidance-grid article { padding: 24px; border: 1px solid var(--line); }
@@ -2195,7 +2201,7 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 .g29-video-frame { position: relative; }
 .video-load { position: absolute; inset: 40% 12%; z-index: 1; height: fit-content; }
 .video-load[hidden] { display: none; }
-@media (max-width: 680px) { .consent-panel { padding: 18px; } .consent-actions { gap: 8px; } .consent-actions button { flex: 1 1 45%; } .seo-breadcrumb { padding-top: 96px; } }
+@media (max-width: 680px) { .consent-panel { padding: 14px; } .consent-panel h2 { font-size: 18px; margin-bottom: 6px; } .consent-panel p { font-size: 13px; line-height: 1.45; margin-bottom: 6px; } .consent-actions { gap: 8px; margin-top: 10px; } .consent-actions button { flex: 1 1 28%; min-height: 44px; padding: 6px 8px; font-size: 13px; line-height: 1.25; } .seo-breadcrumb { padding-top: 96px; } }
 
 /* Enlaces del pie hacia las páginas de búsqueda: categorías, plataformas, tienda. */
 .footer-explore { font-family: var(--mono); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding-block: 18px; border-top: 1px solid var(--line); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
