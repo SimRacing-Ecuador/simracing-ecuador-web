@@ -1,6 +1,9 @@
 """Create responsive cockpit copies; retain every original at its native resolution.
 
 Requires the official libwebp cwebp command. Does not run during normal serving.
+
+Do not run it again: responsive_images.py now covers these images, and this script would overwrite
+docs/seo/responsive-images.json with the cockpit entries only.
 """
 from pathlib import Path
 import json

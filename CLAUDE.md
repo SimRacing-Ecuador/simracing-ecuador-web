@@ -18,6 +18,14 @@ python3 tests/verify_links.py
 # _redirects hides docs/, tests/, tools/, .github/, *.md and the SEO data with a 404)
 python3 tests/verify_exposure.py
 
+# Verify generated SEO, consent and event payloads
+python3 tools/generate_seo.py --check && python3 tests/verify_seo.py
+node tests/verify_analytics.js
+
+# Open every page in headless Chrome, mobile and desktop: console/CSP errors, failed files, sideways
+# scroll, third-party requests before consent and the "Asesoría" menu link (needs Chrome and Node 20+)
+node tests/verify_browser.js
+
 # After editing styles.css, script.js, boot.js, vendor/, any SEO data or the visible text of a page,
 # regenerate versioned URLs, metadata and the real change dates in seo-lastmod.json (never edit it by hand)
 python3 tools/generate_seo.py
@@ -33,7 +41,7 @@ python3 tools/responsive_images.py
 python3 -m http.server 8000
 ```
 
-Both test scripts must exit with code 0 before any commit or pull request.
+Every verification above must exit with code 0 before any commit or pull request.
 
 ## Critical Guardrails & Architecture
 

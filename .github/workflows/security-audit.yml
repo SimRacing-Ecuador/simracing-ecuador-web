@@ -31,9 +31,9 @@ jobs:
         run: python3 tools/generate_seo.py --check && python3 tests/verify_seo.py
       - name: Verify consent and event payloads without sending traffic
         run: node tests/verify_analytics.js
-      - name: Verify setup advice navigation
-        run: node tests/verify_advice_navigation.js
       - name: Verify links, assets, JSON-LD, skip links and versioned CSS/JS
         run: python3 tests/verify_links.py
       - name: Verify internal files are not published
         run: python3 tests/verify_exposure.py
+      - name: Open every page in Chrome and follow the advice link
+        run: node tests/verify_browser.js

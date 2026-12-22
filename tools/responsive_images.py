@@ -24,7 +24,12 @@ PART = '(max-width: 960px) calc(100vw - 32px), 32vw'
 PANEL = '(max-width: 960px) 116vw, 58vw'
 HERO = '(max-width: 960px) 77vw, 37vw'
 FULL = '100vw'
+COCKPIT = '(max-width: 680px) calc(100vw - 32px), (max-width: 960px) 80vw, 50vw'
 WIDTHS = (480, 768, 960)
+# Los originales del cockpit miden 3000 px sin pérdidas (hasta 5,4 MB). Sin la copia de 2560 px, una
+# pantalla 5K salta de la de 1920 px al original y descarga unos 15 MB en la ficha.
+COCKPIT_WIDTHS = (640, 1280, 1920, 2560)
+COCKPIT_QUALITY = 90  # La de sus otras copias: con menos se pierde el grano de los fondos oscuros.
 # imagen: (anchos de las copias, {página: ancho mostrado})
 IMAGES = {
     'optimized/logo.webp': ((480,), {'*': '150px'}),
@@ -41,8 +46,16 @@ IMAGES = {
     'optimized/r3-base-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/r3-wheel-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/r3-pedals-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
-    'optimized/cockpit-silla-hero.webp': ((640, 960, 1280, 1920), {
+    'optimized/cockpit-silla-hero.webp': ((640, 960, 1280, 1920, 2560), {
         'cockpit-con-silla.html': HERO, 'productos.html': HERO}),
+    'optimized/cockpit-silla-scene.webp': (COCKPIT_WIDTHS, {
+        'cockpit-con-silla.html': COCKPIT, 'cockpits-simracing-ecuador.html': GUIDE}),
+    'optimized/cockpit-silla-rear.webp': (COCKPIT_WIDTHS, {
+        'cockpit-con-silla.html': COCKPIT, 'soporte-volante-logitech-ecuador.html': GUIDE}),
+    'optimized/cockpit-silla-cover.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
+    'optimized/cockpit-silla-folded.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
+    'optimized/cockpit-silla-wheel-plate.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
+    'optimized/cockpit-silla-pedal-plate.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
     'optimized/moza-r12-kit-hero-cutout-ai.webp': ((480, 640, 768, 960), {'moza-racing-ecuador.html': GUIDE}),
     'optimized/r3-bundle-ai.webp': (WIDTHS, {'volante-xbox-ecuador.html': GUIDE}),
     'optimized/moza-r5-base-ai.webp': (WIDTHS, {'volante-pc-ecuador.html': GUIDE, 'moza-r5.html': PART}),
@@ -60,10 +73,10 @@ IMAGES = {
 }
 
 
-def encode(original, width):
+def encode(original, width, quality_from=82):
     height = round(original.height * width / original.width)
     reference = original.resize((width, height), Image.LANCZOS)
-    for quality in range(82, 91, 2):
+    for quality in range(quality_from, 91, 2):
         buffer = io.BytesIO()
         reference.save(buffer, 'WEBP', quality=quality, method=6, alpha_quality=100)
         score = psnr(composite(reference), composite(Image.open(io.BytesIO(buffer.getvalue()))))
@@ -85,7 +98,7 @@ def main():
             if target.is_file():
                 data = target.read_bytes()
             else:
-                data, quality, score = encode(original, width)
+                data, quality, score = encode(original, width, COCKPIT_QUALITY if 'cockpit-silla' in relative else 82)
                 # Una copia que apenas ahorra no compensa otro archivo.
                 if len(data) > size * .8:
                     continue

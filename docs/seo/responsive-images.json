@@ -22,6 +22,11 @@
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-hero-1920.webp",
         "bytes": 227116
+      },
+      {
+        "width": 2560,
+        "file": "optimized/responsive/cockpit-silla-hero-2560.webp",
+        "bytes": 434776
       }
     ]
   },
@@ -43,6 +48,11 @@
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-cover-1920.webp",
         "bytes": 171846
+      },
+      {
+        "width": 2560,
+        "file": "optimized/responsive/cockpit-silla-cover-2560.webp",
+        "bytes": 320070
       }
     ]
   },
@@ -64,6 +74,11 @@
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-pedal-plate-1920.webp",
         "bytes": 74426
+      },
+      {
+        "width": 2560,
+        "file": "optimized/responsive/cockpit-silla-pedal-plate-2560.webp",
+        "bytes": 142068
       }
     ]
   },
@@ -85,6 +100,11 @@
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-folded-1920.webp",
         "bytes": 124390
+      },
+      {
+        "width": 2560,
+        "file": "optimized/responsive/cockpit-silla-folded-2560.webp",
+        "bytes": 205222
       }
     ]
   },
@@ -106,6 +126,11 @@
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-wheel-plate-1920.webp",
         "bytes": 103024
+      },
+      {
+        "width": 2560,
+        "file": "optimized/responsive/cockpit-silla-wheel-plate-2560.webp",
+        "bytes": 193872
       }
     ]
   },
@@ -127,6 +152,11 @@
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-scene-1920.webp",
         "bytes": 368690
+      },
+      {
+        "width": 2560,
+        "file": "optimized/responsive/cockpit-silla-scene-2560.webp",
+        "bytes": 575156
       }
     ]
   },
@@ -148,6 +178,11 @@
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-rear-1920.webp",
         "bytes": 168420
+      },
+      {
+        "width": 2560,
+        "file": "optimized/responsive/cockpit-silla-rear-2560.webp",
+        "bytes": 332922
       }
     ]
   },
