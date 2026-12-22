@@ -967,10 +967,12 @@
   ------------------------------------------------------------------------ */
   function sharedReveals() {
     const productHero = $('.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero');
+    // On phones the product hero is already painted: animating it in would hide it again.
+    const paintedHero = (element) => mobileNav.matches && productHero?.contains(element);
 
     // Headlines: masked line rise.
     $$('main h2, main h1, .footer-cta > span:first-child').forEach((heading) => {
-      if (heading.closest('.hero')) return;
+      if (heading.closest('.hero') || paintedHero(heading)) return;
       const inners = splitLines(heading);
       if (!inners.length) return;
       const inHero = productHero && productHero.contains(heading);
@@ -995,7 +997,7 @@
       '.chair-close .button', '.moza-close .product-code', '.moza-close .button', '.manifesto-link', '.flight-copy .text-link',
       '.setups-hint', '.catalog-hero-index span',
     ].join(', ');
-    const fades = $$(fadeSelector).filter((element) => !element.closest('.hero, .community'));
+    const fades = $$(fadeSelector).filter((element) => !element.closest('.hero, .community') && !paintedHero(element));
     if (fades.length) gsap.set(fades, { autoAlpha: 0, y: 34 });
     ScrollTrigger.batch(fades, {
       start: 'top 92%',
@@ -1035,7 +1037,7 @@
 
     // Count-ups for prices and torque.
     $$('.cockpit-price, .catalog-price').forEach((element) => countUp(element, { scrollTrigger: { trigger: element, start: 'top 92%', once: true } }));
-    $$('.product-price-line strong, .moza-buy-line strong').forEach((element) => countUp(element, { delay: 0.5 }));
+    $$('.product-price-line strong, .moza-buy-line strong').filter((element) => !paintedHero(element)).forEach((element) => countUp(element, { delay: 0.5 }));
     $$('.moza-power-value').forEach((element) => countUp(element, { delay: 0.35, duration: 2.2 }));
     $$('[data-torque]').forEach((gauge) => gsap.fromTo(gauge, { '--torque': 0 }, { '--torque': Number(gauge.dataset.torque), duration: 2.2, delay: 0.35, ease: 'power3.out' }));
   }
@@ -1051,9 +1053,10 @@
     const copy = $('.catalog-hero-copy, .tripod-hero-copy, .chair-hero-copy, .r3-hero-copy, .moza-hero-grid > div:first-child', hero);
 
     if (stage) {
-      gsap.fromTo(stage, { clipPath: 'inset(0% 0% 0% 100% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.8, ease: 'expo.inOut', delay: 0.1 });
+      const entrance = !mobileNav.matches;
+      if (entrance) gsap.fromTo(stage, { clipPath: 'inset(0% 0% 0% 100% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.8, ease: 'expo.inOut', delay: 0.1 });
       if (image) {
-        gsap.fromTo(image, { scale: 1.25, autoAlpha: 0, rotate: -4 }, { scale: 1, autoAlpha: 1, rotate: 0, duration: 2, delay: 0.5 });
+        if (entrance) gsap.fromTo(image, { scale: 1.25, autoAlpha: 0, rotate: -4 }, { scale: 1, autoAlpha: 1, rotate: 0, duration: 2, delay: 0.5 });
         // Starts once the stage is centred, so stacked mobile layouts don't lift the product before it is in view.
         gsap.to(image, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: stage, start: 'center center', end: 'bottom top', scrub: true } });
       }

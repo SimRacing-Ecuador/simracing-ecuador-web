@@ -154,6 +154,22 @@ for filename in PAGES:
     if filename in ('index.html', 'privacidad.html'): continue
     assert f'href="/{filename[:-5]}"' in hubs, (filename, 'not linked from the home page or the catalogue')
 
+# The footer alone is a weak signal: both hubs also link every guide and category page from their content.
+main_of = lambda name: re.search(r'<main\b[\s\S]*</main>', (ROOT/name).read_text())[0]
+for hub in ('index.html', 'productos.html'):
+    for filename, data in PAGES.items():
+        if 'price' in data or filename in ('index.html', 'productos.html', 'privacidad.html'): continue
+        assert f'href="/{filename[:-5]}"' in main_of(hub), (hub, 'does not link in its content to', filename)
+
+# The first image of each page is what Google measures as LCP: it must never wait for lazy loading.
+for filename in PAGES:
+    first = re.search(r'<img\b[^>]*>', main_of(filename))
+    if first: assert 'loading="lazy"' not in first[0], (filename, 'main image must not be lazy')
+# No leftover spelling of the old brand in visible text.
+for filename in PAGES:
+    text = re.sub(r'<[^>]+>', ' ', main_of(filename))
+    assert not re.search(r'sim racing ecuador', text, re.I), (filename, 'old brand spelling')
+
 tree = ET.parse(ROOT/'sitemap.xml')
 ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9', 'image': 'http://www.google.com/schemas/sitemap-image/1.1'}
 entries = tree.findall('s:url', ns)

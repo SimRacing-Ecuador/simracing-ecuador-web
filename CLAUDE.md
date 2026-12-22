@@ -25,6 +25,10 @@ python3 tools/generate_seo.py
 # After replacing a MOZA hero cutout, rebuild its 480/768/960 px srcset copies (dev only, needs Pillow)
 python3 tools/responsive_heroes.py
 
+# Same for the logo and the other content images. It reuses existing copies: when you replace an
+# original, delete its files in optimized/responsive/ first (dev only, needs Pillow)
+python3 tools/responsive_images.py
+
 # Local development (any static file server, e.g. python)
 python3 -m http.server 8000
 ```

@@ -224,5 +224,469 @@
         "bytes": 174474
       }
     ]
+  },
+  {
+    "original": "optimized/logo.webp",
+    "original_bytes": 30410,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/logo-480.webp",
+        "bytes": 6372
+      }
+    ]
+  },
+  {
+    "original": "optimized/kit-components-bg.webp",
+    "original_bytes": 130920,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/kit-components-bg-480.webp",
+        "bytes": 32612
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/kit-components-bg-768.webp",
+        "bytes": 69614
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/kit-components-bg-960.webp",
+        "bytes": 95744
+      }
+    ]
+  },
+  {
+    "original": "optimized/setup-garage-bg.webp",
+    "original_bytes": 62640,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/setup-garage-bg-480.webp",
+        "bytes": 17882
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/setup-garage-bg-768.webp",
+        "bytes": 27392
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/setup-garage-bg-960.webp",
+        "bytes": 29482
+      }
+    ]
+  },
+  {
+    "original": "optimized/accessories-track-bg.webp",
+    "original_bytes": 105932,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/accessories-track-bg-480.webp",
+        "bytes": 29660
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/accessories-track-bg-768.webp",
+        "bytes": 62558
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/accessories-track-bg-960.webp",
+        "bytes": 73656
+      }
+    ]
+  },
+  {
+    "original": "optimized/telemetry-tech-bg.webp",
+    "original_bytes": 63626,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/telemetry-tech-bg-480.webp",
+        "bytes": 20580
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/telemetry-tech-bg-768.webp",
+        "bytes": 26974
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/telemetry-tech-bg-960.webp",
+        "bytes": 33308
+      }
+    ]
+  },
+  {
+    "original": "optimized/pitlane-community-bg.webp",
+    "original_bytes": 139360,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/pitlane-community-bg-480.webp",
+        "bytes": 29180
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/pitlane-community-bg-768.webp",
+        "bytes": 68728
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/pitlane-community-bg-960.webp",
+        "bytes": 99984
+      }
+    ]
+  },
+  {
+    "original": "optimized/tripode-cockpit-ai.webp",
+    "original_bytes": 90346,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/tripode-cockpit-ai-480.webp",
+        "bytes": 24770
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/tripode-cockpit-ai-768.webp",
+        "bytes": 45864
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/tripode-cockpit-ai-960.webp",
+        "bytes": 63742
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-bundle-cut.webp",
+    "original_bytes": 126718,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-bundle-cut-480.webp",
+        "bytes": 32324
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-bundle-cut-768.webp",
+        "bytes": 55654
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-bundle-cut-960.webp",
+        "bytes": 72676
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-base-cut.webp",
+    "original_bytes": 86356,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-base-cut-480.webp",
+        "bytes": 27736
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-base-cut-768.webp",
+        "bytes": 48062
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-wheel-cut.webp",
+    "original_bytes": 174044,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-wheel-cut-480.webp",
+        "bytes": 35630
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-wheel-cut-768.webp",
+        "bytes": 65456
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-pedals-cut.webp",
+    "original_bytes": 175520,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-pedals-cut-480.webp",
+        "bytes": 36628
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-pedals-cut-768.webp",
+        "bytes": 68668
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-bundle-ai.webp",
+    "original_bytes": 51784,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-bundle-ai-480.webp",
+        "bytes": 13658
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-bundle-ai-768.webp",
+        "bytes": 27486
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-bundle-ai-960.webp",
+        "bytes": 37894
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-r5-base-ai.webp",
+    "original_bytes": 172740,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r5-base-ai-480.webp",
+        "bytes": 18092
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r5-base-ai-768.webp",
+        "bytes": 36750
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r5-base-ai-960.webp",
+        "bytes": 54402
+      }
+    ]
+  },
+  {
+    "original": "optimized/logitech-g29-ai.webp",
+    "original_bytes": 196472,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/logitech-g29-ai-480.webp",
+        "bytes": 28926
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/logitech-g29-ai-768.webp",
+        "bytes": 54664
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/logitech-g29-ai-960.webp",
+        "bytes": 72484
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-base-ai.webp",
+    "original_bytes": 37036,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-base-ai-480.webp",
+        "bytes": 10438
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-base-ai-768.webp",
+        "bytes": 20030
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-base-ai-960.webp",
+        "bytes": 27778
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-wheel-ai.webp",
+    "original_bytes": 110912,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-wheel-ai-480.webp",
+        "bytes": 19858
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-wheel-ai-768.webp",
+        "bytes": 48768
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-wheel-ai-960.webp",
+        "bytes": 73944
+      }
+    ]
+  },
+  {
+    "original": "optimized/r3-pedals-ai.webp",
+    "original_bytes": 58778,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/r3-pedals-ai-480.webp",
+        "bytes": 12060
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/r3-pedals-ai-768.webp",
+        "bytes": 25376
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-pedals-ai-960.webp",
+        "bytes": 37118
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-r9-base-ai.webp",
+    "original_bytes": 171858,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r9-base-ai-480.webp",
+        "bytes": 20496
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r9-base-ai-768.webp",
+        "bytes": 39168
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r9-base-ai-960.webp",
+        "bytes": 57986
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-r12-base-ai.webp",
+    "original_bytes": 135162,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r12-base-ai-480.webp",
+        "bytes": 14116
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r12-base-ai-768.webp",
+        "bytes": 29966
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r12-base-ai-960.webp",
+        "bytes": 43368
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-cs-v2p-wheel-ai.webp",
+    "original_bytes": 256152,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-cs-v2p-wheel-ai-480.webp",
+        "bytes": 36460
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-cs-v2p-wheel-ai-768.webp",
+        "bytes": 88736
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-cs-v2p-wheel-ai-960.webp",
+        "bytes": 130526
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-crp2-pedals-ai.webp",
+    "original_bytes": 215760,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-crp2-pedals-ai-480.webp",
+        "bytes": 29574
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-crp2-pedals-ai-768.webp",
+        "bytes": 61308
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-crp2-pedals-ai-960.webp",
+        "bytes": 81364
+      }
+    ]
+  },
+  {
+    "original": "optimized/tripode-ajuste-ai.webp",
+    "original_bytes": 165596,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/tripode-ajuste-ai-480.webp",
+        "bytes": 34960
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/tripode-ajuste-ai-768.webp",
+        "bytes": 77632
+      }
+    ]
+  },
+  {
+    "original": "optimized/tripode-pies-ai.webp",
+    "original_bytes": 101374,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/tripode-pies-ai-480.webp",
+        "bytes": 22518
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/tripode-pies-ai-768.webp",
+        "bytes": 48746
+      }
+    ]
+  },
+  {
+    "original": "optimized/tripode-plegado-ai.webp",
+    "original_bytes": 131830,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/tripode-plegado-ai-480.webp",
+        "bytes": 37434
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/tripode-plegado-ai-768.webp",
+        "bytes": 72130
+      }
+    ]
   }
 ]

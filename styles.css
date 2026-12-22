@@ -2063,7 +2063,10 @@ article.control-row-link:is(:hover, :focus-within) a.price-ask span { color: var
 html.menu-locked, html.menu-locked body { overflow: hidden; }
 .pillar::before { transform: scaleX(var(--line, 1)); }
 :is(.catalog-hero-art, .tripod-hero-product, .chair-hero-product, .r3-bundle-visual)::before, .moza-power::after { rotate: calc(var(--spin, 0) * 90deg); }
-.motion-pending :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) :is(h1, p, .product-price-line, .moza-buy-line, .catalog-jump, figure, .moza-power, .catalog-hero-index) { visibility: hidden; }
+/* En móviles el nombre, el precio y la foto de cada ficha se ven desde el primer pintado, sin esperar a los scripts. */
+@media (min-width: 961px) {
+  .motion-pending :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) :is(h1, p, .product-price-line, .moza-buy-line, .catalog-jump, figure, .moza-power, .catalog-hero-index) { visibility: hidden; }
+}
 
 /* Logitech G29: full product sheet */
 .g29-platform { display: inline-flex; margin: 18px 0 0; padding: 7px 10px; background: var(--yellow); color: var(--ink); font-family: var(--mono); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
@@ -2201,6 +2204,7 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 /* Bloque de búsquedas relacionadas al final de las guías y páginas de categoría. */
 .guide-related { margin-block: 40px 8px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ink-2); }
 .guide-related p { margin: 0; font: 12px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
-.guide-copy .guide-related ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.guide-related ul { margin: 12px 0 0; }
+.guide-related ul, .guide-copy .guide-related ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .guide-related a { color: var(--cyan); }
 @media (max-width: 680px) { .guide-copy .button { max-width: 100%; white-space: normal; } }
