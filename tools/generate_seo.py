@@ -11,6 +11,7 @@ import html
 import hashlib
 import json
 import re
+import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,35 @@ VERIFY = "Gu_d4Ptti0s6A-qwPAxk8G0DzkrN6_cwcLYZ2DY35jA"
 START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 # Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).
 GEO = {'@type': 'GeoCoordinates', 'latitude': -0.1675966, 'longitude': -78.4691482}
-MAPS = json.loads((ROOT / 'docs/seo/local-business-verified.json').read_text())['maps_url']
+# El enlace por CID apunta solo a esa ficha; el largo que copia el navegador nombra también la de
+# Racing Hobbies, que está al lado, y mezclaría dos negocios en los datos estructurados.
+MAPS = json.loads((ROOT / 'docs/seo/local-business-verified.json').read_text())['maps_profile_url']
+# Quien lee una sola página no ve los nodos de la portada: cada referencia lleva tipo, nombre y URL.
+# Organization y no Store, porque un Store sin dirección da avisos de campos que faltan.
+ORGANIZATION = {'@type': 'Organization', '@id': BASE+'#organization', 'name': NAME, 'url': BASE}
+WEBSITE = {'@type': 'WebSite', '@id': BASE+'#website', 'name': NAME, 'url': BASE}
+# Páginas que muestran dirección, teléfono y mapa en su contenido: ahí va el Store completo.
+STORE_PAGES = ('index.html', 'tienda-simracing-quito.html')
+# Google pide una foto representativa, no el logo ni un texto. La portada comparte el logo en redes
+# (og:image, decisión de marca), pero su imagen principal es una foto que está en la página.
+HOME_IMAGE = 'optimized/kit-components-bg.webp'
+# Láminas con texto o planos: informan en la ficha, pero no son fotos del producto.
+INFOGRAPHICS = {f'optimized/{name}.webp' for name in (
+    'cockpit-silla-wheel-plate', 'cockpit-silla-pedal-plate', 'cockpit-silla-mounting', 'cockpit-silla-cover',
+    'cockpit-silla-dimensions', 'tripode-volante')}
+# Categorías de la taxonomía de productos de Google (los mismos ID en todos los idiomas).
+TAXONOMY = 'https://www.google.com/basepages/producttype/taxonomy-with-ids.es-ES.txt'
+RACING_WHEELS, CONTROLLER_ACCESSORIES, GAMING_CHAIRS = '543591', '8008', '6800'
+# Solo datos que la tabla de la ficha ya muestra; verify_seo.py lo comprueba.
+DETAILS = {
+    'logitech-g29.html': {'google': RACING_WHEELS, 'mpn': '941-000111'},
+    'moza-r3.html': {'google': RACING_WHEELS, 'color': 'Negro'},
+    'moza-r5.html': {'google': RACING_WHEELS},
+    'moza-r9-kit.html': {'google': RACING_WHEELS},
+    'moza-r12-kit.html': {'google': RACING_WHEELS},
+    'cockpit-con-silla.html': {'google': GAMING_CHAIRS, 'color': 'Negro', 'material': 'Acero/Plástico'},
+    'simulador-tripode.html': {'google': CONTROLLER_ACCESSORIES, 'material': 'Acero'},
+}
 # Las vistas previas de WhatsApp y otras redes suelen omitir imágenes de varios MB. Cuando la imagen
 # principal tiene una copia web de 1280 px (tools/optimize_images.py), og:image y twitter:image usan
 # esa copia; los datos estructurados y el sitemap conservan el original.
@@ -41,6 +70,51 @@ def plain(fragment):
     """Visible text of an HTML fragment, whitespace collapsed."""
     text = re.sub(r'<[^>]+>', '', re.sub(r'<br\s*/?>', ' ', fragment))
     return re.sub(r'\s+', ' ', html.unescape(text)).strip()
+
+
+def image_size(relative):
+    """Width and height from the file header, so CI needs no imaging library."""
+    with open(ROOT / relative, 'rb') as handle: head = handle.read(32)
+    if head.startswith(b'\x89PNG'): return struct.unpack('>II', head[16:24])
+    if head[12:16] == b'VP8X': return tuple(int.from_bytes(head[i:i+3], 'little')+1 for i in (24, 27))
+    if head[12:16] == b'VP8L':
+        bits = int.from_bytes(head[21:25], 'little')
+        return (bits & 0x3FFF)+1, (bits >> 14 & 0x3FFF)+1
+    if head[12:16] == b'VP8 ': return tuple(side & 0x3FFF for side in struct.unpack('<HH', head[26:30]))
+    raise ValueError(f'{relative}: unsupported image format')
+
+
+def image_object(relative):
+    width, height = image_size(relative)
+    return {'@type': 'ImageObject', 'url': BASE+relative, 'width': width, 'height': height}
+
+
+def product_images(source, main_image):
+    """The product photos shown on its page, main one first. Google asks for at least 50K pixels
+    and for photos of the product, so diagrams and pictures with captions are left out."""
+    main = re.search(r'<main\b[\s\S]*</main>', source)[0]
+    photos = [main_image]
+    for tag in re.findall(r'<img\b[^>]*>', main):
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
+        if attrs['src'] in photos or attrs['src'] in INFOGRAPHICS: continue
+        width, height = image_size(attrs['src'])
+        if width*height >= 50_000: photos.append(attrs['src'])
+    return [BASE+photo for photo in photos]
+
+
+def store(pages):
+    """The physical shop, with the same data its Google profile and the pages show."""
+    prices = [page['price'] for page in pages.values() if 'price' in page]
+    return {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAMES,'url':BASE,'logo':BASE+'brand-logo.png',
+            'image':BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
+            'telephone':'+593989019836','areaServed':{'@type':'Country','name':'Ecuador'},
+            'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro 40-348','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
+            'geo':GEO,'hasMap':MAPS,'currenciesAccepted':'USD',
+            'priceRange':'USD '+f"{min(prices)}–{max(prices):,}".replace(',', '.'),
+            'contactPoint':{'@type':'ContactPoint','telephone':'+593989019836','contactType':'sales','areaServed':'EC','availableLanguage':'es'},
+            'knowsAbout':['Simracing','Simuladores de carreras','Volantes Direct Drive','Cockpits para simulación','Simulación de vuelo'],
+            'hasOfferCatalog':{'@type':'OfferCatalog','name':'Catálogo de simracing en Ecuador','url':BASE+'productos'},
+            'sameAs':['https://www.instagram.com/SimRacingEcuador/','https://www.facebook.com/simracingec','https://www.tiktok.com/@simracingec']}
 
 
 def visible_faq(source):
@@ -117,7 +191,7 @@ def render_pages(script_versions, ledger):
         # Cloudflare Pages permanently redirects .html to its extensionless route.
         source = re.sub(r"<!-- SEO: generated -->[\s\S]*?<!-- /SEO -->\s*", "", source)
         source = re.sub(r'<title>[\s\S]*?</title>\s*', '', source)
-        source = re.sub(r'<meta (?:name="(?:description|twitter:[^"]+|google-site-verification)"|property="og:[^"]+")[^>]*>\s*', '', source)
+        source = re.sub(r'<meta (?:name="(?:description|twitter:[^"]+|google-site-verification)"|property="(?:og|product):[^"]+")[^>]*>\s*', '', source)
         source = re.sub(r'<meta name="robots"[^>]*>\s*', '', source)
         source = re.sub(r'<link rel="canonical"[^>]*>\s*', '', source)
         source = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>\s*', '', source)
@@ -127,42 +201,43 @@ def render_pages(script_versions, ledger):
         modified = last_modified(filename, source, ledger)
         year, month, day = map(int, modified.split('-'))
         source = UPDATED.sub(rf'\g<1>{day} de {MONTHS[month-1]} de {year}', source)
-        image = BASE + ("social-logo.png" if filename == "index.html" else data['image'])
-        social = BASE + SOCIAL[data['image']] if filename != "index.html" and data['image'] in SOCIAL else image
+        photo = HOME_IMAGE if filename == 'index.html' else data['image']
+        image = BASE + photo
+        shared = 'social-logo.png' if filename == 'index.html' else SOCIAL.get(data['image'], data['image'])
+        social, (social_width, social_height) = BASE+shared, image_size(shared)
         esc = lambda value: html.escape(value, quote=True)
         tags = [START, f'<title>{esc(data["title"])}</title>', f'<meta name="description" content="{esc(data["description"])}" />',
                 f'<link rel="canonical" href="{url}" />', '<meta name="robots" content="index, follow, max-image-preview:large" />',
                 '<meta property="og:locale" content="es_EC" />', f'<meta property="og:type" content="{"product" if "item_id" in data else "article" if "article" in data else "website"}" />',
                 f'<meta property="og:site_name" content="{NAME}" />', f'<meta property="og:title" content="{esc(data["title"])}" />',
                 f'<meta property="og:description" content="{esc(data["description"])}" />', f'<meta property="og:url" content="{url}" />',
-                f'<meta property="og:image" content="{esc(social)}" />', f'<meta property="og:image:alt" content="{esc(NAME if filename == "index.html" else data["name"])}" />',
+                f'<meta property="og:image" content="{esc(social)}" />', f'<meta property="og:image:width" content="{social_width}" />',
+                f'<meta property="og:image:height" content="{social_height}" />', f'<meta property="og:image:alt" content="{esc(NAME if filename == "index.html" else data["name"])}" />',
                 '<meta name="twitter:card" content="summary_large_image" />', f'<meta name="twitter:title" content="{esc(data["title"])}" />',
                 f'<meta name="twitter:description" content="{esc(data["description"])}" />', f'<meta name="twitter:image" content="{esc(social)}" />']
+        if 'price' in data:
+            tags += [f'<meta property="product:price:amount" content="{data["price"]:.2f}" />', '<meta property="product:price:currency" content="USD" />']
         graph = []
+        has_store = filename in STORE_PAGES
+        organization = {'@id': ORGANIZATION['@id']} if has_store else ORGANIZATION
         if filename == "index.html":
             tags.append(f'<meta name="google-site-verification" content="{VERIFY}" />')
-            graph.extend([
-                {'@type': 'WebSite', '@id': BASE+'#website', 'url': BASE, 'name': NAME, 'alternateName': ALT_NAMES, 'inLanguage': 'es-EC', 'publisher': {'@id':BASE+'#organization'}},
-                {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAMES,'url':BASE,'logo':BASE+'brand-logo.png',
-                 'image': BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
-                 'telephone':'+593989019836','areaServed':{'@type':'Country','name':'Ecuador'},
-                 'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro 40-348','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
-                 'geo':GEO,'hasMap':MAPS,'currenciesAccepted':'USD',
-                 'priceRange':'USD '+f"{min(p['price'] for p in pages.values() if 'price' in p)}–{max(p['price'] for p in pages.values() if 'price' in p):,}".replace(',', '.'),
-                 'contactPoint':{'@type':'ContactPoint','telephone':'+593989019836','contactType':'sales','areaServed':'EC','availableLanguage':'es'},
-                 'knowsAbout':['Simracing','Simuladores de carreras','Volantes Direct Drive','Cockpits para simulación','Simulación de vuelo'],
-                 'hasOfferCatalog':{'@type':'OfferCatalog','name':'Catálogo de simracing en Ecuador','url':BASE+'productos'},
-                 'sameAs':['https://www.instagram.com/SimRacingEcuador/','https://www.facebook.com/simracingec','https://www.tiktok.com/@simracingec']}])
+            graph.append({**WEBSITE, 'alternateName': ALT_NAMES, 'inLanguage': 'es-EC', 'publisher': organization})
+        if has_store: graph.append(store(pages))
         crumbs = [{'@type':'ListItem','position':1,'name':'Inicio','item':BASE}]
         if 'item_id' in data:
             crumbs.append({'@type':'ListItem','position':2,'name':'Productos','item':BASE+'productos'})
             # The published USD price is a real offer. Stock, SKU, GTIN and reviews are not
             # verified, so they are left out instead of invented.
+            details = DETAILS[filename]
             product = {'@type':'Product','@id':url+'#product','name':data['name'],'url':url,'description':data['description'],
-                       'image':image,'category':data['category'],'mainEntityOfPage':{'@id':url+'#page'},
+                       'image':product_images(source, photo),
+                       'category':[{'@type':'CategoryCode','inCodeSet':TAXONOMY,'codeValue':details['google']},data['category']],
+                       'mainEntityOfPage':{'@id':url+'#page'},
                        'offers':{'@type':'Offer','url':url,'price':f"{data['price']:.2f}",'priceCurrency':'USD',
-                                 'seller':{'@id':BASE+'#organization'},'areaServed':{'@type':'Country','name':'Ecuador'}}}
+                                 'seller':organization,'areaServed':{'@type':'Country','name':'Ecuador'}}}
             if data.get('brand'): product['brand'] = {'@type':'Brand','name':data['brand']}
+            product.update({key: details[key] for key in ('mpn', 'color', 'material') if key in details})
             graph.append(product)
         if data.get('parent'):
             parent = data['parent']
@@ -174,7 +249,10 @@ def render_pages(script_versions, ledger):
             links = ' <span aria-hidden="true">/</span> '.join(f'<a href="{c["item"].replace(BASE, "/")}">{esc(c["name"])}</a>' if c != crumbs[-1] else f'<span aria-current="page">{esc(c["name"])}</span>' for c in crumbs)
             source = re.sub(r'(<main\b[^>]*>)\s*', r'\1\n<nav class="seo-breadcrumb shell" aria-label="Ruta de navegación">'+links+'</nav>\n', source, count=1)
         page = {'@type':'CollectionPage' if 'collection' in data else 'ItemPage' if 'item_id' in data else 'WebPage','@id':url+'#page','url':url,'name':data['title'],'description':data['description'],
-                'image':image,'inLanguage':'es-EC','dateModified':modified,'isPartOf':{'@id':BASE+'#website'},'about':{'@id':BASE+'#organization'}}
+                'image':image,'primaryImageOfPage':image_object(photo),'inLanguage':'es-EC','dateModified':modified,
+                'isPartOf':{'@id':WEBSITE['@id']} if filename == 'index.html' else WEBSITE,'publisher':organization}
+        if has_store: page['about'] = organization
+        if filename != 'index.html': page['breadcrumb'] = {'@id':url+'#breadcrumbs'}
         if 'item_id' in data: page['mainEntity'] = {'@id':url+'#product'}
         if 'collection' in data:
             # Category and intent pages list only the product pages they actually show.
@@ -186,7 +264,7 @@ def render_pages(script_versions, ledger):
             article = data['article']
             graph.append({'@type':'Article','@id':url+'#article','headline':article['headline'],'description':data['description'],'image':image,
                           'datePublished':article['published'],'dateModified':modified,'inLanguage':'es-EC',
-                          'author':{'@id':BASE+'#organization'},'publisher':{'@id':BASE+'#organization'},'mainEntityOfPage':{'@id':url+'#page'}})
+                          'author':organization,'publisher':organization,'mainEntityOfPage':{'@id':url+'#page'}})
         faq = visible_faq(source)
         if faq: graph.append({'@type':'FAQPage','@id':url+'#faq','url':url,'inLanguage':'es-EC','mainEntity':faq})
         tags += ['<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')+'</script>', END]
