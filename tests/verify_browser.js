@@ -120,7 +120,8 @@ async function inTab({ send, listeners }, origin, view, run) {
 async function checkPage(tab, route) {
   await tab.open(route);
   await tab.evaluate('document.fonts.ready.then(() => new Promise(resolve => setTimeout(resolve, 300)))');
-  const extra = await tab.evaluate('document.documentElement.scrollWidth - innerWidth');
+  // Not innerWidth: on mobile Chrome widens it to fit whatever overflows, which would hide the problem.
+  const extra = await tab.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
   if (extra > 0) tab.problems.add(`the page scrolls sideways by ${extra}px`);
 }
 
