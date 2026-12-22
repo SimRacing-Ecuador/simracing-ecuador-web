@@ -711,7 +711,7 @@
     const text = $('[data-words]');
     if (!text) return;
     const words = splitWords(text);
-    gsap.fromTo(words, { opacity: 0.12 }, {
+    gsap.fromTo(words, { opacity: 0.5 }, {
       opacity: 1,
       ease: 'none',
       stagger: 0.04,
