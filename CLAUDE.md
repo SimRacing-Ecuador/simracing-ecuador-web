@@ -52,8 +52,8 @@ Every verification above must exit with code 0 before any commit or pull request
    - **Never** use inline scripts (only `<script src="...">` or JSON-LD).
    - **Never** use `innerHTML`, `outerHTML`, `document.write`, or `eval`.
 4. **Image Formats:** All content images in HTML must be `.webp` from `optimized/` or `sequence/`. Every `<img>` must have `alt` and `decoding="async"`.
-5. **Night Telemetry Aesthetic:**
-   - Dark foundation: `--ink: #05080d`
+5. **"Etapa Ecuador" Aesthetic** (daytime rally poster, see `AGENTS.md` §2): flat flag colours, 3px ink outlines, square corners, road signs. No glows, gradients or neon-on-black.
+   - Ink for outlines and text: `--ink: #05080d`
    - Accents: Electric Blue `--cyan: #00b8f2`, Yellow `--yellow: #ffd400`, Deep Blue `--blue: #075a9e`, Red `--red: #ed1c24`
    - Headings: Archivo font, 72% condensed uppercase, italic highlights
    - Data & Telemetry: JetBrains Mono

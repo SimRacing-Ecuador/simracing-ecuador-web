@@ -9,7 +9,6 @@
   const pad = (value, length) => String(Math.round(value)).padStart(length, '0');
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const mobileNav = window.matchMedia('(max-width: 960px)');
   const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   const motion = hasGsap && !reduceMotion.matches;
@@ -335,63 +334,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Cursor + magnetic buttons (fine pointers)
-  ------------------------------------------------------------------------ */
-  function initPointer() {
-    if (!finePointer.matches) return;
-
-    const cursor = createElement('div', 'cursor');
-    const dot = createElement('div', 'cursor-dot');
-    const ring = createElement('div', 'cursor-ring');
-    const label = createElement('span', 'cursor-label');
-    cursor.setAttribute('aria-hidden', 'true');
-    ring.append(label);
-    cursor.append(dot, ring);
-    document.body.append(cursor);
-
-    const xSet = gsap.quickSetter(cursor, 'x', 'px');
-    const ySet = gsap.quickSetter(cursor, 'y', 'px');
-    window.addEventListener('pointermove', (event) => {
-      xSet(event.clientX);
-      ySet(event.clientY);
-      cursor.classList.add('is-visible');
-    }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
-    document.addEventListener('pointerover', (event) => {
-      const target = event.target.closest('a, button, [data-cursor]');
-      const labelled = target?.closest('[data-cursor]');
-      cursor.classList.toggle('is-link', Boolean(target) && !labelled);
-      cursor.classList.toggle('has-label', Boolean(labelled));
-      label.textContent = labelled ? labelled.dataset.cursor : '';
-      cursor.classList.toggle('is-light', Boolean(event.target.closest('[data-surface="light"]')));
-    });
-
-    $$('.setup-panel').forEach((panel) => {
-      gsap.set(panel, { transformPerspective: 1200 });
-      const rx = gsap.quickTo(panel, 'rotationX', { duration: 0.9, ease: 'power3.out' });
-      const ry = gsap.quickTo(panel, 'rotationY', { duration: 0.9, ease: 'power3.out' });
-      panel.addEventListener('pointermove', (event) => {
-        const rect = panel.getBoundingClientRect();
-        ry(((event.clientX - rect.left) / rect.width - 0.5) * 7);
-        rx((0.5 - (event.clientY - rect.top) / rect.height) * 7);
-      });
-      panel.addEventListener('pointerleave', () => { rx(0); ry(0); });
-    });
-
-    $$('.button').forEach((button) => {
-      const bx = gsap.quickTo(button, 'x', { duration: 0.8, ease: 'elastic.out(1, 0.45)' });
-      const by = gsap.quickTo(button, 'y', { duration: 0.8, ease: 'elastic.out(1, 0.45)' });
-      button.addEventListener('pointermove', (event) => {
-        const rect = button.getBoundingClientRect();
-        bx(clamp((event.clientX - rect.left - rect.width / 2) * 0.22, -12, 12));
-        by(clamp((event.clientY - rect.top - rect.height / 2) * 0.3, -8, 8));
-      });
-      button.addEventListener('pointerleave', () => { bx(0); by(0); });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     Home · intro (race start lights, once per session)
+     Home · intro (the flag lifts off the page, once per session)
   ------------------------------------------------------------------------ */
   function playIntro() {
     const intro = $('.intro');
@@ -402,37 +345,16 @@
     }
     try { window.sessionStorage.setItem('sre-intro', '1'); } catch (error) { /* ignore */ }
     lenis?.stop();
-
-    const lights = $$('.intro-light', intro);
-    const status = $('.intro-status-text', intro);
-
     return new Promise((resolve) => {
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        intro.remove();
-        root.classList.remove('intro-pending');
-        lenis?.start();
-      };
-      const tl = gsap.timeline({ onComplete: finish });
-      tl.from('.intro-rig', { y: -36, autoAlpha: 0, duration: 0.8 })
-        .from('.intro-kicker, .intro-status', { y: 12, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.1)
-        .to('.intro-flag', { scaleX: 1, duration: 2.2, ease: 'power2.inOut' }, 0);
-      lights.forEach((light, index) => tl.call(() => light.classList.add('is-on'), null, 0.5 + index * 0.32));
-      const out = 0.5 + lights.length * 0.32 + 0.35;
-      tl.call(() => {
-        lights.forEach((light) => light.classList.remove('is-on'));
-        if (status) status.textContent = '¡Luces fuera!';
-      }, null, out);
-      tl.to(intro, { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, out + 0.3);
-      tl.call(resolve, null, out + 0.65);
-      const skip = () => {
-        tl.timeScale(4);
-        window.removeEventListener('keydown', skip);
-      };
-      intro.addEventListener('click', skip, { once: true });
-      window.addEventListener('keydown', skip);
+      gsap.timeline({
+        onComplete: () => {
+          intro.remove();
+          root.classList.remove('intro-pending');
+          lenis?.start();
+        },
+      })
+        .to($$('i', intro), { yPercent: -101, duration: 0.95, stagger: { each: 0.1, from: 'end' }, ease: 'expo.inOut' }, 0.15)
+        .call(resolve, null, 0.55);
     });
   }
 
@@ -440,26 +362,19 @@
      Home · hero entrance
   ------------------------------------------------------------------------ */
   function heroEntrance() {
-    const tl = gsap.timeline();
-    tl.fromTo('.hero-title .line-inner', { yPercent: 112 }, { yPercent: 0, duration: 1.5, stagger: 0.11 }, 0)
-      .fromTo('.hero-eyebrow', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.1)
-      .fromTo('.hero-lede, .hero-actions', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55)
-      .fromTo('.hero-cue', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.1)
-      .fromTo('.screen-dash, .screen-top', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
-    if (!mobileNav.matches) {
-      tl.fromTo('.hero-screen', { autoAlpha: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut', clearProps: 'clipPath' }, 0);
-    }
     root.classList.remove('motion-pending');
-    return tl;
+    return gsap.timeline()
+      .fromTo('.hero-title .line-inner', { yPercent: 112 }, { yPercent: 0, duration: 1.3, stagger: 0.09 }, 0)
+      .fromTo('[data-hero-in]', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.35);
   }
 
   /* ------------------------------------------------------------------------
-     Home · scroll-scrubbed frame sequence + HUD
+     Home · scroll-scrubbed frame sequence (cockpit to track)
   ------------------------------------------------------------------------ */
   const sequence = (() => {
-    const hero = $('.hero');
+    const frame = $('.ride-frame');
     const canvas = $('.hero-canvas');
-    if (!hero || !canvas) return null;
+    if (!frame || !canvas) return null;
     const context = canvas.getContext('2d');
     const total = 121;
     const frames = new Array(total);
@@ -505,7 +420,7 @@
       drawn = index;
       if (!ready) {
         ready = true;
-        hero.classList.add('canvas-ready');
+        frame.classList.add('canvas-ready');
       }
     }
 
@@ -547,81 +462,117 @@
     };
   })();
 
+  /* The climb: a perspective road from sea level to Quito, drawn into the hero SVG.
+     Depth t runs from the horizon (0) to the windscreen (1). */
+  const ROAD = { x: 800, horizon: 600, bottom: 900, far: 8, near: 360, curb: 40 };
+
+  function drawRoad(paths, bend, travel) {
+    const y = (t) => ROAD.horizon + (ROAD.bottom - ROAD.horizon) * t;
+    const centre = (t) => ROAD.x + bend * 430 * (1 - t) * (1 - t);
+    const half = (t) => ROAD.far + (ROAD.near - ROAD.far) * t;
+    const point = (x, t) => `${x.toFixed(1)} ${y(t).toFixed(1)}`;
+    const steps = Array.from({ length: 25 }, (_, index) => (index / 24) ** 1.6);
+    const ribbon = (extra) => {
+      const left = steps.map((t) => point(centre(t) - half(t) - extra * t, t));
+      const right = steps.map((t) => point(centre(t) + half(t) + extra * t, t)).reverse();
+      return `M${left.concat(right).join(' L')} Z`;
+    };
+    // Stripes sit at even distances on the ground, so they bunch up towards the horizon.
+    const stripes = (gap, length, quad) => {
+      let d = '';
+      for (let z = 1 - (travel % gap) - gap; z < 26; z += gap) {
+        const near = Math.max(z, 1);
+        const far = z + length;
+        if (far > near) d += quad(1 / near, 1 / far);
+      }
+      return d;
+    };
+    const quad = (a, b, from, to) => `M${point(from(a), a)} L${point(to(a), a)} L${point(to(b), b)} L${point(from(b), b)} Z `;
+    paths.curb.setAttribute('d', ribbon(ROAD.curb));
+    paths.top.setAttribute('d', ribbon(0));
+    paths['curb-b'].setAttribute('d', stripes(1.2, 0.6, (a, b) => (
+      quad(a, b, (t) => centre(t) - half(t) - ROAD.curb * t, (t) => centre(t) - half(t))
+      + quad(a, b, (t) => centre(t) + half(t), (t) => centre(t) + half(t) + ROAD.curb * t))));
+    paths.dash.setAttribute('d', stripes(1.6, 0.7, (a, b) => quad(a, b, (t) => centre(t) - 13 * t, (t) => centre(t) + 13 * t)));
+    return { centre, half, y };
+  }
+
   function heroScroll(isDesktop) {
     const hero = $('.hero');
     if (!hero) return;
-    const steps = $$('.hero-step');
-    const speed = $('[data-speed]');
-    const gear = $('[data-gear]');
-    const revBar = $('.rev-lights');
-    const leds = $$('.rev-lights i');
-    const hud = { speed: '', gear: '', lit: -1, shift: null };
+    const pin = $('.hero-pin', hero);
+    const altitude = $('[data-alt]', hero);
+    const signs = $$('.road-sign', hero);
+    const wheel = $('.hero-wheel', hero);
+    const paths = {};
+    $$('[data-road]', hero).forEach((path) => { paths[path.dataset.road] = path; });
+    const stops = [0.2, 0.46, 0.74];
+    // Altitude by progress: each sign goes by at the height it announces.
+    const climb = [[0, 0], [0.24, 4], [0.36, 4], [0.6, 625], [0.88, 2850], [1, 2850]];
+    const altitudeAt = (progress) => {
+      const next = Math.max(1, climb.findIndex(([at]) => at >= progress));
+      const [from, low] = climb[next - 1];
+      const [to, high] = climb[next];
+      return low + (high - low) * ((progress - from) / (to - from));
+    };
+    const box = { width: 0, height: 0, scale: 1 };
+    const measure = () => {
+      box.width = pin.clientWidth;
+      box.height = pin.clientHeight;
+      box.scale = box.height / 900; // the SVG always spans the full height
+    };
 
-    function updateHud(progress) {
-      const kmh = pad(312 * Math.pow(progress, 0.85), 3);
-      const gears = 7;
-      const geared = progress * gears;
-      const currentGear = progress < 0.015 ? 'N' : String(Math.min(gears, Math.floor(geared) + 1));
-      const within = progress < 0.015 ? 0 : (progress >= 0.999 ? 1 : geared - Math.floor(geared));
-      const lit = Math.round(within * 10);
-      const shift = within > 0.92;
-      hero.style.setProperty('--speed', progress.toFixed(3));
-      if (kmh !== hud.speed) { speed.textContent = kmh; hud.speed = kmh; }
-      if (currentGear !== hud.gear) { gear.textContent = currentGear; hud.gear = currentGear; }
-      if (lit !== hud.lit) {
-        leds.forEach((led, index) => led.classList.toggle('is-on', index < lit));
-        hud.lit = lit;
-      }
-      if (shift !== hud.shift) { revBar.classList.toggle('is-shift', shift); hud.shift = shift; }
-    }
+    const update = (progress) => {
+      // Ease the bends in and out so the car leaves and arrives on a straight.
+      const bend = Math.sin(progress * Math.PI * 5) * Math.min(1, progress * 6, (1 - progress) * 6);
+      const road = drawRoad(paths, bend, progress * 34);
+      gsap.set(wheel, { rotation: bend * 62 });
+      altitude.textContent = formatFigure({ prefix: '', suffix: '', decimals: 0, thousandsDot: true }, altitudeAt(progress));
+      signs.forEach((sign, index) => {
+        const local = (progress - stops[index]) / 0.2;
+        const visible = local > 0 && local < 1;
+        sign.classList.toggle('is-on', visible);
+        if (!visible) return;
+        const t = 0.06 + 1.2 * local ** 2.6;
+        const side = Number(sign.dataset.side);
+        const x = road.centre(t) + side * (road.half(t) + 90 * t + 14 + (isDesktop ? 260 * local : 0));
+        sign.style.transform = `translate(${(box.width / 2 + (x - ROAD.x) * box.scale).toFixed(1)}px, ${(box.height - (ROAD.bottom - road.y(t)) * box.scale).toFixed(1)}px) translate(-50%, -100%) scale(${(t * (isDesktop ? 1.5 : 0.9)).toFixed(3)})`;
+      });
+    };
 
+    const css = getComputedStyle(root);
+    const colour = (name) => css.getPropertyValue(name).trim();
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: hero,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 2.6 : 2.1))}`,
+        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 3 : 2.4))}`,
         pin: true,
         scrub: 0.6,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onRefresh: () => sequence?.resize(),
+        onRefresh: measure,
       },
-      // Driven by the smoothed timeline (not raw scroll) so frames and HUD glide with the scrub.
-      onUpdate() {
-        const progress = this.progress();
-        sequence?.seek(progress);
-        updateHud(progress);
-        hero.classList.toggle('is-redline', progress > 0.965);
-      },
+      onUpdate() { update(this.progress()); },
     });
-
-    tl.to('.hero-cue', { autoAlpha: 0, duration: 0.04 }, 0)
-      .to('.hero-intro', { autoAlpha: 0, y: -26, duration: 0.07 }, 0.03)
-      .to('.hero-title .line:nth-child(1)', { x: () => -window.innerWidth * 0.02, duration: 1 }, 0)
-      .to('.hero-title .line:nth-child(3)', { x: () => window.innerWidth * 0.03, duration: 1 }, 0)
-      .to('.hero-screen', { scale: isDesktop ? 1.05 : 1.02, duration: 0.6 }, 0.35)
-      .to('.hero-glow', { scale: 1.25, opacity: 0.7, duration: 1 }, 0);
-
-    const windows = [[0.1, 0.36], [0.42, 0.66], [0.72, 1.2]];
-
-    const words = $$('.hero-words span', hero);
-    words.forEach((word, index) => {
-      const [enter, leave] = windows[index];
-      tl.fromTo(word, { autoAlpha: 0, x: () => window.innerWidth * 0.55 }, { autoAlpha: 1, x: () => window.innerWidth * 0.06, duration: 0.1, ease: 'power2.out' }, enter - 0.04)
-        .to(word, { x: () => -window.innerWidth * 0.12, duration: Math.min(leave, 1) - enter - 0.06 }, enter + 0.06);
-      if (leave < 1) tl.to(word, { autoAlpha: 0, x: () => -window.innerWidth * 0.5, duration: 0.07, ease: 'power2.in' }, leave);
-    });
-    if (isDesktop) {
-      tl.fromTo('.hero-screen', { rotateY: -11, rotateX: 4, transformPerspective: 1400 }, { rotateY: 7, rotateX: -2, transformPerspective: 1400, duration: 0.55, ease: 'sine.inOut' }, 0)
-        .to('.hero-screen', { rotateY: 0, rotateX: 0, duration: 0.4, ease: 'sine.inOut' }, 0.55);
-    }
-    steps.forEach((step, index) => {
-      const [enter, leave] = windows[index];
-      tl.fromTo(step, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, enter);
-      if (leave < 1) tl.to(step, { autoAlpha: 0, y: -24, duration: 0.05, ease: 'power2.in' }, leave);
-    });
-    tl.to({}, { duration: 0.001 }, 1);
+    // Dawn on the coast, dusk on the way up, night over Quito.
+    tl.to('.hero-intro', { autoAlpha: 0, y: 30, duration: 0.08 }, 0.02)
+      .to('.hero-brand', { autoAlpha: 0, duration: 0.05 }, 0.02)
+      .to('.hero-title', { y: () => box.height * 0.62, duration: 0.26, ease: 'power1.in' }, 0.02)
+      .set('.hero-title', { autoAlpha: 0 }, 0.3)
+      .to('.land-far', { scale: 1.16, svgOrigin: '800 600', duration: 1 }, 0)
+      .to('.land-mid', { scale: 1.34, svgOrigin: '800 600', duration: 1 }, 0)
+      .fromTo('.hero-alt', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'power2.out' }, 0.2)
+      .to('.hero-sun', { y: () => box.height * 0.5, duration: 0.62, ease: 'power1.in' }, 0.12)
+      .to('.hero-sun', { backgroundColor: colour('--yellow'), duration: 0.2 }, 0.34)
+      .to(pin, { backgroundColor: colour('--red'), duration: 0.22 }, 0.32)
+      .to(pin, { backgroundColor: colour('--ink'), duration: 0.22 }, 0.66)
+      .to('.hero-alt', { color: colour('--paper'), duration: 0.12 }, 0.36)
+      .to('.land-lights', { opacity: 1, duration: 0.1 }, 0.8)
+      .to({}, { duration: 0.001 }, 1);
+    measure();
+    update(0);
   }
 
   /* ------------------------------------------------------------------------
@@ -696,7 +647,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Home · setups (horizontal pin on desktop, stacked reveals on mobile)
+     Home · setups (the flag scrolls sideways on desktop, stacks on phones)
   ------------------------------------------------------------------------ */
   function setupsScroll(isDesktop) {
     const section = $('.setups');
@@ -706,18 +657,15 @@
 
     if (!isDesktop) {
       panels.forEach((panel) => {
-        gsap.from(panel, { y: 80, autoAlpha: 0, duration: 1.3, scrollTrigger: { trigger: panel, start: 'top 88%', once: true } });
-        gsap.fromTo($('.setup-media img', panel), { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } });
-        const product = $('.setup-product', panel);
-        if (product) gsap.fromTo(product, { yPercent: 10 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } });
+        gsap.fromTo($('.setup-media', panel), { xPercent: 28, rotate: 8 }, { xPercent: 0, rotate: 0, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 25%', scrub: 0.6 } });
       });
       return;
     }
 
-    const count = $('[data-setups-count]', section);
-    const bar = $('.setups-bar span', section);
+    const car = $('.setups-car', section);
+    const dashes = $('.setups-dashes', section);
     const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-    let current = '';
+    const steer = gsap.quickTo(car, 'rotation', { duration: 0.5, ease: 'power3.out' });
 
     const tween = gsap.to(track, {
       x: () => -distance(),
@@ -730,55 +678,52 @@
         scrub: 0.8,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          bar.style.transform = `scaleX(${self.progress.toFixed(4)})`;
-          const centre = window.innerWidth / 2;
-          let best = 0;
-          let bestDistance = Infinity;
-          panels.forEach((panel, index) => {
-            const rect = panel.getBoundingClientRect();
-            const gap = Math.abs(rect.left + rect.width / 2 - centre);
-            if (gap < bestDistance) { bestDistance = gap; best = index; }
-          });
-          const label = pad(best + 1, 2);
-          if (label !== current) { count.textContent = label; current = label; }
-        },
+        onUpdate: (self) => steer(clamp(self.getVelocity() / -260, -7, 7)),
       },
     });
+    gsap.to(dashes, { x: () => -distance() % 96 - 96 * 12, ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${distance()}`, scrub: 0.8, invalidateOnRefresh: true } });
+    gsap.fromTo(car, { left: '12%' }, { left: '80%', ease: 'none', scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${distance()}`, scrub: 1.2, invalidateOnRefresh: true } });
 
     panels.forEach((panel) => {
-      const along = { trigger: panel, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true };
-      gsap.fromTo($('.setup-media img', panel), { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: along });
-      const product = $('.setup-product', panel);
-      if (product) gsap.fromTo(product, { xPercent: 22, rotate: 4 }, { xPercent: -16, rotate: -3, ease: 'none', scrollTrigger: { ...along } });
-      gsap.from($$('.setup-body > *, .setup-index', panel), {
-        y: 46,
+      gsap.fromTo($('.setup-media', panel), { xPercent: 34, rotate: 14 }, { xPercent: -10, rotate: -6, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+      gsap.from($$('.setup-body > *', panel), {
+        x: 90,
         autoAlpha: 0,
-        duration: 1.1,
-        stagger: 0.07,
-        scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left 78%', toggleActions: 'play none none reverse' },
+        duration: 0.9,
+        stagger: 0.06,
+        scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left 72%', toggleActions: 'play none none reverse' },
       });
     });
   }
 
   /* ------------------------------------------------------------------------
-     Home · manifesto (word-by-word reading scrub)
+     Home · from watching to driving (reading scrub + cockpit turning into a race car)
   ------------------------------------------------------------------------ */
   function manifestoScroll() {
     const text = $('[data-words]');
     if (!text) return;
-    const words = splitWords(text);
-    gsap.fromTo(words, { opacity: 0.5 }, {
+    gsap.fromTo(splitWords(text), { opacity: 0.5 }, {
       opacity: 1,
       ease: 'none',
       stagger: 0.04,
       scrollTrigger: { trigger: text, start: 'top 82%', end: 'bottom 50%', scrub: 0.6 },
     });
-    $$('.pillar').forEach((pillar, index) => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: pillar, start: 'top 88%', once: true }, delay: index * 0.1 });
-      tl.fromTo(pillar, { '--line': 0 }, { '--line': 1, duration: 1.4 })
-        .from(pillar.children, { y: 34, autoAlpha: 0, duration: 1.1, stagger: 0.07 }, 0.1);
+    const steps = $$('.ride-step');
+    const lights = $('.rev-lights');
+    const leds = $$('i', lights);
+    const state = { progress: 0 };
+    gsap.to(state, {
+      progress: 1,
+      ease: 'none',
+      scrollTrigger: { trigger: '.ride', start: 'top 35%', end: 'bottom 85%', scrub: 0.6, onRefresh: () => sequence?.resize() },
+      onUpdate() {
+        sequence?.seek(state.progress);
+        const lit = Math.round(state.progress * leds.length);
+        leds.forEach((led, index) => led.classList.toggle('is-on', index < lit));
+        lights.classList.toggle('is-shift', state.progress > 0.97);
+      },
     });
+    steps.forEach((step) => ScrollTrigger.create({ trigger: step, start: 'top 62%', end: 'bottom 38%', toggleClass: 'is-active' }));
   }
 
   /* ------------------------------------------------------------------------
@@ -794,19 +739,14 @@
     const bundle = $('.part-bundle:not(.part-ghost)', stage);
     const tags = [$('.stage-tag-base', stage), $('.stage-tag-wheel', stage), $('.stage-tag-pedals', stage)];
     const steps = $$('.assembly-step', section);
-    const status = $('.stage-status', stage);
-    const statusText = $('[data-stage-status]', stage);
+    const sun = $('.stage-sun', stage);
 
-    // Blueprint of the finished bundle that the real parts land on, plus a lock-in shockwave.
+    // Silhouette of the finished bundle that the real parts land on.
     let ghost = $('.part-ghost', stage);
-    let burst = $('.stage-burst', stage);
     if (!ghost) {
       ghost = bundle.cloneNode(false);
-      ghost.classList.replace('part-bundle', 'part-ghost');
-      ghost.classList.add('part-bundle');
+      ghost.classList.add('part-ghost');
       stage.insertBefore(ghost, base);
-      burst = createElement('span', 'stage-burst');
-      stage.append(burst);
     }
 
     // Where each part sits inside the real bundle photo (fractions of its box).
@@ -829,9 +769,6 @@
         item.classList.toggle('is-active', index === step || (step === 3 && index === 2));
         item.classList.toggle('is-done', index < step);
       });
-      const assembled = step === 3;
-      status.classList.toggle('is-ready', assembled);
-      statusText.textContent = assembled ? 'Listo para correr' : 'Ensamblando';
     };
 
     const tl = gsap.timeline({
@@ -869,18 +806,15 @@
       .to(pedals, { ...converge(pedals, fit.pedals), duration: 0.9, ease: 'power3.inOut' }, 'assemble')
       .fromTo(bundle, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 'assemble+=0.75')
       .to([base, wheel, pedals], { autoAlpha: 0, duration: 0.25, ease: 'none' }, 'assemble+=0.85')
-      .fromTo('.assembly-price', { autoAlpha: 0.0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'assemble+=0.1')
-      .fromTo(burst, { autoAlpha: 0, scale: 0.25 }, { autoAlpha: 1, scale: 0.9, duration: 0.2, ease: 'power2.out' }, 'assemble+=0.75')
-      .to(burst, { autoAlpha: 0, scale: 1.7, duration: 0.55, ease: 'power2.out' }, 'assemble+=0.95')
+      .fromTo(sun, { scale: 0.5 }, { scale: 1, duration: 0.6, ease: 'back.out(1.8)' }, 'assemble+=0.7')
       .to(ghost, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 'assemble+=0.4')
-      .to('.stage-ring-b', { rotate: 180, duration: tl.duration(), ease: 'none' }, 0)
       .to({}, { duration: 0.5 });
 
     setStep(0);
   }
 
   /* ------------------------------------------------------------------------
-     Home · telemetry trace
+     Home · torque range (each peak is a MOZA base, as tall as its Nm)
   ------------------------------------------------------------------------ */
   function telemetryScroll(isDesktop) {
     const section = $('.telemetry');
@@ -890,122 +824,59 @@
     const reveal = $('#chart-reveal rect', svg);
     const path = $('.chart-speed', svg);
     const car = $('.chart-car', chart);
-    const speedOut = $('[data-tele-speed]', chart);
-    const timeOut = $('[data-tele-time]', chart);
+    const tags = $$('.peak-tag', chart);
     const items = $$('.tech-item', section);
     const length = path.getTotalLength();
     const samples = Array.from({ length: 301 }, (_, index) => path.getPointAtLength((length * index) / 300));
-    const pointAt = (x) => {
-      let best = samples[0];
-      for (const sample of samples) {
-        if (Math.abs(sample.x - x) < Math.abs(best.x - x)) best = sample;
-      }
-      return best;
-    };
+    const pointAt = (x) => samples.reduce((best, sample) => (Math.abs(sample.x - x) < Math.abs(best.x - x) ? sample : best));
 
-    let markers = $$('.chart-marker', chart);
-    if (!markers.length) {
-      markers = [262, 534, 852].map((x, index) => {
-        const marker = createElement('span', 'chart-marker', `Frenada T${index + 1}`);
-        marker.dataset.x = x;
-        chart.append(marker);
-        return marker;
-      });
-    }
-    const placeMarkers = (progress) => {
-      const box = chart.getBoundingClientRect();
-      const plot = svg.getBoundingClientRect();
-      markers.forEach((marker) => {
-        const x = Number(marker.dataset.x);
-        marker.style.transform = `translate(${plot.left - box.left + (x / 1200) * plot.width}px, ${plot.bottom - box.top - 16}px)`;
-        marker.classList.toggle('is-on', progress * 1200 >= x);
-      });
-    };
-
-    gsap.set(car, { xPercent: -50, yPercent: -50 });
     reveal.setAttribute('width', '0');
-
+    gsap.set(car, { xPercent: -50, yPercent: -50 });
     const update = (progress) => {
       const point = pointAt(progress * 1200);
-      const box = chart.getBoundingClientRect();
-      const plot = svg.getBoundingClientRect();
-      gsap.set(car, {
-        x: plot.left - box.left + (point.x / 1200) * plot.width,
-        y: plot.top - box.top + (point.y / 260) * plot.height,
-        autoAlpha: progress > 0.002 ? 1 : 0,
+      car.style.left = `${(point.x / 12).toFixed(2)}%`;
+      car.style.top = `${(point.y / 4).toFixed(2)}%`;
+      tags.forEach((tag, index) => {
+        const on = progress * 1200 >= Number(tag.dataset.x) - 6;
+        tag.classList.toggle('is-on', on);
+        items[index].classList.toggle('is-active', on);
       });
-      speedOut.textContent = pad(clamp(48 + (1 - (point.y - 30) / 180) * 262, 0, 330), 3);
-      timeOut.textContent = (progress * 84.318).toFixed(3).padStart(6, '0');
-      items.forEach((item, index) => item.classList.toggle('is-active', progress >= 0.08 + index * 0.24));
-      placeMarkers(progress);
     };
-
-    if (isDesktop) {
-      section.classList.add('telemetry-pinned');
-      gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * 1.9)}`,
-          pin: true,
-          scrub: 0.6,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-        onUpdate() { update(this.progress()); },
-      })
-        .to(reveal, { attr: { width: 1220 }, duration: 1 }, 0)
-        .fromTo('.telemetry-bg img', { yPercent: -4, scale: 1.08 }, { yPercent: 4, scale: 1, duration: 1 }, 0);
-      update(0);
-      return () => section.classList.remove('telemetry-pinned');
-    }
-
-    gsap.to(reveal, {
-      attr: { width: 1220 },
-      ease: 'none',
-      scrollTrigger: { trigger: chart, start: 'top 85%', end: 'bottom 35%', scrub: 0.6 },
+    const peaks = $$('.peak', svg);
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: isDesktop
+        ? { trigger: section, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 1.7)}`, pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true }
+        : { trigger: chart, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
       onUpdate() { update(this.progress()); },
     });
+    tl.to(reveal, { attr: { width: 1220 }, duration: 1 }, 0);
+    // Peaks rise from the ground while the section is still arriving.
+    gsap.fromTo(peaks, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 1.1, stagger: { each: 0.09, from: 'end' }, scrollTrigger: { trigger: chart, start: 'top 85%', once: true } });
     update(0);
-    return undefined;
   }
 
   /* ------------------------------------------------------------------------
-     Home · community (expanding frame + start lights)
+     Home · start lights: five on, all out, and the flag floods the section
   ------------------------------------------------------------------------ */
-  function communityScroll(isDesktop) {
+  function communityScroll() {
     const section = $('.community');
     if (!section) return;
-    const frame = $('.community-frame', section);
     const lights = $$('.start-lights span', section);
-
-    gsap.fromTo(frame,
-      { clipPath: isDesktop ? 'inset(10% 3% 10% 3% round 28px)' : 'inset(5% 3% 5% 3% round 18px)' },
-      { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true } });
-    gsap.fromTo($('.community-media img', section), { scale: 1.3, yPercent: -5 }, { scale: 1, yPercent: 5, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
-
-    gsap.from($$('.start-lights, .community-content > .eyebrow, .community-content > .lead, .community-actions', section), {
-      y: 44,
-      autoAlpha: 0,
-      duration: 1.3,
-      stagger: 0.08,
-      scrollTrigger: { trigger: section, start: 'top 40%', once: true },
-    });
-
     let lit = -1;
     ScrollTrigger.create({
       trigger: section,
-      start: 'top 65%',
-      end: 'center 42%',
+      start: 'top 70%',
+      end: 'top 4%',
       onUpdate: (self) => {
         const go = self.progress >= 0.97;
-        const count = go ? 0 : Math.min(lights.length, Math.floor(self.progress * (lights.length + 1)));
+        const count = go ? 0 : Math.min(lights.length, Math.floor(self.progress * (lights.length + 1.4)));
         if (count !== lit) {
           lights.forEach((light, index) => light.classList.toggle('is-on', index < count));
           lit = count;
         }
         section.classList.toggle('is-go', go);
+        section.dataset.surface = go ? 'light' : 'dark';
       },
     });
   }
@@ -1016,11 +887,11 @@
   function flightScroll() {
     const section = $('.flight');
     if (!section) return;
-    gsap.fromTo('.flight-word', { xPercent: 4 }, { xPercent: -34, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
-    const art = $('.flight-art', section);
-    gsap.fromTo(art, { clipPath: 'inset(100% 0% 0% 0% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.8, ease: 'expo.inOut', scrollTrigger: { trigger: art, start: 'top 82%', once: true } });
-    gsap.fromTo($('img', art), { yPercent: 0, scale: 1.12 }, { yPercent: -12, scale: 1, ease: 'none', scrollTrigger: { trigger: art, start: 'top bottom', end: 'bottom top', scrub: true } });
-    gsap.from($$('figcaption span', art), { y: 20, autoAlpha: 0, stagger: 0.1, duration: 1, scrollTrigger: { trigger: art, start: 'top 60%', once: true } });
+    const along = { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true };
+    $$('.flight-clouds i', section).forEach((cloud, index) => {
+      gsap.fromTo(cloud, { x: () => window.innerWidth * (0.1 + index * 0.12) }, { x: () => window.innerWidth * (-0.18 - index * 0.16), ease: 'none', scrollTrigger: { ...along } });
+    });
+    gsap.fromTo('.flight-art', { yPercent: 14, rotate: 5 }, { yPercent: -8, rotate: -3, ease: 'none', scrollTrigger: { ...along } });
   }
 
   function footerScroll() {
@@ -1047,50 +918,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     Home · chapter rail, hero outline words, manifesto circuit
+     Home · chapter rail
   ------------------------------------------------------------------------ */
-  function initHeroWords() {
-    const background = $('.hero-bg');
-    if (!background) return;
-    const layer = createElement('div', 'hero-words');
-    layer.setAttribute('aria-hidden', 'true');
-    ['Casa', 'Luces', 'Pista'].forEach((word) => layer.append(createElement('span', '', word)));
-    background.append(layer);
-  }
-
-  function initCircuit() {
-    const head = $('.manifesto-head');
-    if (!head) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    const make = (name, attributes) => {
-      const node = document.createElementNS(ns, name);
-      Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
-      return node;
-    };
-    const route = 'M60 250 L60 120 C60 70 100 50 140 60 L250 90 C290 100 300 60 340 40 C400 12 520 20 545 80 C565 130 520 150 470 150 C420 150 400 180 440 210 C490 245 470 285 410 285 L140 285 C90 285 60 275 60 250 Z';
-    const svg = make('svg', { class: 'circuit', viewBox: '0 0 600 320', 'aria-hidden': 'true', focusable: 'false' });
-    const line = make('path', { class: 'circuit-line', d: route });
-    const car = make('circle', { class: 'circuit-car', r: '11', cx: '60', cy: '250' });
-    svg.append(make('path', { class: 'circuit-base', d: route }), line, make('path', { class: 'circuit-flag', d: 'M44 214 H76' }), car);
-    head.append(svg);
-
-    const length = line.getTotalLength();
-    line.style.strokeDasharray = String(length);
-    const state = { progress: 0 };
-    const paint = () => {
-      line.style.strokeDashoffset = String(length * (1 - state.progress));
-      const point = line.getPointAtLength(length * state.progress);
-      car.setAttribute('cx', point.x.toFixed(1));
-      car.setAttribute('cy', point.y.toFixed(1));
-    };
-    paint();
-    gsap.to(state, { progress: 1, ease: 'none', onUpdate: paint, scrollTrigger: { trigger: '.manifesto', start: 'top 80%', end: 'bottom 55%', scrub: 0.6 } });
-  }
-
   function initChapters() {
     const list = [
       ['.hero', 'Inicio'], ['.setups', 'Setups'], ['.manifesto', 'Experiencia'], ['.assembly', 'MOZA R3'],
-      ['.telemetry', 'Sensación'], ['.community', 'Boxes'], ['.flight', 'Vuelo'], ['.setup-guidance', 'Preguntas'],
+      ['.telemetry', 'Fuerza'], ['.community', 'Asesoría'], ['.flight', 'Vuelo'], ['.setup-guidance', 'Preguntas'],
     ].map(([selector, label]) => ({ section: $(selector), label })).filter((entry) => entry.section);
     const nav = createElement('nav', 'chapters');
     nav.setAttribute('aria-label', 'Capítulos de la portada');
@@ -1167,8 +1000,8 @@
       '.product-section-heading .product-code', '.tripod-specs-title > p', '.chair-specs-title > p', '.r3-spec-heading > p',
       '.moza-spec-grid > div > p', '.r3-compatibility-grid > div > p', '.r3-compatibility-grid .button',
       '.catalog-close p', '.catalog-close a', '.tripod-close .product-code', '.tripod-close .button', '.chair-close .product-code',
-      '.chair-close .button', '.moza-close .product-code', '.moza-close .button', '.manifesto-link', '.flight-copy .text-link',
-      '.setups-hint', '.catalog-hero-index span',
+      '.chair-close .button', '.moza-close .product-code', '.moza-close .button', '.flight-copy .button',
+      '.catalog-hero-index span',
     ].join(', ');
     const fades = $$(fadeSelector).filter((element) => !element.closest('.hero, .community') && !paintedHero(element));
     if (fades.length) gsap.set(fades, { autoAlpha: 0, y: 34 });
@@ -1241,26 +1074,21 @@
   /* ------------------------------------------------------------------------
      Boot
   ------------------------------------------------------------------------ */
-  initPointer();
-
   if (isHome) {
     if (document.readyState === 'complete') sequence?.start();
     else window.addEventListener('load', () => sequence?.start(), { once: true });
-    initHeroWords();
     const mm = gsap.matchMedia();
     mm.add({ isDesktop: '(min-width: 961px)', isMobile: '(max-width: 960px)' }, (context) => {
       const { isDesktop } = context.conditions;
       heroScroll(isDesktop);
       setupsScroll(isDesktop);
       assemblyScroll(isDesktop);
-      const cleanupTelemetry = telemetryScroll(isDesktop);
-      communityScroll(isDesktop);
+      telemetryScroll(isDesktop);
+      communityScroll();
       ScrollTrigger.sort();
-      return () => cleanupTelemetry?.();
     });
     initMarquee();
     manifestoScroll();
-    initCircuit();
     initChapters();
     flightScroll();
     sharedReveals();
@@ -1269,8 +1097,7 @@
 
     // Hold the hero hidden until the intro releases it.
     gsap.set('.hero-title .line-inner', { y: 0, yPercent: 112 });
-    // On phones the photo is already painted: it stays visible and only its overlays wait.
-    gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen), .screen-dash, .screen-top' : '[data-hero-in]', { autoAlpha: 0 });
+    gsap.set('[data-hero-in]', { autoAlpha: 0 });
     root.classList.remove('motion-pending');
     playIntro().then(heroEntrance);
   } else {
