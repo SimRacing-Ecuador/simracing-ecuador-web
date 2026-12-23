@@ -311,7 +311,7 @@ def main():
     output['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: '+BASE+'sitemap.xml\n'
     # Resumen para asistentes de IA (llmstxt.org), generado del mismo inventario publicado.
     lines = [f'# {NAME}', '', f'> Tienda y asesoría de simracing en Ecuador ({ALT_NAME}): volantes, pedales, cockpits y simuladores de carreras. '
-             'Tienda física en Quito (Av. Eloy Alfaro N40-413, atención con cita previa) y envíos a todo el Ecuador. '
+             'Tienda física en Quito (Av. Eloy Alfaro N40-413 y Granados, atención con cita previa) y envíos a todo el Ecuador. '
              'Precios publicados en USD. Contacto: WhatsApp y teléfono +593 98 901 9836.', '', '## Productos', '']
     for filename, details in data.items():
         if 'price' in details:

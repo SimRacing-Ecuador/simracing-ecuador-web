@@ -748,7 +748,6 @@ html:not(.motion-ready) .hero-cue { display: none; }
   transition: background .4s ease, color .4s ease;
 }
 .setup-panel:hover .setup-cta { background: var(--accent); color: var(--ink); }
-.setup-panel-red:hover .setup-cta { color: var(--paper); }
 .setups-progress { display: flex; align-items: center; gap: 22px; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; color: var(--text-faint); }
 .setups-count b { font-weight: 600; color: var(--paper); }
 .setups-bar { position: relative; flex: 1; height: 1px; background: var(--line); }
