@@ -31,7 +31,7 @@ START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 # Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).
 GEO = {'@type': 'GeoCoordinates', 'latitude': -0.1675966, 'longitude': -78.4691482}
 # El enlace por CID apunta solo a esa ficha; el largo que copia el navegador nombra también la de
-# Racing Hobbies, que está al lado, y mezclaría dos negocios en los datos estructurados.
+# Racing Hobbies, que comparte local, y mezclaría dos negocios en los datos estructurados.
 MAPS = json.loads((ROOT / 'docs/seo/local-business-verified.json').read_text())['maps_profile_url']
 # Quien lee una sola página no ve los nodos de la portada: cada referencia lleva tipo, nombre y URL.
 # Organization y no Store, porque un Store sin dirección da avisos de campos que faltan.
