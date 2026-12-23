@@ -139,7 +139,7 @@ for product in ("simulador%20tipo%20tr%C3%ADpode", "volante%20Logitech%20G29"):
     require(f"disponibilidad%20del%20{product}" in products, f"Catalog availability link missing for {product}")
 require("disponibilidad%20del%20MOZA%20R3" in r3, "MOZA R3 availability must link to WhatsApp")
 require("disponibilidad%20del%20MOZA%20R5" in r5, "MOZA R5 availability must link to WhatsApp")
-require('/#comunidad"><span class="nav-index">03</span><span class="nav-label">Comunidad' not in "".join(pages.values()),
+require('/#comunidad"><span class="nav-label">Comunidad' not in "".join(pages.values()),
         "Navigation must not label the home CTA section as 'Comunidad'")
 
 # ---- Product sheets ---------------------------------------------------------

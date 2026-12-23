@@ -1,6 +1,6 @@
 # Sim Racing Ecuador Web
 
-> Sitio web oficial de **Sim Racing Ecuador** ([simracingec.com](https://simracingec.com/)). Experiencia interactiva de simulación de carreras y catálogo de equipamiento local bajo el sistema de diseño **Night Telemetry**.
+> Sitio web oficial de **Sim Racing Ecuador** ([simracingec.com](https://simracingec.com/)). Experiencia interactiva de simulación de carreras y catálogo de equipamiento local bajo el sistema de diseño **Etapa Ecuador**.
 
 ---
 
@@ -8,7 +8,7 @@
 
 - **Arquitectura estática pura (Zero-Build):** HTML5 semántico, CSS3 moderno y JavaScript vanilla. Sin compiladores, sin Node.js en tiempo de ejecución, sin dependencias externas.
 - **Recursos 100 % auto-alojados:** Fuentes variables (`fonts/`), librerías (`vendor/`), imágenes WebP (`optimized/`) y secuencias (`sequence/`) residen íntegramente en el repositorio.
-- **Scrollytelling cinematográfico:** Canvas con secuencia de 121 fotogramas, semáforo de salida interactivo, pistas de telemetría y HUD dinámico con GSAP, ScrollTrigger y Lenis.
+- **Scrollytelling cinematográfico:** Subida animada de Guayaquil a Quito, secuencia de 121 fotogramas, montaje del MOZA R3, cordillera de torque y semáforo de salida con GSAP, ScrollTrigger y Lenis.
 - **Seguridad estricta (Content Security Policy):** Headers CSP y meta tags sin estilos en línea, sin scripts inseguros y con orígenes restringidos.
 - **Accesibilidad y rendimiento:** Soporte nativo de `prefers-reduced-motion`, etiquetas semánticas, navegación accesible por teclado y decodificación asíncrona de imágenes.
 
@@ -25,7 +25,7 @@
 ├── moza-r5.html                 # Ficha técnica: Base MOZA R5 ($675)
 ├── moza-r9-kit.html             # Ficha técnica: Kit MOZA R9 ($1.640)
 ├── moza-r12-kit.html            # Ficha técnica: Kit MOZA R12 ($1.820)
-├── styles.css                   # Sistema de diseño "Night Telemetry" y estilos globales
+├── styles.css                   # Sistema de diseño "Etapa Ecuador" y estilos globales
 ├── script.js                    # Motor interactivo y animaciones GSAP / Lenis
 ├── boot.js                      # Inicialización previa al render (detección de movimiento y FOUC)
 ├── fonts/                       # Fuentes auto-alojadas (Archivo y JetBrains Mono)
