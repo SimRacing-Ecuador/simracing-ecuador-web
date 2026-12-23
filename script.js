@@ -508,7 +508,7 @@
     $$('[data-road]', hero).forEach((path) => { paths[path.dataset.road] = path; });
     const stops = [0.2, 0.46, 0.74];
     // Altitude by progress: each sign goes by at the height it announces.
-    const climb = [[0, 0], [0.24, 4], [0.36, 4], [0.6, 625], [0.88, 2850], [1, 2850]];
+    const climb = [[0, 0], [0.24, 4], [0.36, 4], [0.57, 554], [0.66, 554], [0.88, 2850], [1, 2850]];
     const altitudeAt = (progress) => {
       const next = Math.max(1, climb.findIndex(([at]) => at >= progress));
       const [from, low] = climb[next - 1];
