@@ -249,24 +249,6 @@
     return words;
   }
 
-  function splitChars(element) {
-    const chars = [];
-    const text = element.textContent;
-    element.textContent = '';
-    element.setAttribute('aria-label', text);
-    [...text].forEach((character) => {
-      if (character === ' ') {
-        element.append(document.createTextNode(' '));
-        return;
-      }
-      const char = createElement('span', 'char', character);
-      char.setAttribute('aria-hidden', 'true');
-      chars.push(char);
-      element.append(char);
-    });
-    return chars;
-  }
-
   /* ------------------------------------------------------------------------
      Number helpers: count-ups that land exactly on the original text
   ------------------------------------------------------------------------ */
@@ -335,36 +317,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     Cursor + magnetic buttons (fine pointers)
+     Panel tilt + magnetic buttons (fine pointers)
   ------------------------------------------------------------------------ */
   function initPointer() {
     if (!finePointer.matches) return;
-
-    const cursor = createElement('div', 'cursor');
-    const dot = createElement('div', 'cursor-dot');
-    const ring = createElement('div', 'cursor-ring');
-    const label = createElement('span', 'cursor-label');
-    cursor.setAttribute('aria-hidden', 'true');
-    ring.append(label);
-    cursor.append(dot, ring);
-    document.body.append(cursor);
-
-    const xSet = gsap.quickSetter(cursor, 'x', 'px');
-    const ySet = gsap.quickSetter(cursor, 'y', 'px');
-    window.addEventListener('pointermove', (event) => {
-      xSet(event.clientX);
-      ySet(event.clientY);
-      cursor.classList.add('is-visible');
-    }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
-    document.addEventListener('pointerover', (event) => {
-      const target = event.target.closest('a, button, [data-cursor]');
-      const labelled = target?.closest('[data-cursor]');
-      cursor.classList.toggle('is-link', Boolean(target) && !labelled);
-      cursor.classList.toggle('has-label', Boolean(labelled));
-      label.textContent = labelled ? labelled.dataset.cursor : '';
-      cursor.classList.toggle('is-light', Boolean(event.target.closest('[data-surface="light"]')));
-    });
 
     $$('.setup-panel').forEach((panel) => {
       gsap.set(panel, { transformPerspective: 1200 });
@@ -445,7 +401,7 @@
       .fromTo('.hero-eyebrow', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.1)
       .fromTo('.hero-lede, .hero-actions', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55)
       .fromTo('.hero-cue', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.1)
-      .fromTo('.screen-dash, .screen-top', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
+      .fromTo('.screen-dash', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
     if (!mobileNav.matches) {
       tl.fromTo('.hero-screen', { autoAlpha: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut', clearProps: 'clipPath' }, 0);
     }
@@ -605,13 +561,6 @@
 
     const windows = [[0.1, 0.36], [0.42, 0.66], [0.72, 1.2]];
 
-    const words = $$('.hero-words span', hero);
-    words.forEach((word, index) => {
-      const [enter, leave] = windows[index];
-      tl.fromTo(word, { autoAlpha: 0, x: () => window.innerWidth * 0.55 }, { autoAlpha: 1, x: () => window.innerWidth * 0.06, duration: 0.1, ease: 'power2.out' }, enter - 0.04)
-        .to(word, { x: () => -window.innerWidth * 0.12, duration: Math.min(leave, 1) - enter - 0.06 }, enter + 0.06);
-      if (leave < 1) tl.to(word, { autoAlpha: 0, x: () => -window.innerWidth * 0.5, duration: 0.07, ease: 'power2.in' }, leave);
-    });
     if (isDesktop) {
       tl.fromTo('.hero-screen', { rotateY: -11, rotateX: 4, transformPerspective: 1400 }, { rotateY: 7, rotateX: -2, transformPerspective: 1400, duration: 0.55, ease: 'sine.inOut' }, 0)
         .to('.hero-screen', { rotateY: 0, rotateX: 0, duration: 0.4, ease: 'sine.inOut' }, 0.55);
@@ -752,7 +701,7 @@
       const product = $('.setup-product', panel);
       if (product) gsap.fromTo(product, { xPercent: 22, rotate: 4 }, { xPercent: -16, rotate: -3, ease: 'none', scrollTrigger: { ...along } });
       // Opacity only: with visibility hidden the link would have no name for screen readers.
-      gsap.from($$('.setup-body > *, .setup-index', panel), {
+      gsap.from($$('.setup-body > *', panel), {
         y: 46,
         opacity: 0,
         duration: 1.1,
@@ -775,11 +724,6 @@
       stagger: 0.04,
       scrollTrigger: { trigger: text, start: 'top 82%', end: 'bottom 50%', scrub: 0.6 },
     });
-    $$('.pillar').forEach((pillar, index) => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: pillar, start: 'top 88%', once: true }, delay: index * 0.1 });
-      tl.fromTo(pillar, { '--line': 0 }, { '--line': 1, duration: 1.4 })
-        .from(pillar.children, { y: 34, autoAlpha: 0, duration: 1.1, stagger: 0.07 }, 0.1);
-    });
   }
 
   /* ------------------------------------------------------------------------
@@ -792,24 +736,9 @@
     const base = $('.part-base', stage);
     const wheel = $('.part-wheel', stage);
     const pedals = $('.part-pedals', stage);
-    const bundle = $('.part-bundle:not(.part-ghost)', stage);
+    const bundle = $('.part-bundle', stage);
     const tags = [$('.stage-tag-base', stage), $('.stage-tag-wheel', stage), $('.stage-tag-pedals', stage)];
     const steps = $$('.assembly-step', section);
-    const status = $('.stage-status', stage);
-    const statusText = $('[data-stage-status]', stage);
-
-    // Blueprint of the finished bundle that the real parts land on, plus a lock-in shockwave.
-    let ghost = $('.part-ghost', stage);
-    let burst = $('.stage-burst', stage);
-    if (!ghost) {
-      ghost = bundle.cloneNode(false);
-      ghost.classList.replace('part-bundle', 'part-ghost');
-      ghost.classList.add('part-bundle');
-      stage.insertBefore(ghost, base);
-      burst = createElement('span', 'stage-burst');
-      stage.append(burst);
-    }
-
     // Where each part sits inside the real bundle photo (fractions of its box).
     const fit = {
       base: { cx: 0.87, cy: 0.45, w: 0.3 },
@@ -830,9 +759,6 @@
         item.classList.toggle('is-active', index === step || (step === 3 && index === 2));
         item.classList.toggle('is-done', index < step);
       });
-      const assembled = step === 3;
-      status.classList.toggle('is-ready', assembled);
-      statusText.textContent = assembled ? 'Listo para correr' : 'Ensamblando';
     };
 
     const tl = gsap.timeline({
@@ -871,121 +797,427 @@
       .fromTo(bundle, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 'assemble+=0.75')
       .to([base, wheel, pedals], { autoAlpha: 0, duration: 0.25, ease: 'none' }, 'assemble+=0.85')
       .fromTo('.assembly-price', { autoAlpha: 0.0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'assemble+=0.1')
-      .fromTo(burst, { autoAlpha: 0, scale: 0.25 }, { autoAlpha: 1, scale: 0.9, duration: 0.2, ease: 'power2.out' }, 'assemble+=0.75')
-      .to(burst, { autoAlpha: 0, scale: 1.7, duration: 0.55, ease: 'power2.out' }, 'assemble+=0.95')
-      .to(ghost, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 'assemble+=0.4')
-      .to('.stage-ring-b', { rotate: 180, duration: tl.duration(), ease: 'none' }, 0)
       .to({}, { duration: 0.5 });
 
     setStep(0);
   }
 
   /* ------------------------------------------------------------------------
-     Home · the climb from Guayaquil to Quito: the road bends, the wheel follows.
-     Depth t runs from the horizon (0) to the windscreen (1).
+     Home · the climb from Guayaquil to Quito.
+     One kilometre of road laid out in metres and seen from the right-hand lane:
+     scrolling moves the car, the bends come from the ground and the wheel only
+     answers to the bend under the car. Three bends, with straights between them.
   ------------------------------------------------------------------------ */
-  const ROAD = { x: 800, horizon: 600, bottom: 900, far: 8, near: 360, curb: 40 };
+  const ROAD = {
+    length: 1000, step: 2, sight: 340,
+    half: 3.6, lane: 1.8, eye: 1.5, focal: 1100, horizon: 540,
+    // from, ease in/out, hold (metres) and radius: positive bends right.
+    bends: [[130, 50, 60, 180], [395, 60, 100, -190], [730, 60, 40, 280]],
+    signs: [95, 350, 925],
+    altitude: [[0, 4], [115, 4], [320, 554], [375, 554], [905, 2850], [1000, 2850]],
+  };
 
-  function drawRoad(paths, bend, travel) {
-    const y = (t) => ROAD.horizon + (ROAD.bottom - ROAD.horizon) * t;
-    const centre = (t) => ROAD.x + bend * 430 * (1 - t) * (1 - t);
-    const half = (t) => ROAD.far + (ROAD.near - ROAD.far) * t;
-    const point = (x, t) => `${x.toFixed(1)} ${y(t).toFixed(1)}`;
-    const steps = Array.from({ length: 25 }, (_, index) => (index / 24) ** 1.6);
-    const ribbon = (extra) => {
-      const left = steps.map((t) => point(centre(t) - half(t) - extra * t, t));
-      const right = steps.map((t) => point(centre(t) + half(t) + extra * t, t)).reverse();
-      return `M${left.concat(right).join(' L')} Z`;
+  const smooth = (from, to, value) => {
+    const t = clamp((value - from) / (to - from), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const mix = (from, to, amount) => `rgb(${from.map((channel, index) => Math.round(channel + (to[index] - channel) * amount)).join(',')})`;
+  const chance = (seed) => { const value = Math.sin(seed * 127.1 + 11.7) * 43758.5453; return value - Math.floor(value); };
+
+  const curvature = (s) => ROAD.bends.reduce((sum, [from, ease, hold, radius]) => (
+    sum + (smooth(from, from + ease, s) - smooth(from + ease + hold, from + ease * 2 + hold, s)) / radius), 0);
+
+  // Centre line: position, heading and height every ROAD.step metres.
+  function surveyRoad() {
+    const track = [];
+    let x = 0; let z = 0; let heading = 0; let height = 0;
+    for (let s = 0; s <= ROAD.length + ROAD.sight + 20; s += ROAD.step) {
+      track.push({ s, x, z, heading, height, bend: curvature(s) });
+      heading += curvature(s + ROAD.step / 2) * ROAD.step;
+      x += Math.sin(heading) * ROAD.step;
+      z += Math.cos(heading) * ROAD.step;
+      const grade = 0.05 * smooth(90, 260, s) * (1 - smooth(880, 980, s)) + 0.014 * Math.sin(s / 62) * smooth(60, 160, s);
+      height += grade * ROAD.step;
+    }
+    return track;
+  }
+
+  function createRoad(canvas) {
+    const context = canvas.getContext('2d');
+    const track = surveyRoad();
+    const size = { width: 0, height: 0, scale: 1 };
+    const glow = document.createElement('canvas');
+    glow.width = 64;
+    glow.height = 64;
+    const light = glow.getContext('2d');
+    const halo = light.createRadialGradient(32, 32, 0, 32, 32, 32);
+    halo.addColorStop(0, 'rgba(255,248,224,1)');
+    halo.addColorStop(0.14, 'rgba(255,238,184,.7)');
+    halo.addColorStop(0.4, 'rgba(255,220,120,.2)');
+    halo.addColorStop(1, 'rgba(255,212,0,0)');
+    light.fillStyle = halo;
+    light.fillRect(0, 0, 64, 64);
+
+    const at = (s) => {
+      const place = clamp(s / ROAD.step, 0, track.length - 1.001);
+      const index = Math.floor(place);
+      const part = place - index;
+      const a = track[index];
+      const b = track[index + 1];
+      const between = (key) => a[key] + (b[key] - a[key]) * part;
+      return { s, x: between('x'), z: between('z'), heading: between('heading'), height: between('height'), bend: between('bend') };
     };
-    // Stripes sit at even distances on the ground, so they bunch up towards the horizon.
-    const stripes = (gap, length, quad) => {
-      let d = '';
-      for (let z = 1 - (travel % gap) - gap; z < 26; z += gap) {
-        const near = Math.max(z, 1);
-        const far = z + length;
-        if (far > near) d += quad(1 / near, 1 / far);
+
+    // Camera for a position on the road; project() turns (point, metres right, metres up) into pixels.
+    const view = { sin: 0, cos: 1, x: 0, z: 0, height: 0, pitch: 0, focal: ROAD.focal };
+    const place = (s, rush) => {
+      const here = at(s);
+      view.sin = Math.sin(here.heading);
+      view.cos = Math.cos(here.heading);
+      view.x = here.x + ROAD.lane * view.cos;
+      view.z = here.z - ROAD.lane * view.sin;
+      view.height = here.height + ROAD.eye;
+      view.pitch = (at(s + 26).height - here.height) / 26;
+      view.focal = ROAD.focal * (1 - rush * 0.07);
+      return here;
+    };
+    const project = (point, right, up) => {
+      const x = point.x + right * Math.cos(point.heading) - view.x;
+      const z = point.z - right * Math.sin(point.heading) - view.z;
+      const depth = Math.max(0.6, x * view.sin + z * view.cos);
+      const side = x * view.cos - z * view.sin;
+      const ratio = (view.focal * size.scale) / depth;
+      return {
+        x: size.width / 2 + side * ratio,
+        y: ROAD.horizon * size.scale - (point.height + up - view.height - view.pitch * depth) * ratio,
+        depth,
+        ratio,
+      };
+    };
+
+    const shape = (colour, points) => {
+      context.fillStyle = colour;
+      context.beginPath();
+      points.forEach((point, index) => (index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y)));
+      context.closePath();
+      context.fill();
+    };
+    const band = (colour, near, far, from, to, up = 0, top = up) => {
+      const back = [project(far, to, top), project(far, from, up)];
+      back.forEach((point) => { point.y -= 1; }); // overlap the strip behind: no seams on the asphalt
+      shape(colour, [project(near, from, up), project(near, to, top), ...back]);
+    };
+    const shine = (point, radius, alpha) => {
+      const reach = radius * point.ratio;
+      if (reach < 0.4) return;
+      context.globalAlpha = alpha;
+      context.drawImage(glow, point.x - reach, point.y - reach, reach * 2, reach * 2);
+      context.globalAlpha = 1;
+    };
+
+    // The hillside cut on the left rises as the road leaves the coast.
+    const bank = (s) => 4.6 * smooth(180, 420, s) * (1 - smooth(850, 950, s)) * (0.72 + 0.28 * Math.sin(s / 17) * Math.sin(s / 41 + 1));
+
+    const tree = (point, right, seed, lit) => {
+      const foot = project(point, right, -0.2);
+      const tall = (5 + 4 * chance(seed + 3)) * foot.ratio;
+      if (tall < 3 || foot.depth < 6) return;
+      context.fillStyle = mix([6, 14, 24], [22, 44, 58], lit);
+      context.strokeStyle = context.fillStyle;
+      context.lineWidth = Math.max(1, tall * 0.03);
+      if (point.s < 300) { // palms on the coast
+        const lean = (chance(seed + 5) - 0.5) * tall * 0.2;
+        const crown = { x: foot.x + lean, y: foot.y - tall };
+        context.beginPath();
+        context.moveTo(foot.x, foot.y);
+        context.quadraticCurveTo(foot.x, foot.y - tall * 0.6, crown.x, crown.y);
+        context.stroke();
+        for (let leaf = 0; leaf < 9; leaf += 1) {
+          const angle = Math.PI * (leaf / 8);
+          const tip = { x: crown.x + Math.cos(angle) * tall * 0.36, y: crown.y - Math.sin(angle) * tall * 0.24 + tall * 0.12 };
+          context.beginPath();
+          context.moveTo(crown.x, crown.y);
+          context.quadraticCurveTo(crown.x + Math.cos(angle) * tall * 0.2, crown.y - tall * (0.06 + 0.14 * Math.sin(angle)), tip.x, tip.y);
+          context.quadraticCurveTo(crown.x + Math.cos(angle) * tall * 0.16, crown.y - tall * 0.02, crown.x, crown.y);
+          context.fill();
+        }
+        return;
       }
-      return d;
+      context.beginPath(); // pines on the way up
+      context.moveTo(foot.x - tall * 0.02, foot.y);
+      for (let tier = 0; tier < 4; tier += 1) {
+        const y = foot.y - tall * (0.14 + tier * 0.2);
+        const reach = tall * (0.2 - tier * 0.042);
+        context.lineTo(foot.x - reach, y);
+        context.lineTo(foot.x - reach * 0.42, y - tall * 0.16);
+      }
+      context.lineTo(foot.x, foot.y - tall);
+      for (let tier = 3; tier >= 0; tier -= 1) {
+        const y = foot.y - tall * (0.14 + tier * 0.2);
+        const reach = tall * (0.2 - tier * 0.042);
+        context.lineTo(foot.x + reach * 0.42, y - tall * 0.16);
+        context.lineTo(foot.x + reach, y);
+      }
+      context.lineTo(foot.x + tall * 0.02, foot.y);
+      context.fill();
     };
-    const quad = (a, b, from, to) => `M${point(from(a), a)} L${point(to(a), a)} L${point(to(b), b)} L${point(from(b), b)} Z `;
-    paths.curb.setAttribute('d', ribbon(ROAD.curb));
-    paths.top.setAttribute('d', ribbon(0));
-    paths['curb-b'].setAttribute('d', stripes(1.2, 0.6, (a, b) => (
-      quad(a, b, (t) => centre(t) - half(t) - ROAD.curb * t, (t) => centre(t) - half(t))
-      + quad(a, b, (t) => centre(t) + half(t), (t) => centre(t) + half(t) + ROAD.curb * t))));
-    paths.dash.setAttribute('d', stripes(1.6, 0.7, (a, b) => quad(a, b, (t) => centre(t) - 13 * t, (t) => centre(t) + 13 * t)));
-    return { centre, half, y };
+
+    const roadside = (point, lit) => {
+      const s = point.s;
+      const outside = -Math.sign(point.bend);
+      const bent = Math.abs(point.bend) > 0.0035;
+      const railed = s > 290 && s < 900;
+      const post = (right, height, width, colour) => {
+        const foot = project(point, right, 0);
+        const head = project(point, right, height);
+        const thick = Math.max(1, width * foot.ratio);
+        context.fillStyle = colour;
+        context.fillRect(foot.x - thick / 2, head.y, thick, foot.y - head.y);
+        return head;
+      };
+      if (s % 10 === 0) {
+        if (chance(s) > 0.35) tree(point, 14 + chance(s + 1) * 22, s, lit * 0.6);
+        if (bank(s) < 0.6 && chance(s + 9) > 0.4) tree(point, -14 - chance(s + 2) * 20, s + 9, lit * 0.6);
+      }
+      if (railed && s % 4 === 0) post(4.7, 0.62, 0.12, mix([24, 36, 52], [120, 138, 156], lit));
+      if (s % 20 === 0) {
+        [-4.25, 4.25].forEach((right) => {
+          if (right > 0 && railed) return;
+          const head = post(right, 0.95, 0.12, mix([40, 54, 72], [226, 232, 240], lit));
+          context.fillStyle = right > 0 ? '#ffd400' : '#ed1c24';
+          const dot = Math.max(1, 0.12 * head.ratio);
+          context.fillRect(head.x - dot / 2, head.y + dot, dot, dot * 1.6);
+        });
+      }
+      if (bent && s % 14 === 0) { // chevron boards outside each bend
+        const right = outside * 5.3;
+        const foot = post(right, 0.9, 0.1, mix([24, 36, 52], [110, 126, 144], lit));
+        const half = 0.42 * foot.ratio;
+        if (half > 0.8) {
+          const turn = -outside;
+          context.fillStyle = mix([96, 82, 14], [255, 212, 0], 0.35 + lit * 0.65);
+          context.fillRect(foot.x - half, foot.y - half * 2.3, half * 2, half * 2.3);
+          context.strokeStyle = '#05080d';
+          context.lineWidth = half * 0.5;
+          context.beginPath();
+          context.moveTo(foot.x - turn * half * 0.45, foot.y - half * 2);
+          context.lineTo(foot.x + turn * half * 0.4, foot.y - half * 1.15);
+          context.lineTo(foot.x - turn * half * 0.45, foot.y - half * 0.3);
+          context.stroke();
+        }
+      }
+      if (s % 32 === 0 && (s < 70 || s > 880)) { // street lamps in the cities
+        post(6, 7, 0.12, mix([20, 32, 48], [70, 88, 108], lit));
+        shine(project(point, 5.2, 7), 1.3, 0.85);
+      }
+    };
+
+    const car = (s, lit) => {
+      const point = at(s);
+      const middle = project(point, -ROAD.lane, 0.6);
+      if (middle.depth < 5) return;
+      const width = 0.88 * middle.ratio;
+      const { x, y } = middle;
+      const body = mix([5, 8, 13], [30, 42, 58], lit);
+      shape(body, [ // cabin, then bonnet and bumper
+        { x: x - width * 0.82, y: y - width * 0.25 }, { x: x - width * 0.6, y: y - width }, { x: x + width * 0.6, y: y - width }, { x: x + width * 0.82, y: y - width * 0.25 },
+      ]);
+      context.fillStyle = body;
+      context.fillRect(x - width, y - width * 0.3, width * 2, width * 0.85);
+      shape(mix([8, 14, 22], [58, 82, 104], lit), [
+        { x: x - width * 0.68, y: y - width * 0.32 }, { x: x - width * 0.52, y: y - width * 0.88 }, { x: x + width * 0.52, y: y - width * 0.88 }, { x: x + width * 0.68, y: y - width * 0.32 },
+      ]);
+      [-0.66, 0.66].forEach((offset) => shine(project(point, -ROAD.lane + offset, 0.66), 0.5 + middle.depth * 0.013, 0.95));
+    };
+
+    return {
+      at,
+      resize() {
+        size.width = canvas.clientWidth;
+        size.height = canvas.clientHeight;
+        size.scale = size.height / 900;
+        const density = Math.min(window.devicePixelRatio || 1, 1.75);
+        canvas.width = Math.round(size.width * density);
+        canvas.height = Math.round(size.height * density);
+        context.setTransform(density, 0, 0, density, 0, 0);
+      },
+      // Where a sign stands on screen, or null when it is behind the car or too far to read.
+      sign(s) {
+        const foot = project(at(s), 5.9, 0);
+        return foot.depth > 3.4 && foot.depth < 120 ? foot : null;
+      },
+      draw(s, rush = 0) {
+        const here = place(s, rush);
+        context.clearRect(0, 0, size.width, size.height);
+        const first = Math.ceil((s + 3.2) / ROAD.step);
+        const points = [at(s + 3)];
+        for (let index = first; index * ROAD.step < s + ROAD.sight && index < track.length; index += 1) points.push(track[index]);
+        const traffic = [225, 660].map((meet) => meet + (meet - s) * 0.9);
+
+        for (let index = points.length - 2; index >= 0; index -= 1) {
+          const near = points[index];
+          const far = points[index + 1];
+          const ahead = near.s - s;
+          const lit = Math.max(0, 1 - ahead / 95) ** 1.6; // reach of the headlights
+          const haze = smooth(150, ROAD.sight, ahead);
+          const low = project(near, 0, 0);
+          const high = project(far, 0, 0);
+          const stripe = Math.floor(near.s / 6) % 2;
+          context.fillStyle = mix(stripe ? [8, 15, 24] : [7, 12, 20], stripe ? [17, 32, 42] : [13, 25, 34], lit);
+          // In a bend one side of the strip is nearer than the other: start below its lowest edge
+          // so the ground never covers asphalt that is already painted.
+          const top = Math.max(high.y, project(far, ROAD.half + 0.4, 0).y, project(far, -ROAD.half - 0.4, 0).y) + 0.5;
+          context.fillRect(0, top, size.width, Math.max(1, low.y - top + (top - high.y) * 2 + 3));
+          band(mix(stripe ? [21, 31, 46] : [19, 28, 42], stripe ? [55, 69, 87] : [51, 64, 81], lit), near, far, -ROAD.half - 0.35, ROAD.half + 0.35);
+          if (ahead < 230) {
+            const paint = mix([62, 78, 98], [242, 244, 247], 0.25 + lit * 0.75);
+            const yellow = mix([98, 84, 16], [255, 212, 0], 0.35 + lit * 0.65);
+            band(paint, near, far, -ROAD.half + 0.1, -ROAD.half + 0.27);
+            band(paint, near, far, ROAD.half - 0.27, ROAD.half - 0.1);
+            // Overtaking line on the straights, double line through the bends.
+            if (Math.abs(at(near.s + 25).bend) + Math.abs(near.bend) > 0.0004) {
+              band(yellow, near, far, -0.2, -0.07);
+              band(yellow, near, far, 0.07, 0.2);
+            } else if (Math.floor(near.s / 4) % 3 === 0) band(yellow, near, far, -0.08, 0.08);
+          }
+          const rise = bank(near.s);
+          if (rise > 0.05) {
+            band(mix([8, 22, 36], [30, 56, 74], lit * (stripe ? 0.9 : 0.75)), near, far, -5, -6.6, 0, rise * 0.62);
+            shape(mix([7, 18, 30], [20, 42, 58], lit), [
+              project(near, -6.6, rise * 0.62), project(near, -13, rise), project(far, -13, bank(far.s)), project(far, -6.6, bank(far.s) * 0.62),
+            ]);
+          }
+          if (near.s > 290 && near.s < 900) band(mix([30, 46, 66], [168, 184, 200], lit), near, far, 4.6, 4.6, 0.5, 0.78);
+          if (index) roadside(near, lit * (1 - haze));
+          traffic.forEach((position) => { if (position - s >= 60 && position >= near.s && position < far.s) car(position, lit); });
+        }
+        // Close by, the glare goes over the asphalt in front of the car.
+        traffic.forEach((position) => { if (position > s && position - s < 60) car(position, (1 - (position - s) / 95) ** 1.6); });
+
+        // Headlights on the asphalt.
+        const beam = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+        beam.addColorStop(0, 'rgba(214,234,255,.2)');
+        beam.addColorStop(1, 'rgba(214,234,255,0)');
+        context.save();
+        context.globalCompositeOperation = 'lighter';
+        context.beginPath();
+        context.rect(0, ROAD.horizon * size.scale, size.width, size.height);
+        context.clip();
+        context.translate(size.width / 2, size.height * 0.75);
+        context.scale(size.scale * 620, size.scale * 170);
+        context.fillStyle = beam;
+        context.fillRect(-1, -1, 2, 2);
+        context.restore();
+        return { here, pitch: view.pitch, focal: view.focal, scale: size.scale };
+      },
+    };
   }
 
   function routeScroll(isDesktop) {
     const section = $('.route');
-    if (!section) return;
+    if (!section) return undefined;
     const pin = $('.route-pin', section);
+    const scene = $('.route-view', section);
     const wheel = $('.route-wheel', section);
     const altitude = $('[data-altitude]', section);
-    const signs = $$('.route-sign', section);
     const city = $('[data-city]', section);
-    const paths = {};
-    $$('[data-road]', section).forEach((path) => { paths[path.dataset.road] = path; });
-    const stops = [0.08, 0.4, 0.72];
-    // Altitude by progress: it holds while each sign goes by.
-    const climb = [[0, 0], [0.12, 4], [0.27, 4], [0.51, 554], [0.6, 554], [0.86, 2850], [1, 2850]];
-    const altitudeAt = (progress) => {
-      const next = Math.max(1, climb.findIndex(([at]) => at >= progress));
-      const [from, low] = climb[next - 1];
-      const [to, high] = climb[next];
-      return low + (high - low) * ((progress - from) / (to - from));
-    };
+    const ranges = $$('[data-pan]', section).map((group) => ({ group, share: Number(group.dataset.pan) }));
+    const signs = $$('.route-sign', section).map((element, index) => ({ element, s: ROAD.signs[index], height: 1 }));
+    const road = createRoad($('.route-canvas', section));
     const figure = { prefix: '', suffix: '', decimals: 0, thousandsDot: true };
-    const box = { width: 0, height: 0, scale: 1 };
-    const measure = () => {
-      box.width = pin.clientWidth;
-      box.height = pin.clientHeight;
-      box.scale = box.height / 900; // the SVG always spans the full height
+
+    const altitudeAt = (s) => {
+      const next = Math.max(1, ROAD.altitude.findIndex(([metres]) => metres >= s));
+      const [from, low] = ROAD.altitude[next - 1];
+      const [to, high] = ROAD.altitude[next];
+      return low + (high - low) * smooth(from, to, s);
     };
-    const update = (progress) => {
-      // Leaves and arrives on a straight.
-      const bend = -Math.sin(progress * Math.PI * 6) * Math.min(1, progress * 8, (1 - progress) * 8);
-      const road = drawRoad(paths, bend, progress * 34);
-      gsap.set(wheel, { rotation: bend * 62 });
-      altitude.textContent = formatFigure(figure, altitudeAt(progress));
-      const place = progress < 0.36 ? 'Guayaquil' : progress < 0.68 ? 'Santo Domingo' : 'Quito';
-      if (city.textContent !== place) city.textContent = place;
-      if (!isDesktop) return; // phones name the city in the readout: the wheel would cover the signs
-      signs.forEach((sign, index) => {
-        const local = (progress - stops[index]) / 0.2;
-        const visible = local > 0 && local < 1;
-        sign.classList.toggle('is-on', visible);
-        if (!visible) return;
-        const t = 0.06 + 1.2 * local ** 2.6;
-        const x = road.centre(t) + road.half(t) + 90 * t + 14 + 230 * local;
-        sign.style.transform = `translate(${(box.width / 2 + (x - ROAD.x) * box.scale).toFixed(1)}px, ${(box.height - (ROAD.bottom - road.y(t)) * box.scale).toFixed(1)}px) translate(-50%, -100%) scale(${(t * 1.05).toFixed(3)})`;
+
+    const state = { s: 0, drawn: -1, turn: 0, rush: 0 };
+    let dirty = true;
+
+    const paint = () => {
+      const { here, pitch, focal, scale } = road.draw(state.s, state.rush);
+      // The whole horizon swings the other way as the car turns.
+      ranges.forEach(({ group, share }) => {
+        group.setAttribute('transform', `translate(${(-here.heading * focal * share).toFixed(1)} ${(pitch * focal * 0.45).toFixed(1)})`);
       });
+      gsap.set(wheel, { rotation: state.turn });
+      gsap.set(scene, { rotation: state.turn * -0.022 });
+      altitude.textContent = formatFigure(figure, altitudeAt(state.s));
+      const name = state.s < 215 ? 'Guayaquil' : state.s < 620 ? 'Santo Domingo' : 'Quito';
+      if (city.textContent !== name) city.textContent = name;
+      signs.forEach((sign) => {
+        const foot = road.sign(sign.s);
+        sign.element.classList.toggle('is-on', Boolean(foot));
+        if (!foot) return;
+        const size = (1.5 * foot.ratio) / sign.height;
+        sign.element.style.transform = `translate(${foot.x.toFixed(1)}px, ${(foot.y - 1.5 * foot.ratio).toFixed(1)}px) translate(-50%, -100%) scale(${size.toFixed(4)})`;
+      });
+      return scale;
     };
+
+    // The wheel has weight: it follows the bend with its own inertia, however fast the page moves.
+    const drive = (time, delta) => {
+      const elapsed = Math.min(delta, 60) / 1000;
+      const moved = state.drawn < 0 ? 0 : state.s - state.drawn;
+      const wanted = curvature(state.s + 7) * 8200;
+      const follow = (wanted - state.turn) * (1 - Math.exp(-elapsed * 4.5));
+      state.turn += clamp(follow, -150 * elapsed, 150 * elapsed);
+      const pace = clamp(Math.abs(moved) / Math.max(elapsed, 0.008) / 260, 0, 1);
+      state.rush += (pace - state.rush) * (1 - Math.exp(-elapsed * 3));
+      const settled = Math.abs(wanted - state.turn) < 0.05 && state.rush < 0.004;
+      if (!dirty && !moved && settled) return;
+      dirty = false;
+      state.drawn = state.s;
+      paint();
+    };
+    const measure = () => {
+      road.resize();
+      signs.forEach((sign) => { sign.height = sign.element.offsetHeight || 1; });
+      dirty = true;
+    };
+
+    let driving = false;
+    const engine = (on) => {
+      if (on === driving) return;
+      driving = on;
+      if (on) gsap.ticker.add(drive);
+      else gsap.ticker.remove(drive);
+    };
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top bottom',
+      end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 6.6 : 5.6))}`,
+      onToggle: (self) => engine(self.isActive),
+    });
 
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: section,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 2.6 : 2))}`,
+        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 4.6 : 3.6))}`,
         pin,
-        scrub: 0.6,
+        scrub: 1.1,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onRefresh: measure,
       },
-      onUpdate() { update(this.progress()); },
     });
     // Dusk on the coast, night over Quito.
-    tl.to('.route-range-far', { scale: 1.12, svgOrigin: '800 600', duration: 1 }, 0)
-      .to('.route-range-mid', { scale: 1.26, svgOrigin: '800 600', duration: 1 }, 0)
+    tl.to(state, { s: ROAD.length, duration: 1 }, 0)
+      .to('.route-range-far', { scale: 1.16, svgOrigin: '800 600', duration: 1 }, 0)
+      .to('.route-range-mid', { scale: 1.24, svgOrigin: '800 600', duration: 1 }, 0)
       .fromTo('.route-glow-dusk', { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.15)
       .fromTo('.route-glow-night', { opacity: 0.3 }, { opacity: 1, duration: 0.6 }, 0.25)
-      .fromTo('.route-lights', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.7)
-      .fromTo('.route-progress i', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+      .fromTo('.route-lights', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.74)
+      .fromTo('.route-progress i', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
+      .fromTo('.route-copy:not(.route-arrival)', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.07, ease: 'power2.in' }, 0.07)
+      .fromTo('.route-arrival', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.9);
     measure();
-    update(0);
+    paint();
+    return () => engine(false);
   }
 
   /* ------------------------------------------------------------------------
@@ -1012,25 +1244,6 @@
       return best;
     };
 
-    let markers = $$('.chart-marker', chart);
-    if (!markers.length) {
-      markers = [262, 534, 852].map((x, index) => {
-        const marker = createElement('span', 'chart-marker', `Frenada T${index + 1}`);
-        marker.dataset.x = x;
-        chart.append(marker);
-        return marker;
-      });
-    }
-    const placeMarkers = (progress) => {
-      const box = chart.getBoundingClientRect();
-      const plot = svg.getBoundingClientRect();
-      markers.forEach((marker) => {
-        const x = Number(marker.dataset.x);
-        marker.style.transform = `translate(${plot.left - box.left + (x / 1200) * plot.width}px, ${plot.bottom - box.top - 16}px)`;
-        marker.classList.toggle('is-on', progress * 1200 >= x);
-      });
-    };
-
     gsap.set(car, { xPercent: -50, yPercent: -50 });
     reveal.setAttribute('width', '0');
 
@@ -1046,7 +1259,6 @@
       speedOut.textContent = pad(clamp(48 + (1 - (point.y - 30) / 180) * 262, 0, 330), 3);
       timeOut.textContent = (progress * 84.318).toFixed(3).padStart(6, '0');
       items.forEach((item, index) => item.classList.toggle('is-active', progress >= 0.08 + index * 0.24));
-      placeMarkers(progress);
     };
 
     if (isDesktop) {
@@ -1056,7 +1268,7 @@
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * 1.9)}`,
+          end: () => `+=${Math.round(window.innerHeight * 1.5)}`,
           pin: true,
           scrub: 0.6,
           anticipatePin: 1,
@@ -1120,16 +1332,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     Home · flight + footer wordmark
+     Home · flight + footer
   ------------------------------------------------------------------------ */
   function flightScroll() {
     const section = $('.flight');
     if (!section) return;
-    gsap.fromTo('.flight-word', { xPercent: 4 }, { xPercent: -34, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
     const art = $('.flight-art', section);
     gsap.fromTo(art, { clipPath: 'inset(100% 0% 0% 0% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.8, ease: 'expo.inOut', scrollTrigger: { trigger: art, start: 'top 82%', once: true } });
     gsap.fromTo($('img', art), { yPercent: 0, scale: 1.12 }, { yPercent: -12, scale: 1, ease: 'none', scrollTrigger: { trigger: art, start: 'top bottom', end: 'bottom top', scrub: true } });
-    gsap.from($$('figcaption span', art), { y: 20, autoAlpha: 0, stagger: 0.1, duration: 1, scrollTrigger: { trigger: art, start: 'top 60%', once: true } });
   }
 
   function footerScroll() {
@@ -1143,30 +1353,11 @@
         scrollTrigger: { trigger: footer, start: 'top 70%', once: true },
       });
     }
-    const wordmark = $('.footer-wordmark');
-    if (wordmark) {
-      const chars = $$('.footer-wordmark > span').flatMap((part) => splitChars(part));
-      gsap.fromTo(chars, { yPercent: 105 }, {
-        yPercent: 0,
-        ease: 'none',
-        stagger: 0.04,
-        scrollTrigger: { trigger: wordmark, start: 'top bottom', end: 'bottom 92%', scrub: 0.8 },
-      });
-    }
   }
 
   /* ------------------------------------------------------------------------
-     Home · chapter rail, hero outline words, manifesto circuit
+     Home · manifesto circuit
   ------------------------------------------------------------------------ */
-  function initHeroWords() {
-    const background = $('.hero-bg');
-    if (!background) return;
-    const layer = createElement('div', 'hero-words');
-    layer.setAttribute('aria-hidden', 'true');
-    ['Casa', 'Luces', 'Pista'].forEach((word) => layer.append(createElement('span', '', word)));
-    background.append(layer);
-  }
-
   function initCircuit() {
     const head = $('.manifesto-head');
     if (!head) return;
@@ -1194,54 +1385,6 @@
     };
     paint();
     gsap.to(state, { progress: 1, ease: 'none', onUpdate: paint, scrollTrigger: { trigger: '.manifesto', start: 'top 80%', end: 'bottom 55%', scrub: 0.6 } });
-  }
-
-  function initChapters() {
-    const list = [
-      ['.hero', 'Inicio'], ['.setups', 'Setups'], ['.manifesto', 'Experiencia'], ['.assembly', 'MOZA R3'],
-      ['.route', 'Ruta'], ['.telemetry', 'Sensación'], ['.community', 'Boxes'], ['.flight', 'Vuelo'], ['.setup-guidance', 'Preguntas'],
-    ].map(([selector, label]) => ({ section: $(selector), label })).filter((entry) => entry.section);
-    const nav = createElement('nav', 'chapters');
-    nav.setAttribute('aria-label', 'Capítulos de la portada');
-    const ol = createElement('ol');
-    // A pinned section scrolls inside its spacer, so the spacer marks where the chapter really lives.
-    const boxOf = (section) => (section.parentElement.classList.contains('pin-spacer') ? section.parentElement : section);
-    list.forEach((entry) => {
-      const item = createElement('li');
-      const button = createElement('button');
-      button.type = 'button';
-      button.append(createElement('span', '', entry.label));
-      button.addEventListener('click', () => {
-        const y = boxOf(entry.section).getBoundingClientRect().top + window.scrollY;
-        if (lenis) lenis.scrollTo(y, { duration: 1.4 });
-        else window.scrollTo({ top: y, behavior: 'smooth' });
-      });
-      entry.button = button;
-      item.append(button);
-      ol.append(item);
-    });
-    nav.append(ol);
-    document.body.append(nav);
-
-    let frame = 0;
-    let current = null;
-    const update = () => {
-      frame = 0;
-      const probe = window.innerHeight / 2;
-      let active = list[0];
-      list.forEach((entry) => { if (boxOf(entry.section).getBoundingClientRect().top <= probe) active = entry; });
-      if (active !== current) {
-        current?.button.removeAttribute('aria-current');
-        active.button.setAttribute('aria-current', 'true');
-        current = active;
-      }
-      nav.classList.toggle('is-light', active.section.dataset.surface === 'light');
-    };
-    const request = () => { if (!frame) frame = window.requestAnimationFrame(update); };
-    window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request);
-    ScrollTrigger.addEventListener('refresh', request);
-    update();
   }
 
   /* ------------------------------------------------------------------------
@@ -1355,23 +1498,21 @@
   if (isHome) {
     if (document.readyState === 'complete') sequence?.start();
     else window.addEventListener('load', () => sequence?.start(), { once: true });
-    initHeroWords();
     const mm = gsap.matchMedia();
     mm.add({ isDesktop: '(min-width: 961px)', isMobile: '(max-width: 960px)' }, (context) => {
       const { isDesktop } = context.conditions;
       heroScroll(isDesktop);
       setupsScroll(isDesktop);
       assemblyScroll(isDesktop);
-      routeScroll(isDesktop);
+      const cleanupRoute = routeScroll(isDesktop);
       const cleanupTelemetry = telemetryScroll(isDesktop);
       communityScroll(isDesktop);
       ScrollTrigger.sort();
-      return () => cleanupTelemetry?.();
+      return () => { cleanupTelemetry?.(); cleanupRoute?.(); };
     });
     initMarquee();
     manifestoScroll();
     initCircuit();
-    initChapters();
     flightScroll();
     sharedReveals();
     footerScroll();
@@ -1380,7 +1521,7 @@
     // Hold the hero hidden until the intro releases it.
     gsap.set('.hero-title .line-inner', { y: 0, yPercent: 112 });
     // On phones the photo is already painted: it stays visible and only its overlays wait.
-    gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen), .screen-dash, .screen-top' : '[data-hero-in]', { autoAlpha: 0 });
+    gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen), .screen-dash' : '[data-hero-in]', { autoAlpha: 0 });
     root.classList.remove('motion-pending');
     playIntro().then(heroEntrance);
   } else {
@@ -1395,6 +1536,12 @@
     lenis?.resize();
   };
   document.fonts?.ready.then(refresh);
+  // An opened dropdown moves everything below it: measure again once it has finished growing.
+  let foldTimer = 0;
+  $$('main details').forEach((fold) => fold.addEventListener('toggle', () => {
+    window.clearTimeout(foldTimer);
+    foldTimer = window.setTimeout(refresh, 480);
+  }));
   window.addEventListener('load', () => {
     refresh();
     if (window.location.hash) {

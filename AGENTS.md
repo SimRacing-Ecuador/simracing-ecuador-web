@@ -14,6 +14,8 @@
 - **Self-Hosted Assets:** All fonts (`fonts/`), third-party libraries (`vendor/`), images (`optimized/`), sequence frames (`sequence/`), and icons are self-hosted in the repository. **Never add external CDNs** (e.g., cdnjs, unpkg, Google Fonts).
 - **Hard Security & CSP:** Protected by strict Content Security Policy (`_headers` and `<meta http-equiv="Content-Security-Policy">`).
 - **Scrollytelling & Motion Engine:** Powered by self-hosted GSAP, ScrollTrigger, Lenis smooth scroll, and a 121-frame canvas image sequence.
+- **Route Section (`.route`):** The Guayaquil–Quito road is laid out in metres (`ROAD` in `script.js`: bends, signs, altitude) and drawn on a canvas from the driver's lane. Scrolling moves the car; the wheel only follows the bend under it, with inertia. Keep few, long bends with straights between them.
+- **Less Is More:** Questions, related links and multi-table spec sheets are native `<details>` dropdowns. Do not add ghost words, numbered labels, HUD corners, extra tickers or custom cursors: they were removed because they overloaded the page.
 
 ---
 
