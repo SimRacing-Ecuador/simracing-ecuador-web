@@ -686,9 +686,10 @@
 
     panels.forEach((panel) => {
       gsap.fromTo($('.setup-media', panel), { xPercent: 34, rotate: 14 }, { xPercent: -10, rotate: -6, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+      // Opacity only: with visibility hidden the link would have no name for screen readers.
       gsap.from($$('.setup-body > *', panel), {
         x: 90,
-        autoAlpha: 0,
+        opacity: 0,
         duration: 0.9,
         stagger: 0.06,
         scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left 72%', toggleActions: 'play none none reverse' },
