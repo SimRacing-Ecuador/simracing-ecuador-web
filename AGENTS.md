@@ -1,13 +1,13 @@
 # AGENTS.md — AI Agent Operating Standards & Design Guardrails
 
 > **Target Audience:** All AI agents (Cursor, Claude Code, Antigravity, GitHub Copilot, Codex, Windsurf, etc.) working on the `Sim Racing Ecuador` codebase.
-> **Core Mandate:** Preserve the exact visual identity, technical architecture, performance contracts, and strict security rules of the "Etapa Ecuador" design system. Under no circumstances should an agent introduce unvetted styling shifts, break Content Security Policy (CSP), invent commercial product specs, or degrade accessibility.
+> **Core Mandate:** Preserve the exact visual identity, technical architecture, performance contracts, and strict security rules of the "Night Telemetry" design system. Under no circumstances should an agent introduce unvetted styling shifts, break Content Security Policy (CSP), invent commercial product specs, or degrade accessibility.
 
 ---
 
 ## 1. Project Overview & Architecture
 
-**Sim Racing Ecuador** (`simracingec.com`) is a high-performance, poster-style, scrollytelling web experience presenting racing simulation hardware, cockpits, and local guidance in Ecuador.
+**Sim Racing Ecuador** (`simracingec.com`) is a high-performance, dark-themed, scrollytelling web experience presenting racing simulation hardware, cockpits, and local guidance in Ecuador.
 
 ### Key Architectural Pillars:
 - **Zero-Build Static Architecture:** Plain HTML5, CSS3, vanilla JavaScript. The site runs directly in any modern browser without npm, Webpack, Vite, or server-side rendering.
@@ -17,13 +17,9 @@
 
 ---
 
-## 2. Strict Design System & Aesthetic Standards ("Etapa Ecuador")
+## 2. Strict Design System & Aesthetic Standards ("Night Telemetry")
 
-The site is a daytime rally poster of one stage: from sea level in Guayaquil up to Quito (2.850 m). Flat flag colours, ink outlines, road signs and pace notes tell the story.
-
-**Do:** flat colour fields, 3px ink outlines (`--edge`), square corners, arrow-shaped buttons, pace-note arrows (`#t-recta`, `#t-derecha`, `#t-izquierda`, `#t-horquilla`, `#t-ese`, `#t-cruce`), Andes silhouettes, a solid "sun" disc behind products, "Tramo N" section plates.
-
-**Do not:** black backgrounds with neon glows, gradients, blur, HUD or viewfinder corners, custom cursors, rounded soft cards, pastel palettes. Those belong to other brands and make the site look generic.
+Every change must harmonize with the existing "Night Telemetry" aesthetic: a dark telemetry foundation, Ecuadorian tricolor accents, condensed race-poster typography, and crisp technical data readouts.
 
 ### 2.1 Color Tokens (`:root` in `styles.css`)
 
@@ -31,17 +27,17 @@ Never hardcode arbitrary hex or rgb values in CSS. Use the design tokens:
 
 | Token | Value | Semantic Usage |
 | :--- | :--- | :--- |
-| `--ink` | `#05080D` | Outlines, text on colour, footer |
+| `--ink` | `#05080D` | Primary deep foundation, page background, dark cards |
 | `--ink-2` | `#0A1019` | Secondary dark surface, subtle elevation |
 | `--ink-3` | `#111A27` | Borders, elevated interactive panels |
 | `--ink-4` | `#1B2636` | Scrollbars, dark borders |
 | `--paper` | `#F2F4F7` | Primary high-contrast text, light section surface |
 | `--paper-2` | `#E5E9EF` | Secondary light surface, table borders |
-| `--cyan` | `#00B8F2` | Daytime sky blue: assembly section, road, near mountains |
-| `--yellow` | `#FFD400` | Lead colour: hero, curve-marker band, primary CTA |
-| `--blue` | `#075A9E` | Road signs, mountains, flight and cockpit panels |
-| `--blue-deep`| `#04223F` | Ground, torque section |
-| `--red` | `#ED1C24` | Sun disc, curbs, start lights, highlights on light surfaces |
+| `--cyan` | `#00B8F2` | Electric blue: primary CTA, glows, telemetry traces |
+| `--yellow` | `#FFD400` | Ecuador yellow: identity badges, accents, highlights |
+| `--blue` | `#075A9E` | Deep racing blue: secondary cards, feature blocks |
+| `--blue-deep`| `#04223F` | Deep blue gradients, glows |
+| `--red` | `#ED1C24` | Racing red: rev-limit warning, top-tier badges |
 | `--flag` | `linear-gradient(90deg, var(--yellow) 0 50%, var(--blue) 50% 75%, var(--red) 75%)` | Ecuadorian tricolor accent bar (eyebrows & progress) |
 | `--line` | `rgba(242, 244, 247, .12)` | Subtle dark-surface dividers |
 | `--line-strong` | `rgba(242, 244, 247, .24)` | High-contrast technical borders |
@@ -54,7 +50,7 @@ Self-hosted in `fonts/` with `font-display: swap`:
    - Font family: `"Archivo", "Helvetica Neue", Arial, sans-serif`
    - Weight: 900 (Black)
    - Font-stretch: `72%` (condensed uppercase for impactful race titles)
-   - Accent words: `<em>` styled with italic slant (`font-style: italic`, color `--hi`, which each section sets for its own background)
+   - Accent words: `<em>` styled with italic slant (`font-style: italic`, color `--cyan` or `--yellow`)
    - Letter-spacing: `-0.04em` to `-0.06em`
    - Line-height: `0.78` to `0.88`
 2. **Body Copy (`--sans`):**
@@ -70,9 +66,18 @@ Self-hosted in `fonts/` with `font-display: swap`:
 - **Gutter & Shell:**
   - `--gutter`: `clamp(16px, 4vw, 56px)`
   - `--shell`: `min(1320px, calc(100% - 2 * var(--gutter)))`
-- **Section Palette (home):** yellow hero → yellow/black curve-marker band → flag panels (yellow, blue, red) → paper → cyan → deep blue → start lights (black, floods yellow on "go") → blue flight → paper FAQ → footer.
-- **Inner pages:** `.info-page` and `.setup-guidance` remap the dark tokens to daylight. Each product hero uses one flat colour.
-- **Visual Details:** 3px ink borders (`--edge`), no border radius except true circles, no shadows or glows. `--flag-sun` is the yellow that is never remapped.
+- **Alternating Section Palette:**
+  The site maintains an intentional editorial rhythm:
+  1. Hero: Dark foundation (`--ink`) with Canvas scrollytelling HUD
+  2. Setup Navigator: Yellow or deep dark interactive rail
+  3. Feature Story / About: Light paper (`--paper`) high-contrast editorial section
+  4. Technology & Cockpits: Alternating dark ink and deep blue (`--blue`) panels
+  5. Close & Footer: Deep dark ink foundation
+- **Visual Details:**
+  - Angled skew badges: `transform: skew(-24deg)` for Ecuadorian tricolor bars
+  - Technical grid overlays: subtle `72px 72px` cyan/yellow grid lines
+  - Sharp technical borders: `1px solid var(--line)`
+  - Border radii: `--radius: 20px`, `--radius-sm: 12px`
 
 ---
 
@@ -85,12 +90,10 @@ The motion experience is orchestrated in `script.js` with assistance from `boot.
    - Adds `.intro-pending` on the home page if the start-lights intro has not been seen in the current `sessionStorage`.
    - Failsafe timeout removes pending classes after 4.5s if GSAP fails to initialize.
 2. **Scrollytelling Components:**
-   - **Hero climb:** pinned. The SVG road is redrawn in perspective (`drawRoad`), the MOZA wheel steers with it, and the altimeter reads each sign's altitude as it goes by. The sky goes from day to night.
-   - **Horizontal Setup Rail:** `.setups-track` crosses the flag on desktop (stacked below 961px).
-   - **Ride:** the 121 WebP frames (`sequence/f001.webp` – `sequence/f121.webp`) scrub on `.hero-canvas` inside `.ride-screen`.
-   - **Assembly:** base, wheel and pedals land one by one on their silhouette and become the R3 bundle.
-   - **Torque range:** four peaks whose height is proportional to 3,9 / 5,5 / 9 / 12 Nm. Keep that proportion.
-   - **Start Lights:** five lights (`.start-lights`), then `.is-go` floods the section with yellow.
+   - **Start Lights:** 5-light sequence (`.start-lights`) triggering "¡Luces fuera!".
+   - **Hero Canvas:** 121 WebP frames (`sequence/f001.webp` – `sequence/f121.webp`) pinned and scrubbed with Lenis/ScrollTrigger.
+   - **Horizontal Setup Rail:** `.setups-track` pinned with `containerAnimation` on desktop (stacked on screens < 961px).
+   - **Text Reveals:** `.split-line` and word-by-word reveal triggers (`data-words`).
 3. **Accessibility Mandate (`prefers-reduced-motion`):**
    - **MUST NEVER BREAK:** If `(prefers-reduced-motion: reduce)` matches, GSAP pinning, Lenis smooth scrolling, canvas scrubbing, and transform animations are completely bypassed.
    - The entire website must render in full, readable, static form.
@@ -163,7 +166,7 @@ Always verify behavior at these core breakpoints:
 - **Mobile Small (< 380px):** Ultra-compact phones. Specs stack cleanly, padding clamped to 16px.
 - **Mobile (< 680px):** Single-column layout, full-screen mobile menu drawer, horizontal tables become stacked cards.
 - **Tablet / Mid (< 960px):** Grid adjustments, setups track switches from horizontal scroll to vertical cards.
-- **Desktop (≥ 960px):** Full scrollytelling, pinned horizontal tracks, hero climb.
+- **Desktop (≥ 960px):** Full scrollytelling, pinned horizontal tracks, canvas telemetry HUD.
 - **Wide Screens (≥ 1320px):** Bounded by `--shell: min(1320px, ...)`.
 
 ---
