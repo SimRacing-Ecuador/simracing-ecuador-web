@@ -1764,7 +1764,8 @@ a.price-ask { border: 2px solid currentColor; border-radius: 0; color: inherit; 
 .part-pedals { top: 46%; left: 2%; width: 44%; }
 .part-bundle { top: 14%; left: 0; width: 100%; opacity: 0; }
 .part-ghost { opacity: .16; filter: brightness(0); }
-.stage-tag { position: absolute; padding: 10px 14px; background: var(--ink); color: var(--paper); font-size: 1.15rem; font-weight: 800; font-stretch: 80%; line-height: 1; }
+/* One size for the three plates, whatever their text. */
+.stage-tag { position: absolute; box-sizing: border-box; width: 7.6em; padding: 10px 0; text-align: center; white-space: nowrap; background: var(--ink); color: var(--paper); font-size: 1.15rem; font-weight: 800; font-stretch: 80%; line-height: 1; }
 .stage-tag-base { top: 4%; right: 0; }
 .stage-tag-wheel { top: 0; left: 12%; }
 .stage-tag-pedals { bottom: 4%; left: 22%; }
@@ -1888,7 +1889,7 @@ a.price-ask { border: 2px solid currentColor; border-radius: 0; color: inherit; 
   .part-base { width: 34%; }
   .part-wheel { width: 36%; }
   .part-pedals { width: 38%; }
-  .stage-tag { padding: 7px 9px; font-size: .95rem; }
+  .stage-tag { padding-block: 7px; font-size: .95rem; }
   .assembly-price strong { font-size: min(17vw, 9svh); }
 
   .telemetry-pin { min-height: 0; padding-top: 88px; }
