@@ -68,7 +68,7 @@ for filename, data in PAGES.items():
     if stores:
         shown = re.sub(r'<[^>]+>', ' ', text.split('</head>', 1)[1])
         assert stores[0]['address']['streetAddress'] in shown and '098 901 9836' in shown, (filename, 'shop data must be visible')
-        # The long Maps link also names the shop next door (Racing Hobbies).
+        # The long Maps link also names Racing Hobbies, which shares the premises.
         assert re.fullmatch(r'https://www\.google\.com/maps\?cid=\d+', stores[0]['hasMap']), stores[0]['hasMap']
     # Preferred image: a photo of the page, never the logo, with its real size.
     webpage = next(entry for entry in graph if entry['@type'] in ('WebPage', 'CollectionPage', 'ItemPage'))
@@ -233,6 +233,11 @@ MAPS = json.loads((ROOT/'docs/seo/local-business-verified.json').read_text())['m
 for page in ROOT.glob('*.html'):
     links = set(re.findall(r'href="(https://(?:www\.google\.com/maps|maps\.)[^"]*)"', page.read_text()))
     assert links <= {MAPS}, (page.name, 'map links must open the store profile', links)
+# One address everywhere: N40-413, confirmed by the owner. 40-348 was the wrong number.
+for page in [*ROOT.glob('*.html'), ROOT/'llms.txt', ROOT/'seo-pages.json', ROOT/'analytics-catalog.js']:
+    text = page.read_text()
+    assert '40-348' not in text, (page.name, 'old street number')
+    assert text.count('Eloy Alfaro') == text.count('Av. Eloy Alfaro N40-413'), (page.name, 'the address must be the same everywhere')
 assert 'Sitemap: '+BASE+'/sitemap.xml' in (ROOT/'robots.txt').read_text()
 assert 'noindex' in (ROOT/'404.html').read_text()
 keys = [p for p in ROOT.glob('*.txt') if re.fullmatch(r'[0-9a-f]{32}\.txt', p.name)]
