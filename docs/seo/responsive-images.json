@@ -722,5 +722,16 @@
         "bytes": 72130
       }
     ]
+  },
+  {
+    "original": "optimized/logitech-g29-hero-cutout-ai.webp",
+    "original_bytes": 206750,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/logitech-g29-hero-cutout-ai-480.webp",
+        "bytes": 33080
+      }
+    ]
   }
 ]

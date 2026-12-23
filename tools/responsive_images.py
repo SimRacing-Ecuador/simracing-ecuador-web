@@ -60,6 +60,8 @@ IMAGES = {
     'optimized/moza-r12-kit-hero-cutout-ai.webp': ((480, 640, 768, 960), {'moza-racing-ecuador.html': GUIDE}),
     'optimized/moza-r5-base-ai.webp': (WIDTHS, {'volante-pc-ecuador.html': GUIDE, 'moza-r5.html': PART}),
     'optimized/logitech-g29-ai.webp': (WIDTHS, {'logitech-g29-vs-g923.html': GUIDE}),
+    'optimized/logitech-g29-hero-cutout-ai.webp': ((480,), {
+        'productos.html': '(max-width: 680px) 104px, 170px', 'logitech-g29.html': '(max-width: 680px) 60vw, 640px'}),
     'optimized/r3-base-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
     'optimized/r3-wheel-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
     'optimized/r3-pedals-ai.webp': (WIDTHS, {'moza-r3.html': PART}),

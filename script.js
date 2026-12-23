@@ -810,7 +810,7 @@
   ------------------------------------------------------------------------ */
   const ROAD = {
     length: 1000, step: 2, sight: 340,
-    half: 3.6, lane: 1.8, eye: 1.5, focal: 1100, horizon: 540,
+    half: 3.6, lane: 1.8, eye: 1.5, focal: 1100, horizon: 480,
     // from, ease in/out, hold (metres) and radius: positive bends right.
     bends: [[130, 50, 60, 180], [395, 60, 100, -190], [730, 60, 40, 280]],
     signs: [95, 350, 925],
@@ -1205,6 +1205,10 @@
         onRefresh: measure,
       },
     });
+    // You take the wheel: it rises into place as the road arrives.
+    gsap.fromTo(wheel, { yPercent: 70, scale: 0.72 }, {
+      yPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 70%', end: 'top top', scrub: 0.6 },
+    });
     // Dusk on the coast, night over Quito.
     tl.to(state, { s: ROAD.length, duration: 1 }, 0)
       .to('.route-range-far', { scale: 1.16, svgOrigin: '800 600', duration: 1 }, 0)
@@ -1420,7 +1424,7 @@
       '.moza-spec-grid > div > p', '.r3-compatibility-grid > div > p', '.r3-compatibility-grid .button',
       '.catalog-close p', '.catalog-close a', '.tripod-close .product-code', '.tripod-close .button', '.chair-close .product-code',
       '.chair-close .button', '.moza-close .product-code', '.moza-close .button', '.manifesto-link', '.flight-copy .text-link',
-      '.setups-hint', '.catalog-hero-index span',
+      '.setups-hint',
     ].join(', ');
     const fades = $$(fadeSelector).filter((element) => !element.closest('.hero, .community') && !paintedHero(element));
     if (fades.length) gsap.set(fades, { autoAlpha: 0, y: 34 });
@@ -1485,7 +1489,6 @@
       }
       const value = $('.moza-power-inner', stage);
       if (value) gsap.to(value, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.fromTo(stage, { '--spin': 0 }, { '--spin': 1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
     if (copy) gsap.to(copy, { yPercent: -8, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'center top', end: 'bottom top', scrub: true } });
   }
