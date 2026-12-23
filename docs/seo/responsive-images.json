@@ -487,27 +487,6 @@
     ]
   },
   {
-    "original": "optimized/r3-bundle-ai.webp",
-    "original_bytes": 51784,
-    "variants": [
-      {
-        "width": 480,
-        "file": "optimized/responsive/r3-bundle-ai-480.webp",
-        "bytes": 13658
-      },
-      {
-        "width": 768,
-        "file": "optimized/responsive/r3-bundle-ai-768.webp",
-        "bytes": 27486
-      },
-      {
-        "width": 960,
-        "file": "optimized/responsive/r3-bundle-ai-960.webp",
-        "bytes": 37894
-      }
-    ]
-  },
-  {
     "original": "optimized/moza-r5-base-ai.webp",
     "original_bytes": 172740,
     "variants": [

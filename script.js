@@ -149,6 +149,9 @@
   /* ------------------------------------------------------------------------
      Static fallback: no GSAP or reduced motion
   ------------------------------------------------------------------------ */
+  // Layout, not motion: has to run for reduced-motion visitors too.
+  initStackedTables();
+
   if (!motion) {
     root.classList.remove('motion-pending', 'intro-pending');
     $('.intro')?.remove();
@@ -299,6 +302,35 @@
       scrollTrigger,
       onUpdate: () => { element.textContent = formatFigure(figure, state.value); },
       onComplete: () => { element.textContent = original; },
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Guide tables: on phones each row of a 3+ column table becomes a card.
+     Labels come from the table head; without JavaScript the table stays as is.
+  ------------------------------------------------------------------------ */
+  function initStackedTables() {
+    $$('.guide-table table').forEach((table) => {
+      const labels = $$('thead th', table).map((cell) => cell.textContent.trim());
+      if (labels.length < 3) return;
+      // Roles keep the table semantics even though CSS changes the display.
+      table.setAttribute('role', 'table');
+      $$('thead, tbody', table).forEach((group) => group.setAttribute('role', 'rowgroup'));
+      $$('tr', table).forEach((row) => {
+        const inHead = Boolean(row.closest('thead'));
+        row.setAttribute('role', 'row');
+        [...row.cells].forEach((cell, index) => {
+          const header = cell.tagName === 'TH';
+          cell.setAttribute('role', header ? (inHead ? 'columnheader' : 'rowheader') : 'cell');
+          if (inHead || index === 0) return;
+          cell.setAttribute('data-label', labels[index] || '');
+          // One wrapper, so mixed text and links stay together in the value column.
+          const value = createElement('span');
+          value.append(...cell.childNodes);
+          cell.append(value);
+        });
+      });
+      table.classList.add('is-stackable');
     });
   }
 
