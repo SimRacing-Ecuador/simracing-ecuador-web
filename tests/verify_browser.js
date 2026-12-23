@@ -169,7 +169,7 @@ async function main() {
       }));
     } finally {
       if (browser) { const closed = new Promise(resolve => browser.chrome.on('exit', resolve)); browser.chrome.kill(); await closed; }
-      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
   }
   server.close(); server.closeAllConnections();
