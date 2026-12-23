@@ -41,7 +41,7 @@ WEBSITE = {'@type': 'WebSite', '@id': BASE+'#website', 'name': NAME, 'url': BASE
 STORE_PAGES = ('index.html', 'tienda-simracing-quito.html')
 # Google pide una foto representativa, no el logo ni un texto. La portada comparte el logo en redes
 # (og:image, decisión de marca), pero su imagen principal es una foto que está en la página.
-HOME_IMAGE = 'optimized/kit-components-bg.webp'
+HOME_IMAGE = 'optimized/r3-bundle-cut.webp'
 # Láminas con texto o planos: informan en la ficha, pero no son fotos del producto.
 INFOGRAPHICS = {f'optimized/{name}.webp' for name in (
     'cockpit-silla-wheel-plate', 'cockpit-silla-pedal-plate', 'cockpit-silla-mounting', 'cockpit-silla-cover',
