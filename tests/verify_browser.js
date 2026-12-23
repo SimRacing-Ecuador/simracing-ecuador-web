@@ -43,7 +43,7 @@ function serve() {
 function launch(profile, flags) {
   const binary = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(name => name && fs.existsSync(name));
   if (!binary) throw new Error('Chrome not found; set CHROME to its path');
-  const chrome = spawn(binary, ['--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + profile, '--no-first-run', '--mute-audio', '--disable-background-networking', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+  const chrome = spawn(binary, ['--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + profile, '--no-first-run', '--mute-audio', '--disable-background-networking', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', ...flags, 'about:blank'], { detached: true, stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const pending = new Map(), listeners = new Map();
   let id = 0, buffer = '';
   chrome.on('exit', () => pending.forEach(({ reject }) => reject(new Error('Chrome closed'))));
@@ -168,7 +168,8 @@ async function main() {
         }
       }));
     } finally {
-      if (browser) { const closed = new Promise(resolve => browser.chrome.on('exit', resolve)); browser.chrome.kill(); await closed; }
+      // Chrome leads its own process group: ending only the parent leaves helpers writing to the profile.
+      if (browser) { const closed = new Promise(resolve => browser.chrome.on('exit', resolve)); process.kill(-browser.chrome.pid, 'SIGKILL'); await closed; }
       fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
   }

@@ -881,6 +881,114 @@
   }
 
   /* ------------------------------------------------------------------------
+     Home · the climb from Guayaquil to Quito: the road bends, the wheel follows.
+     Depth t runs from the horizon (0) to the windscreen (1).
+  ------------------------------------------------------------------------ */
+  const ROAD = { x: 800, horizon: 600, bottom: 900, far: 8, near: 360, curb: 40 };
+
+  function drawRoad(paths, bend, travel) {
+    const y = (t) => ROAD.horizon + (ROAD.bottom - ROAD.horizon) * t;
+    const centre = (t) => ROAD.x + bend * 430 * (1 - t) * (1 - t);
+    const half = (t) => ROAD.far + (ROAD.near - ROAD.far) * t;
+    const point = (x, t) => `${x.toFixed(1)} ${y(t).toFixed(1)}`;
+    const steps = Array.from({ length: 25 }, (_, index) => (index / 24) ** 1.6);
+    const ribbon = (extra) => {
+      const left = steps.map((t) => point(centre(t) - half(t) - extra * t, t));
+      const right = steps.map((t) => point(centre(t) + half(t) + extra * t, t)).reverse();
+      return `M${left.concat(right).join(' L')} Z`;
+    };
+    // Stripes sit at even distances on the ground, so they bunch up towards the horizon.
+    const stripes = (gap, length, quad) => {
+      let d = '';
+      for (let z = 1 - (travel % gap) - gap; z < 26; z += gap) {
+        const near = Math.max(z, 1);
+        const far = z + length;
+        if (far > near) d += quad(1 / near, 1 / far);
+      }
+      return d;
+    };
+    const quad = (a, b, from, to) => `M${point(from(a), a)} L${point(to(a), a)} L${point(to(b), b)} L${point(from(b), b)} Z `;
+    paths.curb.setAttribute('d', ribbon(ROAD.curb));
+    paths.top.setAttribute('d', ribbon(0));
+    paths['curb-b'].setAttribute('d', stripes(1.2, 0.6, (a, b) => (
+      quad(a, b, (t) => centre(t) - half(t) - ROAD.curb * t, (t) => centre(t) - half(t))
+      + quad(a, b, (t) => centre(t) + half(t), (t) => centre(t) + half(t) + ROAD.curb * t))));
+    paths.dash.setAttribute('d', stripes(1.6, 0.7, (a, b) => quad(a, b, (t) => centre(t) - 13 * t, (t) => centre(t) + 13 * t)));
+    return { centre, half, y };
+  }
+
+  function routeScroll(isDesktop) {
+    const section = $('.route');
+    if (!section) return;
+    const pin = $('.route-pin', section);
+    const wheel = $('.route-wheel', section);
+    const altitude = $('[data-altitude]', section);
+    const signs = $$('.route-sign', section);
+    const city = $('[data-city]', section);
+    const paths = {};
+    $$('[data-road]', section).forEach((path) => { paths[path.dataset.road] = path; });
+    const stops = [0.08, 0.4, 0.72];
+    // Altitude by progress: it holds while each sign goes by.
+    const climb = [[0, 0], [0.12, 4], [0.27, 4], [0.51, 554], [0.6, 554], [0.86, 2850], [1, 2850]];
+    const altitudeAt = (progress) => {
+      const next = Math.max(1, climb.findIndex(([at]) => at >= progress));
+      const [from, low] = climb[next - 1];
+      const [to, high] = climb[next];
+      return low + (high - low) * ((progress - from) / (to - from));
+    };
+    const figure = { prefix: '', suffix: '', decimals: 0, thousandsDot: true };
+    const box = { width: 0, height: 0, scale: 1 };
+    const measure = () => {
+      box.width = pin.clientWidth;
+      box.height = pin.clientHeight;
+      box.scale = box.height / 900; // the SVG always spans the full height
+    };
+    const update = (progress) => {
+      // Leaves and arrives on a straight.
+      const bend = -Math.sin(progress * Math.PI * 6) * Math.min(1, progress * 8, (1 - progress) * 8);
+      const road = drawRoad(paths, bend, progress * 34);
+      gsap.set(wheel, { rotation: bend * 62 });
+      altitude.textContent = formatFigure(figure, altitudeAt(progress));
+      const place = progress < 0.36 ? 'Guayaquil' : progress < 0.68 ? 'Santo Domingo' : 'Quito';
+      if (city.textContent !== place) city.textContent = place;
+      if (!isDesktop) return; // phones name the city in the readout: the wheel would cover the signs
+      signs.forEach((sign, index) => {
+        const local = (progress - stops[index]) / 0.2;
+        const visible = local > 0 && local < 1;
+        sign.classList.toggle('is-on', visible);
+        if (!visible) return;
+        const t = 0.06 + 1.2 * local ** 2.6;
+        const x = road.centre(t) + road.half(t) + 90 * t + 14 + 230 * local;
+        sign.style.transform = `translate(${(box.width / 2 + (x - ROAD.x) * box.scale).toFixed(1)}px, ${(box.height - (ROAD.bottom - road.y(t)) * box.scale).toFixed(1)}px) translate(-50%, -100%) scale(${(t * 1.05).toFixed(3)})`;
+      });
+    };
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 2.6 : 2))}`,
+        pin,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onRefresh: measure,
+      },
+      onUpdate() { update(this.progress()); },
+    });
+    // Dusk on the coast, night over Quito.
+    tl.to('.route-range-far', { scale: 1.12, svgOrigin: '800 600', duration: 1 }, 0)
+      .to('.route-range-mid', { scale: 1.26, svgOrigin: '800 600', duration: 1 }, 0)
+      .fromTo('.route-glow-dusk', { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.15)
+      .fromTo('.route-glow-night', { opacity: 0.3 }, { opacity: 1, duration: 0.6 }, 0.25)
+      .fromTo('.route-lights', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.7)
+      .fromTo('.route-progress i', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+    measure();
+    update(0);
+  }
+
+  /* ------------------------------------------------------------------------
      Home · telemetry trace
   ------------------------------------------------------------------------ */
   function telemetryScroll(isDesktop) {
@@ -1091,7 +1199,7 @@
   function initChapters() {
     const list = [
       ['.hero', 'Inicio'], ['.setups', 'Setups'], ['.manifesto', 'Experiencia'], ['.assembly', 'MOZA R3'],
-      ['.telemetry', 'Sensación'], ['.community', 'Boxes'], ['.flight', 'Vuelo'], ['.setup-guidance', 'Preguntas'],
+      ['.route', 'Ruta'], ['.telemetry', 'Sensación'], ['.community', 'Boxes'], ['.flight', 'Vuelo'], ['.setup-guidance', 'Preguntas'],
     ].map(([selector, label]) => ({ section: $(selector), label })).filter((entry) => entry.section);
     const nav = createElement('nav', 'chapters');
     nav.setAttribute('aria-label', 'Capítulos de la portada');
@@ -1254,6 +1362,7 @@
       heroScroll(isDesktop);
       setupsScroll(isDesktop);
       assemblyScroll(isDesktop);
+      routeScroll(isDesktop);
       const cleanupTelemetry = telemetryScroll(isDesktop);
       communityScroll(isDesktop);
       ScrollTrigger.sort();
