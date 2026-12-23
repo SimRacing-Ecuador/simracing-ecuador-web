@@ -31,7 +31,7 @@ START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 # Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).
 GEO = {'@type': 'GeoCoordinates', 'latitude': -0.1675966, 'longitude': -78.4691482}
 # El enlace por CID apunta solo a esa ficha; el largo que copia el navegador nombra también la de
-# Racing Hobbies, que está al lado, y mezclaría dos negocios en los datos estructurados.
+# Racing Hobbies, que comparte local, y mezclaría dos negocios en los datos estructurados.
 MAPS = json.loads((ROOT / 'docs/seo/local-business-verified.json').read_text())['maps_profile_url']
 # Quien lee una sola página no ve los nodos de la portada: cada referencia lleva tipo, nombre y URL.
 # Organization y no Store, porque un Store sin dirección da avisos de campos que faltan.
@@ -108,7 +108,7 @@ def store(pages):
     return {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAMES,'url':BASE,'logo':BASE+'brand-logo.png',
             'image':BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
             'telephone':'+593989019836','areaServed':{'@type':'Country','name':'Ecuador'},
-            'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro 40-348','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
+            'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro N40-413 y Granados','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
             'geo':GEO,'hasMap':MAPS,'currenciesAccepted':'USD',
             'priceRange':'USD '+f"{min(prices)}–{max(prices):,}".replace(',', '.'),
             'contactPoint':{'@type':'ContactPoint','telephone':'+593989019836','contactType':'sales','areaServed':'EC','availableLanguage':'es'},
@@ -311,7 +311,7 @@ def main():
     output['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: '+BASE+'sitemap.xml\n'
     # Resumen para asistentes de IA (llmstxt.org), generado del mismo inventario publicado.
     lines = [f'# {NAME}', '', f'> Tienda y asesoría de simracing en Ecuador ({ALT_NAME}): volantes, pedales, cockpits y simuladores de carreras. '
-             'Tienda física en Quito (Av. Eloy Alfaro 40-348, atención con cita previa) y envíos a todo el Ecuador. '
+             'Tienda física en Quito (Av. Eloy Alfaro N40-413, atención con cita previa) y envíos a todo el Ecuador. '
              'Precios publicados en USD. Contacto: WhatsApp y teléfono +593 98 901 9836.', '', '## Productos', '']
     for filename, details in data.items():
         if 'price' in details:

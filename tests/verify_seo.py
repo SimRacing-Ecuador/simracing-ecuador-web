@@ -68,7 +68,7 @@ for filename, data in PAGES.items():
     if stores:
         shown = re.sub(r'<[^>]+>', ' ', text.split('</head>', 1)[1])
         assert stores[0]['address']['streetAddress'] in shown and '098 901 9836' in shown, (filename, 'shop data must be visible')
-        # The long Maps link also names the shop next door (Racing Hobbies).
+        # The long Maps link also names the shop that shares the premises (Racing Hobbies).
         assert re.fullmatch(r'https://www\.google\.com/maps\?cid=\d+', stores[0]['hasMap']), stores[0]['hasMap']
     # Preferred image: a photo of the page, never the logo, with its real size.
     webpage = next(entry for entry in graph if entry['@type'] in ('WebPage', 'CollectionPage', 'ItemPage'))
