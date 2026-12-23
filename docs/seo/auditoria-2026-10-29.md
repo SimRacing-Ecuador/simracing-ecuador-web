@@ -11,7 +11,7 @@ Este registro diferencia trabajo local, publicación y cambios guardados en Goog
 - Referencia anterior: commit `e28396b0f60d4e131a542d5e20b8efec80bc4ac8`. La copia de partida local se actualizó desde ese commit antes de editar; no había cambios locales del usuario.
 - Copia de reversión adicional en esta sesión: `/tmp/simracing-before-seo-e28396b.tar`. La referencia duradera es Git; `/tmp` puede limpiarse.
 - Nombre del sitio solicitado: **Sim Racing Ecuador**. Variante real de nombre: **SimRacing Ecuador**, contrastada en Maps con el mismo teléfono de la web.
-- Dirección comercial pública: Av. Eloy Alfaro 40-348, 170513 Quito, Ecuador. Teléfono: +593 98 901 9836. Ver `local-business-verified.json`.
+- Dirección comercial pública: Av. Eloy Alfaro 40-348, 170513 Quito, Ecuador. Teléfono: +593 98 901 9836. Ver `local-business-verified.json`. **Corrección del 23-12-2026:** el propietario confirmó que la dirección es Av. Eloy Alfaro N40-413 y Granados, el mismo local que Racing Hobbies.
 - El enlace anterior de Maps llevaba a Racing Hobbies. Se sustituyó por la ficha propia de SimRacing Ecuador. No se reutilizan sus identificadores, reseñas, horarios ni datos de medición.
 - Google Business Profile muestra categoría pública «Comercio» y no muestra web. La administración privada se consultó con autorización: la cuenta actual muestra cero negocios administrados. No se ha reclamado ni creado una ficha duplicada.
 
