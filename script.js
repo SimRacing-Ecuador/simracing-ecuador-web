@@ -568,7 +568,8 @@
       .to('.hero-sun', { backgroundColor: colour('--yellow'), duration: 0.2 }, 0.34)
       .to(pin, { backgroundColor: colour('--red'), duration: 0.22 }, 0.32)
       .to(pin, { backgroundColor: colour('--ink'), duration: 0.22 }, 0.66)
-      .to('.hero-alt', { color: colour('--paper'), duration: 0.12 }, 0.36)
+      // Ink reads on yellow and orange, paper on red: swap at once, never through grey.
+      .to('.hero-alt', { color: colour('--paper'), duration: 0.012 }, 0.49)
       .to('.land-lights', { opacity: 1, duration: 0.1 }, 0.8)
       .to({}, { duration: 0.001 }, 1);
     measure();
