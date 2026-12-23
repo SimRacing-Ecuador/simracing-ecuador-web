@@ -8,7 +8,7 @@
 
   root.classList.add('motion-pending');
 
-  // En móviles la portada entra directa: la bandera de entrada retrasaría el texto principal.
+  // En móviles la portada entra directa: la animación de luces retrasaba unos 3 s el texto principal.
   var mobile = window.matchMedia && window.matchMedia('(max-width: 960px)').matches;
 
   if (root.getAttribute('data-page') === 'home' && !window.location.hash && !mobile) {

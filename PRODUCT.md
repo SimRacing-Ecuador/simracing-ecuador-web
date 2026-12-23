@@ -16,7 +16,7 @@ Primary users are sim racing enthusiasts, competitive drivers, and newcomers in 
 
 ## Product Purpose
 
-Sim Racing Ecuador presents high-performance racing simulation equipment and cockpit solutions in a distinctive, locally anchored, rally-poster experience under the **Etapa Ecuador** design system. The site enables visitors to evaluate setups, inspect detailed product sheets, understand compatibility, and connect directly with the local team via WhatsApp for personalized guidance and quotes.
+Sim Racing Ecuador presents high-performance racing simulation equipment and cockpit solutions in a distinctive, locally anchored, technical dark experience under the **Night Telemetry** design system. The site enables visitors to evaluate setups, inspect detailed product sheets, understand compatibility, and connect directly with the local team via WhatsApp for personalized guidance and quotes.
 
 ## Positioning
 
