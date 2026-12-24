@@ -1547,7 +1547,8 @@
 
     // Imagery parallax inside framed media.
     $$('.cockpit-visual img, .chair-gallery-scene img, .tripod-feature-card figure img').forEach((image) => {
-      gsap.fromTo(image, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+      // Slightly larger than its frame, so moving it never uncovers an edge.
+      gsap.fromTo(image, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
     // Count-ups for prices and torque.
