@@ -4,6 +4,7 @@ import datetime
 import sys
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
+import html
 import json
 import hashlib
 import re
@@ -233,6 +234,11 @@ MAPS = json.loads((ROOT/'docs/seo/local-business-verified.json').read_text())['m
 for page in ROOT.glob('*.html'):
     links = set(re.findall(r'href="(https://(?:www\.google\.com/maps|maps\.)[^"]*)"', page.read_text()))
     assert links <= {MAPS}, (page.name, 'map links must open the store profile', links)
+# House style: plain sentences. No semicolons, middle dots or long dashes in the visible copy.
+for page in ROOT.glob('*.html'):
+    copy = re.sub(r'<script[\s\S]*?</script>|<!--[\s\S]*?-->|<[^>]+>', ' ', page.read_text().split('<body', 1)[1])
+    found = re.search(r'.{0,40}(?:[;·–—]| - ).{0,40}', html.unescape(copy))
+    assert not found, (page.name, 'punctuation outside the house style', found and found[0])
 # One address everywhere: N40-413, confirmed by the owner. 40-348 was the wrong number.
 for page in [*ROOT.glob('*.html'), ROOT/'llms.txt', ROOT/'seo-pages.json', ROOT/'analytics-catalog.js']:
     text = page.read_text()
