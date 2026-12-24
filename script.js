@@ -417,6 +417,9 @@
     const canvas = $('.hero-canvas');
     if (!hero || !canvas) return null;
     const context = canvas.getContext('2d');
+    // The same frame, tiny and blurred by CSS, lights the room around the screen.
+    const ambient = $('.hero-ambient');
+    const light = ambient?.getContext('2d');
     const total = 121;
     const frames = new Array(total);
     const loaded = new Array(total).fill(false);
@@ -458,6 +461,7 @@
       const w = image.naturalWidth * scale;
       const h = image.naturalHeight * scale;
       context.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
+      light?.drawImage(image, 0, 0, ambient.width, ambient.height);
       drawn = index;
       if (!ready) {
         ready = true;
@@ -476,9 +480,9 @@
     }
 
     // On phones only every eighth frame loads up front (about 300 KB); the rest wait for the first gesture.
-    const light = mobileNav.matches;
+    const lean = mobileNav.matches;
     const coarse = order.findIndex((index, position) => position > 1 && index % 8 !== 0);
-    let limit = light && coarse > 0 ? coarse : order.length;
+    let limit = lean && coarse > 0 ? coarse : order.length;
     let cursor = 0;
     function loadNext() {
       if (cursor >= limit) return;
@@ -569,14 +573,18 @@
       .to('.hero-intro', { autoAlpha: 0, y: -26, duration: 0.07 }, 0.03)
       .to('.hero-title .line:nth-child(1)', { x: () => -window.innerWidth * 0.02, duration: 1 }, 0)
       .to('.hero-title .line:nth-child(3)', { x: () => window.innerWidth * 0.03, duration: 1 }, 0)
-      .to('.hero-screen', { scale: isDesktop ? 1.05 : 1.02, duration: 0.6 }, 0.35)
       .to('.hero-glow', { scale: 1.25, opacity: 0.7, duration: 1 }, 0);
 
     const windows = [[0.1, 0.36], [0.42, 0.66], [0.72, 1.2]];
 
     if (isDesktop) {
       tl.fromTo('.hero-screen', { rotateY: -11, rotateX: 4, transformPerspective: 1400 }, { rotateY: 7, rotateX: -2, transformPerspective: 1400, duration: 0.55, ease: 'sine.inOut' }, 0)
-        .to('.hero-screen', { rotateY: 0, rotateX: 0, duration: 0.4, ease: 'sine.inOut' }, 0.55);
+        .to('.hero-screen', { rotateY: 0, rotateX: 0, duration: 0.3, ease: 'sine.inOut' }, 0.5)
+        // The car arrives and the screen grows past its frame.
+        .fromTo('.hero-screen', { scale: 1, xPercent: 0, yPercent: 0 }, { scale: 1.22, xPercent: 9, yPercent: -4, duration: 0.42, ease: 'power2.inOut' }, 0.54)
+        .to('.screen-dash', { scale: 0.86, duration: 0.42, ease: 'power2.inOut' }, 0.54);
+    } else {
+      tl.fromTo('.hero-screen', { scale: 1 }, { scale: 1.06, duration: 0.45 }, 0.5);
     }
     steps.forEach((step, index) => {
       const [enter, leave] = windows[index];
@@ -667,11 +675,15 @@
     const panels = $$('.setup-panel', section);
 
     if (!isDesktop) {
-      panels.forEach((panel) => {
-        gsap.from(panel, { y: 80, autoAlpha: 0, duration: 1.3, scrollTrigger: { trigger: panel, start: 'top 88%', once: true } });
+      // Cards stack: each one slides over the last, which steps back.
+      panels.forEach((panel, index) => {
         gsap.fromTo($('.setup-media img', panel), { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } });
-        const product = $('.setup-product', panel);
-        if (product) gsap.fromTo(product, { yPercent: 10 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } });
+        const next = panels[index + 1];
+        if (!next) return;
+        // The panel itself stays opaque, so no text shows through the card on top.
+        gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: next, start: 'top 85%', end: 'top 14%', scrub: true } })
+          .fromTo(panel, { scale: 1 }, { scale: 0.92 }, 0)
+          .fromTo($$('.setup-media, .setup-product, .setup-body', panel), { opacity: 1 }, { opacity: 0.25 }, 0);
       });
       return;
     }
@@ -730,12 +742,19 @@
   function manifestoScroll() {
     const text = $('[data-words]');
     if (!text) return;
-    const words = splitWords(text);
-    gsap.fromTo(words, { opacity: 0.5 }, {
-      opacity: 1,
-      ease: 'none',
-      stagger: 0.04,
-      scrollTrigger: { trigger: text, start: 'top 82%', end: 'bottom 50%', scrub: 0.6 },
+    // Every word rises out of its own mask as the page moves.
+    const words = splitWords(text).map((word) => {
+      const inner = createElement('span', 'word-inner', word.textContent);
+      word.replaceChildren(inner);
+      return inner;
+    });
+    gsap.fromTo(words, { yPercent: 115, rotate: 7 }, {
+      yPercent: 0,
+      rotate: 0,
+      duration: 1,
+      ease: 'power3.out',
+      stagger: 0.28,
+      scrollTrigger: { trigger: text, start: 'top 88%', end: 'top 26%', scrub: 0.8 },
     });
   }
 
@@ -750,7 +769,7 @@
     const wheel = $('.part-wheel', stage);
     const pedals = $('.part-pedals', stage);
     const bundle = $('.part-bundle', stage);
-    const tags = [$('.stage-tag-base', stage), $('.stage-tag-wheel', stage), $('.stage-tag-pedals', stage)];
+    const figures = $$('.stage-figure', stage);
     const steps = $$('.assembly-step', section);
     // Where each part sits inside the real bundle photo (fractions of its box).
     const fit = {
@@ -779,7 +798,7 @@
       scrollTrigger: {
         trigger: section,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 2.8 : 2.2))}`,
+        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 3.4 : 2.9))}`,
         pin: true,
         scrub: 0.8,
         anticipatePin: 1,
@@ -789,28 +808,49 @@
         const time = this.time();
         const { wheel, pedals, assemble } = this.labels;
         if (assemble === undefined) return;
-        setStep(time < wheel ? 0 : time < pedals ? 1 : time < assemble ? 2 : 3);
+        setStep(time < wheel + 0.3 ? 0 : time < pedals + 0.3 ? 1 : time < assemble ? 2 : 3);
       },
     });
 
+    // Each part arrives close to the camera, in front of its key figure; then all three take their place.
+    const close = (element, scale, from = {}) => ({
+      x: () => stage.offsetWidth / 2 - (element.offsetLeft + element.offsetWidth / 2) + (from.x || 0) * stage.offsetWidth,
+      y: () => stage.offsetHeight / 2 - (element.offsetTop + element.offsetHeight / 2) + ((from.y || 0) + 0.12) * stage.offsetHeight,
+      scale,
+    });
+    const figure = (index, at, leave) => {
+      tl.fromTo(figures[index], { autoAlpha: 0, xPercent: 12 }, { autoAlpha: 1, xPercent: 0, duration: 0.9 }, at);
+      if (leave) tl.to(figures[index], { autoAlpha: 0, xPercent: -12, duration: 0.45, ease: 'power2.in' }, leave);
+    };
+    const dock = { x: 0, y: 0, scale: 1, duration: 0.9, ease: 'power3.inOut' };
+
     tl.addLabel('base', 0)
-      .fromTo(base, { autoAlpha: 0, xPercent: 70, yPercent: -10, rotate: 16, scale: 0.8 }, { autoAlpha: 1, xPercent: 0, yPercent: 0, rotate: 0, scale: 1 }, 'base')
-      .fromTo(tags[0], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 'base+=0.6')
-      .addLabel('wheel', '+=0.3')
-      .fromTo(wheel, { autoAlpha: 0, yPercent: -80, rotate: -50, scale: 0.7 }, { autoAlpha: 1, yPercent: 0, rotate: 0, scale: 1 }, 'wheel')
-      .fromTo(tags[1], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 'wheel+=0.6')
-      .addLabel('pedals', '+=0.3')
-      .fromTo(pedals, { autoAlpha: 0, xPercent: -70, yPercent: 30, rotate: -10, scale: 0.85 }, { autoAlpha: 1, xPercent: 0, yPercent: 0, rotate: 0, scale: 1 }, 'pedals')
-      .fromTo(tags[2], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 'pedals+=0.6')
-      .addLabel('assemble', '+=0.45')
-      .to(tags, { autoAlpha: 0, y: -10, duration: 0.3, ease: 'power2.in' }, 'assemble')
+      .fromTo(base, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14, ease: 'none' }, 'base')
+      .fromTo(base, { rotate: 22, ...close(base, 2.5, { x: 0.3 }) }, { rotate: 0, ...close(base, 1.6) }, 'base')
+      .addLabel('wheel', '+=0.35')
+      .to(base, { autoAlpha: 0, x: () => stage.offsetWidth * 0.5, duration: 0.45, ease: 'power2.in' }, 'wheel')
+      .fromTo(wheel, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14, ease: 'none' }, 'wheel+=0.35')
+      .fromTo(wheel, { rotate: -120, ...close(wheel, 2.6, { y: -0.2 }) }, { rotate: 0, ...close(wheel, 1.6), duration: 1.2 }, 'wheel+=0.35')
+      .addLabel('pedals', '+=0.35')
+      .to(wheel, { autoAlpha: 0, y: () => -stage.offsetHeight * 0.5, duration: 0.45, ease: 'power2.in' }, 'pedals')
+      .fromTo(pedals, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14, ease: 'none' }, 'pedals+=0.35')
+      .fromTo(pedals, { rotate: -14, ...close(pedals, 2.3, { x: -0.3, y: 0.2 }) }, { rotate: 0, ...close(pedals, 1.45) }, 'pedals+=0.35')
+      .addLabel('settle', '+=0.35')
+      .to(pedals, dock, 'settle')
+      .to([base, wheel], { autoAlpha: 1, duration: 0.3, ease: 'none' }, 'settle+=0.1')
+      .to([base, wheel], dock, 'settle')
+      .addLabel('assemble', '+=0.1')
       .to(base, { ...converge(base, fit.base), duration: 0.9, ease: 'power3.inOut' }, 'assemble')
       .to(wheel, { ...converge(wheel, fit.wheel), duration: 0.9, ease: 'power3.inOut' }, 'assemble')
       .to(pedals, { ...converge(pedals, fit.pedals), duration: 0.9, ease: 'power3.inOut' }, 'assemble')
       .fromTo(bundle, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 'assemble+=0.75')
       .to([base, wheel, pedals], { autoAlpha: 0, duration: 0.25, ease: 'none' }, 'assemble+=0.85')
-      .fromTo('.assembly-price', { autoAlpha: 0.0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'assemble+=0.1')
-      .to({}, { duration: 0.5 });
+      .fromTo('.assembly-price', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'assemble+=0.1')
+      .to({}, { duration: 0.6 });
+    figure(0, 'base', 'wheel');
+    figure(1, 'wheel+=0.3', 'pedals');
+    figure(2, 'pedals+=0.3', 'settle');
+    figure(3, 'assemble+=0.4');
 
     setStep(0);
   }
@@ -1229,9 +1269,20 @@
       .fromTo('.route-glow-dusk', { opacity: 1 }, { opacity: 0, duration: 0.6 }, 0.15)
       .fromTo('.route-glow-night', { opacity: 0.3 }, { opacity: 1, duration: 0.6 }, 0.25)
       .fromTo('.route-lights', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.74)
+      .fromTo('.route-stars', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3)
+      .fromTo('.route-mist', { opacity: 0, xPercent: -12 }, { opacity: 1, xPercent: 0, duration: 0.12 }, 0.3)
+      .to('.route-mist', { opacity: 0, xPercent: 14, duration: 0.16 }, 0.46)
       .fromTo('.route-progress i', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
       .fromTo('.route-copy:not(.route-arrival)', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.07, ease: 'power2.in' }, 0.07)
       .fromTo('.route-arrival', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.9);
+    // On an upright phone the peak is wider than the name, so the name stands higher.
+    const lift = window.innerWidth < window.innerHeight ? -96 : 0;
+    // The names stand behind the mountains and climb out as each place gets near.
+    [[0.12, 0.23], [0.29, 0.47], [0.6, 0.82]].forEach(([enter, leave], index) => {
+      const place = $$('.route-place', section)[index];
+      tl.fromTo(place, { opacity: 0, y: lift + 150 }, { opacity: 1, y: lift, duration: 0.08, ease: 'power2.out' }, enter)
+        .to(place, { opacity: 0, y: lift - 40, duration: 0.05, ease: 'power2.in' }, leave);
+    });
     measure();
     paint();
     return () => engine(false);
@@ -1248,8 +1299,7 @@
     const reveal = $('#chart-reveal rect', svg);
     const path = $('.chart-speed', svg);
     const car = $('.chart-car', chart);
-    const speedOut = $('[data-tele-speed]', chart);
-    const timeOut = $('[data-tele-time]', chart);
+    const speedOut = $('[data-tele-speed]', section);
     const items = $$('.tech-item', section);
     const length = path.getTotalLength();
     // Measuring the curve is slow, and the chart sits far down the page: a few points per task.
@@ -1283,7 +1333,6 @@
         autoAlpha: progress > 0.002 ? 1 : 0,
       });
       speedOut.textContent = pad(clamp(48 + (1 - (point.y - 30) / 180) * 262, 0, 330), 3);
-      timeOut.textContent = (progress * 84.318).toFixed(3).padStart(6, '0');
       items.forEach((item, index) => item.classList.toggle('is-active', progress >= 0.08 + index * 0.24));
     };
 
@@ -1333,9 +1382,9 @@
     gsap.fromTo(frame,
       { clipPath: isDesktop ? 'inset(10% 3% 10% 3% round 28px)' : 'inset(5% 3% 5% 3% round 18px)' },
       { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true } });
-    gsap.fromTo($('.community-media img', section), { scale: 1.3, yPercent: -5 }, { scale: 1, yPercent: 5, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo($('.community-media img', section), { scale: 1.3, yPercent: -5 }, { scale: 1.12, yPercent: 5, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
 
-    gsap.from($$('.start-lights, .community-content > .eyebrow, .community-content > .lead, .community-actions', section), {
+    gsap.from($$('.community-content > .eyebrow, .community-content > .lead, .community-actions', section), {
       y: 44,
       autoAlpha: 0,
       duration: 1.3,
@@ -1343,14 +1392,22 @@
       scrollTrigger: { trigger: section, start: 'top 40%', once: true },
     });
 
+    // Five red lights, one by one; when they go out, the track lights up.
     let lit = -1;
     ScrollTrigger.create({
       trigger: section,
-      start: 'top 65%',
-      end: 'center 42%',
+      start: 'top top',
+      end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 1.4 : 1.1))}`,
+      pin: true,
+      anticipatePin: 1,
+    });
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 30%',
+      end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 1.45 : 1.2))}`,
       onUpdate: (self) => {
-        const go = self.progress >= 0.97;
-        const count = go ? 0 : Math.min(lights.length, Math.floor(self.progress * (lights.length + 1)));
+        const go = self.progress >= 0.86;
+        const count = go ? 0 : Math.min(lights.length, Math.floor((self.progress / 0.72) * lights.length));
         if (count !== lit) {
           lights.forEach((light, index) => light.classList.toggle('is-on', index < count));
           lit = count;
@@ -1367,8 +1424,8 @@
     const section = $('.flight');
     if (!section) return;
     const art = $('.flight-art', section);
-    gsap.fromTo(art, { clipPath: 'inset(100% 0% 0% 0% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.8, ease: 'expo.inOut', scrollTrigger: { trigger: art, start: 'top 82%', once: true } });
-    gsap.fromTo($('img', art), { yPercent: 0, scale: 1.12 }, { yPercent: -12, scale: 1, ease: 'none', scrollTrigger: { trigger: art, start: 'top bottom', end: 'bottom top', scrub: true } });
+    // The cockpit banks and levels off, like a plane coming out of a turn.
+    gsap.fromTo($('img', art), { rotate: -9, scale: 1.42 }, { rotate: 4, scale: 1.16, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
   }
 
   function footerScroll() {
@@ -1426,7 +1483,7 @@
 
     // Headlines: masked line rise.
     $$('main h2, main h1, .footer-cta > span:first-child').forEach((heading) => {
-      if (heading.closest('.hero') || paintedHero(heading)) return;
+      if (heading.closest('.hero') || heading.matches('[data-words]') || paintedHero(heading)) return;
       const inners = splitLines(heading);
       if (!inners.length) return;
       const inHero = productHero && productHero.contains(heading);

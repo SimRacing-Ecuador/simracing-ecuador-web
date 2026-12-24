@@ -758,20 +758,6 @@ html:not(.motion-ready) .hero-cue { display: none; }
 
 /* ---- Manifesto ----------------------------------------------------------- */
 .manifesto { position: relative; z-index: 1; padding-block: var(--section-pad); background: var(--paper); }
-.manifesto-head { display: grid; gap: 26px; }
-.manifesto-text {
-  max-width: 23em;
-  margin-top: clamp(48px, 7vw, 100px);
-  font-size: clamp(1.7rem, 3.6vw, 3.9rem);
-  font-weight: 560;
-  font-stretch: 94%;
-  line-height: 1.1;
-  letter-spacing: -.02em;
-}
-.manifesto-text .word { display: inline-block; }
-
-.manifesto-link { margin-top: clamp(40px, 5vw, 64px); }
-
 /* ---- Assembly: MOZA R3 scrollytelling ------------------------------------ */
 .assembly { position: relative; overflow: hidden; background: var(--ink); }
 .assembly::before {
@@ -837,31 +823,6 @@ html:not(.motion-ready) .hero-cue { display: none; }
 .part-pedals { top: 50%; left: 2%; width: 48%; }
 .part-bundle { top: 16%; left: 3%; width: 94%; opacity: 0; }
 .motion-ready .part-base, .motion-ready .part-wheel, .motion-ready .part-pedals { opacity: 0; }
-.stage-tag {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: rgba(5, 8, 13, .7);
-  font-family: var(--mono);
-  font-size: .66rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  /* One size for the three labels, whatever their text. */
-  box-sizing: border-box;
-  justify-content: center;
-  width: 19.4em;
-}
-.stage-tag b { font-weight: 600; color: var(--cyan); }
-.stage-tag-base { top: 8%; right: 2%; }
-.stage-tag-wheel { top: 2%; left: 18%; }
-.stage-tag-pedals { top: 46%; left: 2%; }
-.motion-ready .stage-tag { opacity: 0; }
-
 /* ---- Telemetry ----------------------------------------------------------- */
 .telemetry { position: relative; overflow: hidden; background: var(--blue-deep); }
 .telemetry-bg { position: absolute; inset: -12% 0; z-index: 0; }
@@ -887,21 +848,6 @@ html:not(.motion-ready) .hero-cue { display: none; }
   border-radius: var(--radius);
   background: rgba(5, 8, 13, .42);
 }
-.chart-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 18px;
-  font-family: var(--mono);
-  font-size: .66rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: rgba(242, 244, 247, .6);
-}
-.chart-readout { display: inline-flex; align-items: center; gap: 10px; color: var(--paper); }
-.chart-readout b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--cyan); }
-.chart-readout i { width: 1px; height: 12px; background: var(--line-strong); }
 .chart-svg { width: 100%; height: clamp(110px, 20svh, 210px); margin-block: 12px 8px; overflow: visible; }
 
 .chart-speed, .chart-speed-glow { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -973,22 +919,6 @@ html:not(.motion-ready) .hero-cue { display: none; }
   box-shadow: 0 50px 100px -50px rgba(5, 8, 13, .6);
 }
 .flight-art img { width: 100%; height: 116%; object-fit: cover; object-position: center 60%; }
-.flight-art figcaption {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  left: 18px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: var(--mono);
-  font-size: .64rem;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: #fff;
-}
-.flight-art figcaption span { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; background: rgba(5, 8, 13, .55); }
-
 /* ---- Footer -------------------------------------------------------------- */
 .site-footer { position: relative; overflow: hidden; padding-top: clamp(96px, 12vw, 170px); border-top: 1px solid var(--line); background: var(--ink); color: var(--paper); }
 .footer-top { display: grid; justify-items: start; gap: 24px; padding-bottom: clamp(56px, 8vw, 100px); border-bottom: 1px solid var(--line); }
@@ -1655,8 +1585,6 @@ article.control-row-link:is(:hover, :focus-within) a.price-ask span { color: var
   .assembly-step.is-done:not(.is-active) { opacity: 0; }
   .assembly-footer { margin-top: 10px; }
   .assembly-price strong { font-size: clamp(2.6rem, 11vw, 3.6rem); }
-  .stage-tag { gap: 6px; width: 17.8em; padding: 6px 0; font-size: .58rem; letter-spacing: .02em; }
-  .stage-tag-wheel { left: 3%; }
 
   .telemetry-pin { min-height: 0; padding-block: var(--section-pad); }
   .telemetry-head { grid-template-columns: minmax(0, 1fr); }
@@ -1703,7 +1631,6 @@ article.control-row-link:is(:hover, :focus-within) a.price-ask span { color: var
 
   .setup-title { font-size: clamp(2.6rem, 13vw, 3.6rem); }
   .setup-copy { font-size: .92rem; }
-  .manifesto-text { font-size: clamp(1.55rem, 7.2vw, 2.2rem); line-height: 1.14; }
 
   .assembly-actions .text-link { display: none; }
   .assembly-footer { align-items: center; }
@@ -1714,7 +1641,6 @@ article.control-row-link:is(:hover, :focus-within) a.price-ask span { color: var
   .community-frame { align-items: flex-end; }
   .community-content { padding-block: 120px 72px; }
   .community-actions .button { width: 100%; justify-content: space-between; }
-  .flight-art figcaption span:last-child { display: none; }
   .footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 20px; }
   .footer-column:last-child { grid-column: 1 / -1; }
   .footer-column a, .footer-links a, .back-to-top { display: inline-flex; align-items: center; min-height: 40px; }
@@ -1857,8 +1783,6 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
   .part-wheel { top: 2%; left: 24%; width: 36%; }
   .part-pedals { top: 44%; left: 2%; width: 42%; }
   .part-bundle { top: 10%; left: 3%; width: 94%; }
-  .stage-tag-base { top: 4%; right: 0; }
-  .stage-tag-pedals { top: auto; bottom: 4%; left: 0; }
   .g29-overview-grid, .g29-specs-layout { grid-template-columns: minmax(0, 1fr); }
   .g29-spec-heading { position: static; }
   .g29-video-heading { grid-template-columns: minmax(0, 1fr); }
@@ -1976,7 +1900,6 @@ main:has(> .seo-breadcrumb) { position: relative; }
 .hero.is-redline .hero-screen::after { opacity: 1; }
 
 /* ---- Manifesto: circuit that draws itself -------------------------------- */
-.manifesto-head { position: relative; }
 .circuit { position: absolute; z-index: 0; top: 50%; right: 0; width: min(46%, 600px); height: auto; overflow: visible; transform: translateY(-50%); pointer-events: none; }
 .circuit path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .circuit-base { stroke: rgba(5, 8, 13, .1); stroke-width: 14; }
@@ -2200,7 +2123,7 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 /* ---- Reduced motion: show the assembled product, nothing half-dimmed ----- */
 @media (prefers-reduced-motion: reduce) {
   .assembly-step { opacity: 1; }
-  .part-base, .part-wheel, .part-pedals, .stage-tag { display: none; }
+  .part-base, .part-wheel, .part-pedals, .stage-figure:not(.stage-figure-kit) { display: none; }
   .part-bundle { opacity: 1; }
   .assembly-step { position: relative; }
   .assembly-steps { height: auto; }
@@ -2250,4 +2173,135 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
   .assembly-pin { padding-bottom: 0; }
   .assembly-price strong { font-size: 2rem; }
   .assembly-price span { white-space: nowrap; }
+}
+
+/* ==========================================================================
+   Cinema pass: bigger scenes, fewer pieces, same palette
+   ========================================================================== */
+
+/* ---- Hero: the screen lights the room ------------------------------------ */
+.hero-ambient { position: absolute; top: -14%; right: -16%; width: 96%; max-width: none; height: 128%; opacity: calc(.16 + var(--speed, 0) * .62); filter: blur(46px) saturate(1.7); -webkit-mask-image: radial-gradient(closest-side at 62% 50%, #000 20%, transparent); mask-image: radial-gradient(closest-side at 62% 50%, #000 20%, transparent); }
+.hero-screen { transform-origin: 50% 50%; }
+@media (max-width: 960px) { .hero-ambient { top: -10%; right: -30%; width: 160%; height: 90%; filter: blur(30px) saturate(1.6); } }
+
+/* ---- Setups: near full-screen panels, stacked cards on phones ------------- */
+@media (min-width: 961px) {
+  .setups-pin { gap: 22px; }
+  .setups-intro { flex-basis: clamp(360px, 40vw, 760px); }
+  .setups-intro .display-title { font-size: clamp(3rem, 5.4vw, 7rem); }
+  .setup-panel { flex-basis: clamp(520px, 66vw, 1240px); height: calc(100svh - var(--header-h) - 92px); }
+  .setup-title { font-size: clamp(3.6rem, 8vw, 9.6rem); }
+  .setup-body { right: 44px; bottom: 44px; left: 44px; gap: 18px; }
+  .setup-copy { font-size: 1.08rem; }
+  .setup-product-cockpit { top: 2%; right: 5%; width: min(52%, 74svh); }
+}
+@media (max-width: 960px) {
+  .setups { overflow: clip; }
+  .setups-track { gap: 18px; }
+  .setup-panel { position: sticky; top: calc(var(--header-h) + 12px); height: min(74svh, 620px); transform-origin: 50% 0; will-change: transform; }
+}
+
+/* ---- Manifesto: one sentence, full width ---------------------------------- */
+.manifesto-head { position: relative; display: grid; gap: clamp(28px, 4vw, 56px); }
+.manifesto-text { max-width: 11.5em; font-size: clamp(3.3rem, 9.2vw, 11rem); }
+.manifesto-text .word { display: inline-block; overflow: hidden; overflow: clip; padding: .2em .1em .05em 0; margin: -.2em -.1em -.05em 0; }
+.manifesto-text .word-inner { display: inline-block; transform-origin: 0 100%; will-change: transform; }
+.manifesto-foot { display: grid; justify-items: start; gap: 28px; }
+.manifesto-foot .lead { max-width: 30ch; font-size: clamp(1.1rem, 1.5vw, 1.45rem); }
+.manifesto .circuit { top: auto; bottom: 0; width: min(40%, 520px); transform: none; }
+@media (min-width: 961px) { .manifesto-foot { min-height: min(24vw, 290px); align-content: end; } }
+
+/* ---- Assembly: each part up close with its key figure --------------------- */
+.assembly-stage { container-type: inline-size; }
+.stage-figure { position: absolute; top: 21%; right: -10%; left: -10%; color: transparent; background: linear-gradient(180deg, rgba(0, 184, 242, .95), rgba(7, 90, 158, .25) 92%); -webkit-background-clip: text; background-clip: text; font-size: 37cqi; font-stretch: 66%; font-style: italic; font-weight: 850; line-height: .9; letter-spacing: -.02em; text-align: center; white-space: nowrap; translate: 0 -50%; pointer-events: none; }
+.stage-figure-kit { top: 36%; font-size: 66cqi; }
+.motion-ready .stage-figure { opacity: 0; }
+@media (min-width: 961px) {
+  .assembly-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .assembly-copy .display-title { font-size: clamp(2.6rem, min(4.6vw, 8.6svh), 5.4rem); }
+  .assembly-actions { gap: 12px 18px; }
+  .assembly-stage { height: min(82svh, 860px); }
+  .part-base { width: 38%; }
+  .part-wheel { width: 40%; }
+  .part-pedals { width: 44%; }
+}
+
+/* ---- Route: names behind the mountains, mist and stars -------------------- */
+.route-place { font-family: var(--sans); font-size: 250px; font-stretch: 66%; font-style: italic; font-weight: 850; letter-spacing: -.01em; text-anchor: middle; text-transform: uppercase; fill: var(--cyan); opacity: 0; }
+.route-place-long { font-size: 216px; }
+.route-stars { fill: var(--paper); fill-opacity: .7; opacity: 0; }
+.route-mist { position: absolute; inset: 26% -20% 14%; opacity: 0; background: radial-gradient(46% 26% at 26% 46%, rgba(160, 190, 214, .5), transparent), radial-gradient(52% 22% at 68% 40%, rgba(160, 190, 214, .46), transparent), radial-gradient(60% 30% at 50% 62%, rgba(110, 146, 176, .34), transparent); pointer-events: none; }
+@media (max-width: 960px) {
+  .route-place { font-size: 88px; }
+  .route-place-long { font-size: 60px; }
+}
+
+/* ---- Telemetry: the speed first, the trace edge to edge ------------------- */
+.telemetry-head .lead { margin-top: 20px; }
+.tele-readout { display: flex; align-items: baseline; justify-content: flex-end; gap: 14px; line-height: .8; }
+.tele-readout b { font-size: clamp(6rem, 17vw, 20rem); font-stretch: 66%; font-style: italic; font-weight: 850; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tele-readout span { font-family: var(--mono); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(242, 244, 247, .7); }
+.telemetry-chart { width: 100vw; margin-left: calc(50% - 50vw); padding: 0; border: 0; border-radius: 0; background: none; }
+.chart-svg { height: clamp(130px, 30svh, 320px); margin-block: 0; }
+.chart-shade-a { stop-color: var(--cyan); stop-opacity: .34; }
+.chart-shade-b { stop-color: var(--cyan); stop-opacity: 0; }
+.chart-speed { stroke-width: 4; }
+.chart-speed-glow { stroke-width: 16; }
+.tech-grid { margin-top: clamp(10px, 2svh, 24px); }
+
+/* ---- Community: the starting gantry --------------------------------------- */
+.start-lights { justify-content: space-between; gap: 2%; width: 100%; margin-bottom: clamp(10px, 4svh, 44px); padding: clamp(10px, 1.4vw, 20px); border-radius: 999px; background: rgba(5, 8, 13, .72); box-shadow: 0 0 0 1px var(--line); }
+.start-lights span { flex: 1; grid-auto-flow: column; justify-content: center; gap: 8%; padding: clamp(4px, .5vw, 8px); border: 0; background: none; }
+.start-lights i { width: clamp(20px, 5vw, 78px); }
+.start-lights span.is-on i { box-shadow: 0 0 60px 8px rgba(237, 28, 36, .75); }
+.community-content { padding-block: calc(var(--header-h) + 20px) 48px; }
+.community-title { font-size: clamp(3.2rem, min(10vw, 20svh), 11rem); }
+.motion-ready .community-media img { filter: brightness(.55) saturate(.8); transition: filter .5s ease; }
+.motion-ready .community.is-go .community-media img { filter: brightness(1.5) saturate(1.2); }
+@media (max-width: 680px) {
+  .start-lights { border-radius: 26px; }
+  .start-lights span { grid-auto-flow: row; justify-items: center; gap: 6px; }
+  .start-lights i { width: 34px; }
+}
+
+/* ---- Flight: half page, edge to edge -------------------------------------- */
+.flight { padding-block: 0; }
+.flight-layout { gap: 0; }
+.flight-copy { padding: 80px var(--gutter) 80px max(var(--gutter), calc(50vw - 660px)); }
+.flight-copy .display-title { font-size: clamp(3.3rem, 8vw, 7.4rem); }
+.flight-art { height: 100svh; border-radius: 0; box-shadow: none; }
+.flight-art img { height: 100%; object-position: center 62%; will-change: transform; }
+@media (max-width: 960px) {
+  .flight-copy { padding: 72px var(--gutter) 48px; }
+  .flight-art { height: 72svh; }
+}
+
+/* ---- Short laptop screens: every scene fits without cutting its buttons ---- */
+@media (min-width: 961px) and (max-height: 780px) {
+  .assembly-pin { padding-block: calc(var(--header-h) + 4px) 18px; }
+  .assembly-copy .eyebrow { margin-bottom: 10px; }
+  .assembly-copy .display-title { font-size: min(4.2vw, 7.6svh); }
+  .assembly-lead, .assembly-actions .text-link { display: none; }
+  .assembly-steps { margin-top: 14px; }
+  .assembly-step { padding-block: 9px; }
+  .assembly-footer { flex-wrap: nowrap; margin-top: 16px; }
+  .assembly-price span { white-space: nowrap; }
+  .assembly-price strong { font-size: 3rem; }
+  .assembly-stage { height: 78svh; }
+  .community-content { gap: 16px; padding-block: calc(var(--header-h) + 8px) 28px; }
+  .community-title { font-size: min(9vw, 17svh); }
+  .start-lights { margin-bottom: 6px; padding-block: 8px; }
+  .start-lights i { width: min(5vw, 8svh); }
+}
+
+/* ---- Phone held sideways -------------------------------------------------- */
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 520px) {
+  .route-place { font-size: 190px; }
+  .route-place-long { font-size: 170px; }
+  .community-content { gap: 8px; padding-block: calc(var(--header-h) + 2px) 14px; }
+  .community-content > :is(.eyebrow, .lead) { display: none; }
+  .community-title { font-size: 19svh; }
+  .start-lights { margin-bottom: 4px; padding-block: 4px; }
+  .start-lights i { width: 9svh; }
+  .setup-panel { height: calc(100svh - var(--header-h) - 24px); }
 }
