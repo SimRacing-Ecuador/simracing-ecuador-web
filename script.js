@@ -844,8 +844,9 @@
   const ROAD = {
     length: 1000, step: 2, sight: 340,
     half: 3.6, lane: 1.8, eye: 1.5, focal: 1100, horizon: 480,
-    // from, ease in/out, hold (metres) and radius: positive bends right.
-    bends: [[130, 50, 60, 180], [395, 60, 100, -190], [730, 60, 40, 280]],
+    // from, ease in/out, hold (metres) and radius: positive bends right. Wide, open bends: a tight one
+    // swings the far end of the road across the screen and it looks as if the road itself slid sideways.
+    bends: [[130, 60, 50, 520], [395, 70, 90, -700], [730, 60, 40, 520]],
     signs: [95, 350, 925],
     altitude: [[0, 4], [115, 4], [320, 554], [375, 554], [905, 2850], [1000, 2850]],
   };
@@ -998,7 +999,7 @@
     const roadside = (point, lit) => {
       const s = point.s;
       const outside = -Math.sign(point.bend);
-      const bent = Math.abs(point.bend) > 0.0035;
+      const bent = Math.abs(point.bend) > 0.0009;
       const railed = s > 290 && s < 900;
       const post = (right, height, width, colour) => {
         const foot = project(point, right, 0);
@@ -1168,12 +1169,13 @@
 
     const state = { s: 0, drawn: -1, turn: 0, rush: 0 };
     let dirty = true;
+    let aside = 0; // keeps the peak beside the names, and inside the narrow view of an upright phone
 
     const paint = () => {
       const { here, pitch, focal, scale } = road.draw(state.s, state.rush);
-      // The whole horizon swings the other way as the car turns.
+      // The mountains are far away: they barely move as the car turns.
       ranges.forEach(({ group, share }) => {
-        group.setAttribute('transform', `translate(${(-here.heading * focal * share).toFixed(1)} ${(pitch * focal * 0.45).toFixed(1)})`);
+        group.setAttribute('transform', `translate(${(aside * share - here.heading * focal * share * 0.3).toFixed(1)} ${(pitch * focal * 0.45).toFixed(1)})`);
       });
       gsap.set(wheel, { rotation: state.turn });
       gsap.set(scene, { rotation: state.turn * -0.022 });
@@ -1194,7 +1196,7 @@
     const drive = (time, delta) => {
       const elapsed = Math.min(delta, 60) / 1000;
       const moved = state.drawn < 0 ? 0 : state.s - state.drawn;
-      const wanted = curvature(state.s + 7) * 8200;
+      const wanted = curvature(state.s + 7) * 23000;
       const follow = (wanted - state.turn) * (1 - Math.exp(-elapsed * 4.5));
       state.turn += clamp(follow, -150 * elapsed, 150 * elapsed);
       const pace = clamp(Math.abs(moved) / Math.max(elapsed, 0.008) / 260, 0, 1);
@@ -1207,6 +1209,7 @@
     };
     const measure = () => {
       road.resize();
+      aside = window.innerWidth < window.innerHeight ? -480 : 380;
       signs.forEach((sign) => { sign.height = sign.element.offsetHeight || 1; });
       dirty = true;
     };
@@ -1250,8 +1253,8 @@
       .fromTo('.route-glow-night', { opacity: 0.3 }, { opacity: 1, duration: 0.6 }, 0.25)
       .fromTo('.route-lights', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.74)
       .fromTo('.route-stars', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3)
-      .fromTo('.route-mist', { opacity: 0, xPercent: -12 }, { opacity: 1, xPercent: 0, duration: 0.12 }, 0.3)
-      .to('.route-mist', { opacity: 0, xPercent: 14, duration: 0.16 }, 0.46)
+      .fromTo('.route-mist', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.3)
+      .to('.route-mist', { opacity: 0, duration: 0.16 }, 0.46)
       .fromTo('.route-progress i', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
       .fromTo('.route-copy:not(.route-arrival)', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.07, ease: 'power2.in' }, 0.07)
       .fromTo('.route-arrival', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.9);

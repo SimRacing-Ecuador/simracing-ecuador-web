@@ -2394,3 +2394,7 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
   .dash-speed strong { font-size: 3rem; }
   .hero-copy { z-index: 1; margin-top: 0; }
 }
+
+/* ---- Route: the still road is only for visits without motion ----------------- */
+.motion-ready .route-still { display: none; }
+@media (min-aspect-ratio: 1/1) { .motion-ready .route-place-long { font-size: 158px; } }
