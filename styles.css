@@ -101,6 +101,7 @@ body {
 }
 img, video, canvas, svg, iframe { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+a[href^="tel:"] { white-space: nowrap; }
 button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
 ol, ul { margin: 0; padding: 0; list-style: none; }
@@ -457,7 +458,7 @@ p, li { text-wrap: pretty; }
 .hero-eyebrow { margin-bottom: clamp(20px, 3.4svh, 34px); }
 .hero-heading .hero-title { display: block; }
 .hero-title { font-size: clamp(2.6rem, min(8vw, 15svh), 9.6rem); font-size: clamp(2.6rem, min(15.4cqi, 15svh), 10.4rem); }
-.hero-title .line { display: block; overflow: hidden; overflow: clip; padding: .02em .14em .04em 0; margin: -.02em 0 -.04em; white-space: nowrap; }
+.hero-title .line { display: block; overflow: hidden; overflow: clip; padding: .2em .14em .04em 0; margin: -.2em 0 -.04em; white-space: nowrap; }
 .hero-title .line-inner { display: inline-block; will-change: transform; }
 .hero-title em { color: var(--cyan); }
 .hero-stage { position: relative; margin-top: clamp(22px, 3.6svh, 42px); }

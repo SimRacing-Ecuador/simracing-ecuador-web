@@ -16,6 +16,7 @@
 - **Scrollytelling & Motion Engine:** Powered by self-hosted GSAP, ScrollTrigger, Lenis smooth scroll, and a 121-frame canvas image sequence.
 - **Route Section (`.route`):** The Guayaquil–Quito road is laid out in metres (`ROAD` in `script.js`: bends, signs, altitude) and drawn on a canvas from the driver's lane. Scrolling moves the car; the wheel only follows the bend under it, with inertia. The whole wheel must stay visible, never cropped by the bottom edge. Keep few, long bends with straights between them.
 - **Less Is More:** Questions, related links and multi-table spec sheets are native `<details>` dropdowns. Do not add ghost words, numbered labels, HUD corners, extra tickers or custom cursors: they were removed because they overloaded the page.
+- **Copy Style:** Short, plain sentences, one idea each. No semicolons, middle dots or long dashes in visible text (`tests/verify_seo.py` checks it). Say "Cuesta $375", not "tiene un precio publicado de $375".
 
 ---
 
