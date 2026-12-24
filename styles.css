@@ -723,6 +723,8 @@ html:not(.motion-ready) .hero-cue { display: none; }
 
 .setup-body { position: absolute; right: 28px; bottom: 30px; left: 28px; display: grid; justify-items: start; gap: 14px; }
 .setup-kicker { font-family: var(--mono); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+/* Rojo sobre la madera daba 2,99:1; el mínimo para texto pequeño es 4,5:1. */
+.setup-panel-red .setup-kicker { color: var(--paper); }
 .setup-title {
   display: block;
   font-size: clamp(2.6rem, 4.6vw, 5.2rem);
