@@ -94,7 +94,7 @@ The motion experience is orchestrated in `script.js` with assistance from `boot.
    - Failsafe timeout removes pending classes after 4.5s if GSAP fails to initialize.
 2. **Scrollytelling Components:**
    - **Start Lights:** 5-light sequence (`.start-lights`) triggering "¡Luces fuera!".
-   - **Hero Canvas:** 121 WebP frames (`sequence/f001.webp` – `sequence/f121.webp`) pinned and scrubbed with Lenis/ScrollTrigger.
+   - **Hero Canvas:** 160 WebP frames per size (`sequence/d/` 1080×1200 for desktop, `sequence/m/` 720×960 for phones, both built by `tools/hero_sequence.py`) pinned and scrubbed with Lenis/ScrollTrigger.
    - **Horizontal Setup Rail:** `.setups-track` pinned with `containerAnimation` on desktop (stacked on screens < 961px).
    - **Text Reveals:** `.split-line` and word-by-word reveal triggers (`data-words`).
 3. **Accessibility Mandate (`prefers-reduced-motion`):**
