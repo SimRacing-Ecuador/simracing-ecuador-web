@@ -813,10 +813,10 @@
     };
 
     tl.addLabel('base', 0)
-      .fromTo(base, { rotate: 14, ...close(base, 1.9, 0.75) }, { rotate: 0, ...close(base, 1.4), duration: 1.1 }, 'base')
+      .fromTo(base, { rotate: 14, ...close(base, 1.9, 0.75) }, { rotate: 0, ...close(base, 1.24, 0, 0.05), duration: 1.1 }, 'base')
       .addLabel('wheel', '+=0.3')
       .to(base, settle, 'wheel')
-      .fromTo(wheel, { rotate: -140, ...close(wheel, 1.7, -0.2, 0.95) }, { rotate: -20, ...close(wheel, 1.18, -0.17, -0.08), duration: 1.3, ease: 'sine.out' }, 'wheel+=0.15')
+      .fromTo(wheel, { rotate: -140, ...close(wheel, 1.7, -0.2, 0.95) }, { rotate: -20, ...close(wheel, 1.14, -0.18, -0.15), duration: 1.3, ease: 'sine.out' }, 'wheel+=0.15')
       .addLabel('pedals', '+=0.3')
       .to(wheel, settle, 'pedals')
       .fromTo(pedals, { rotate: -12, ...close(pedals, 1.5, -0.05, 1) }, { rotate: 0, ...close(pedals, 1.12, -0.19, 0.07), duration: 1.3, ease: 'sine.out' }, 'pedals+=0.15')
