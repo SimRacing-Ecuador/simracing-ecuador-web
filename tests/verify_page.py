@@ -105,6 +105,11 @@ for link in ("/productos#volantes-pedales", "/productos#cockpits", "/productos#a
     require(link in html, f"Missing home link: {link}")
 require('href="#setups"' in html and "Ver productos" in html, "Home product CTA must point to the setups section")
 require("https://wa.me/593989019836?text=Hola%2C%20quiero%20cotizar%20un%20simulador" in html, "Home quote CTA must point to WhatsApp")
+for page in sorted(ROOT.glob("*.html")):
+    text = page.read_text(encoding="utf-8")
+    if 'id="contacto"' in text:
+        require('<a href="tel:+59323341561">Teléfono: 02 334 1561</a><a href="tel:+593989019836">Celular: 098 901 9836</a>' in text,
+                f"{page.name}: the footer must show the landline and the mobile number")
 require("Cotiza tu simulador" in html, "Quote CTA label is missing")
 require("$<b data-count-to=\"580\">580</b>" in html, "Home MOZA R3 price must be $580")
 

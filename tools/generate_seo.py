@@ -107,7 +107,7 @@ def store(pages):
     prices = [page['price'] for page in pages.values() if 'price' in page]
     return {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAMES,'url':BASE,'logo':BASE+'brand-logo.png',
             'image':BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
-            'telephone':'+593989019836','areaServed':{'@type':'Country','name':'Ecuador'},
+            'telephone':'+59323341561','areaServed':{'@type':'Country','name':'Ecuador'},
             'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro N40-413 y Granados','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
             'geo':GEO,'hasMap':MAPS,'currenciesAccepted':'USD',
             'priceRange':'USD '+f"{min(prices)}–{max(prices):,}".replace(',', '.'),
@@ -321,7 +321,7 @@ def main():
     # Resumen para asistentes de IA (llmstxt.org), generado del mismo inventario publicado.
     lines = [f'# {NAME}', '', f'> Tienda y asesoría de simracing en Ecuador ({ALT_NAME}): volantes, pedales, cockpits y simuladores de carreras. '
              'Tienda física en Quito (Av. Eloy Alfaro N40-413 y Granados, atención con cita previa) y envíos a todo el Ecuador. '
-             'Precios publicados en USD. Contacto: WhatsApp y teléfono +593 98 901 9836.', '', '## Productos', '']
+             'Precios publicados en USD. Contacto: teléfono +593 2 334 1561, WhatsApp y celular +593 98 901 9836.', '', '## Productos', '']
     for filename, details in data.items():
         if 'price' in details:
             lines.append(f"- [{details['name']}]({BASE}{filename[:-5]}): ${details['price']:,}".replace(',', '.')+f" USD. {details['description']}")
