@@ -215,7 +215,7 @@ assert set(actual) == set(urls) and len(actual) == len(urls)
 # Missing image entries lose explicit discovery; wrong URLs must not silently ship.
 images_by_page = {node.find('s:loc', ns).text: [image.text for image in node.findall('image:image/image:loc', ns)] for node in entries}
 assert images_by_page[BASE+'/moza-r3'] == [BASE+'/optimized/r3-bundle-cut.webp'], 'discover the actual MOZA R3 image'
-assert images_by_page[BASE+'/'] == [BASE+'/sequence/f001.webp'], 'discover the initial canvas poster'
+assert images_by_page[BASE+'/'] == [BASE+'/sequence/d/f001.webp'], 'discover the initial canvas poster'
 assert images_by_page[BASE+'/privacidad'] == [], 'privacy is not a product image page'
 for filename, data in PAGES.items():
     route = '/' if filename == 'index.html' else '/' + filename[:-5]

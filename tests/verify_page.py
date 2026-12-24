@@ -35,7 +35,7 @@ REQUIRED_FILES = PAGES + [
     "fonts/archivo-latin-wdth-normal.woff2", "fonts/archivo-latin-wdth-italic.woff2",
     "fonts/jetbrains-mono-latin-wght-normal.woff2", "optimized/logo.webp",
     "optimized/r3-base-cut.webp", "optimized/r3-wheel-cut.webp", "optimized/r3-pedals-cut.webp",
-    "optimized/r3-bundle-cut.webp", "sequence/f001.webp", "sequence/f121.webp",
+    "optimized/r3-bundle-cut.webp", "sequence/d/f001.webp", "sequence/d/f160.webp", "sequence/m/f001.webp", "sequence/m/f160.webp",
     "optimized/logitech-g29-bundle.webp", "optimized/logitech-g29-driver.webp",
     "optimized/logitech-g29-wheel-detail.webp", "optimized/logitech-g29-pedals.webp",
     "optimized/logitech-g29-wheel.webp",
@@ -88,7 +88,7 @@ require(not re.search(r"min-width: 5[0-9]{2}px;", css), "Spec tables must stack 
 # ---- Motion system ----------------------------------------------------------
 for hook in ("ScrollTrigger", "registerPlugin", "gsap.matchMedia", "containerAnimation", "scrub", "pin: true",
              "Lenis", "prefers-reduced-motion", "menu-toggle", "sessionStorage", "playIntro", "splitLines",
-             "splitWords", "ScrollTrigger.batch", "sequence/f", "getVelocity"):
+             "splitWords", "ScrollTrigger.batch", "sequence/", "getVelocity"):
     require(hook in js, f"Missing motion hook in script.js: {hook}")
 for hook in ("motion-ready", "motion-pending", "intro-pending", "split-line", "scroll-progress", "rev-lights"):
     require(hook in css, f"Missing motion style: {hook}")

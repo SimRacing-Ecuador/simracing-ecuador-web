@@ -399,13 +399,9 @@
     const tl = gsap.timeline();
     tl.fromTo('.hero-title .line-inner', { yPercent: 112 }, { yPercent: 0, duration: 1.5, stagger: 0.11 }, 0)
       .fromTo('.hero-eyebrow', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.1)
-      .fromTo('.hero-lede, .hero-actions', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55)
-      .fromTo('.hero-cue', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.1)
-      .fromTo('.screen-dash', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
+      .fromTo('.hero-lede, .hero-actions', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55);
     if (!mobileNav.matches) {
-      tl.fromTo('.hero-screen', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0)
-        // The lights come on: two flickers and then the room.
-        .fromTo('.screen-view', { opacity: 0 }, { keyframes: [{ opacity: 0.5, duration: 0.07 }, { opacity: 0.05, duration: 0.12 }, { opacity: 0.75, duration: 0.07 }, { opacity: 0.15, duration: 0.16 }, { opacity: 1, duration: 1.3, ease: 'power2.out' }] }, 0.25);
+      tl.fromTo('.hero-screen', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: 'power1.out' }, 0.1);
     }
     root.classList.remove('motion-pending');
     return tl;
@@ -418,107 +414,146 @@
     const hero = $('.hero');
     const canvas = $('.hero-canvas');
     if (!hero || !canvas) return null;
-    const context = canvas.getContext('2d');
-    // The same frame, tiny and blurred by CSS, lights the room around the screen.
-    const ambient = $('.hero-ambient');
-    const light = ambient?.getContext('2d');
-    const total = 121;
-    const frames = new Array(total);
-    const loaded = new Array(total).fill(false);
-    let target = 0;
-    let drawn = -1;
-    let ready = false;
-
+    const total = 160;
+    const phone = mobileNav.matches;
+    const folder = phone ? 'm' : 'd';
+    [canvas.width, canvas.height] = phone ? [720, 960] : [1080, 1200];
+    // One picture pixel per canvas pixel: the GPU does the scaling and drawing a frame costs almost nothing.
+    const context = canvas.getContext('2d', { alpha: false });
     const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+    const files = new Array(total); // compressed, all of them
+    const pictures = new Map(); // decoded: the ones around the playhead, plus one in ten as a safety net
+    const decoding = new Set();
+    const ahead = phone ? 12 : 16;
+    const behind = 6;
+    let target = 0;
+    let previous = 0;
+    let heading = 1;
+    let position = 0;
+    let quiet = 0;
+    let drawn = '';
+    let running = false;
+    let started = false;
+
     const order = [];
-    const seen = new Set();
-    const queue = (index) => {
-      if (index < total && !seen.has(index)) {
-        seen.add(index);
-        order.push(index);
-      }
-    };
+    const queue = (index) => { if (!order.includes(index)) order.push(index); };
     queue(0);
     queue(total - 1);
-    for (let step = 64; step >= (saveData ? 4 : 1); step /= 2) {
+    for (let step = 32; step >= (saveData ? 4 : 1); step /= 2) {
       for (let index = 0; index < total; index += step) queue(index);
     }
 
-    function nearest(index) {
-      if (loaded[index]) return index;
-      for (let distance = 1; distance < total; distance += 1) {
-        if (index - distance >= 0 && loaded[index - distance]) return index - distance;
-        if (index + distance < total && loaded[index + distance]) return index + distance;
+    // Outside the main thread wherever the browser allows it, so scrolling never waits for a picture.
+    const decode = (file) => {
+      if (window.createImageBitmap) return createImageBitmap(file);
+      const image = new Image();
+      image.src = file;
+      return image.decode().then(() => image);
+    };
+    const wanted = (index) => {
+      const distance = (index - target) * heading;
+      return index % 10 === 0 || index === total - 1 || (distance >= -behind && distance <= ahead);
+    };
+
+    function prepare() {
+      pictures.forEach((picture, index) => {
+        if (wanted(index)) return;
+        picture.close?.();
+        pictures.delete(index);
+      });
+      const middle = Math.round(target);
+      for (let distance = 0; distance < total && decoding.size < 4; distance += 1) {
+        for (const index of distance ? [middle + distance * heading, middle - distance * heading] : [middle]) {
+          if (index < 0 || index >= total || !files[index] || pictures.has(index) || decoding.has(index) || !wanted(index)) continue;
+          decoding.add(index);
+          decode(files[index]).then((picture) => {
+            if (wanted(index)) pictures.set(index, picture);
+            else picture.close?.();
+          }).catch(() => { files[index] = undefined; }).then(() => {
+            decoding.delete(index);
+            prepare();
+            run();
+          });
+          if (decoding.size >= 4) return;
+        }
       }
-      return -1;
     }
 
-    function draw(force = false) {
-      const index = nearest(target);
-      if (index < 0 || (index === drawn && !force)) return;
-      const image = frames[index];
-      const width = canvas.width;
-      const height = canvas.height;
-      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-      const w = image.naturalWidth * scale;
-      const h = image.naturalHeight * scale;
-      // Keeps the top of the picture (the steering wheel) in view when the stage is wide.
-      context.drawImage(image, (width - w) / 2, (height - h) * 0.14, w, h);
-      light?.drawImage(image, 0, 0, ambient.width, ambient.height);
-      drawn = index;
-      if (!ready) {
-        ready = true;
-        hero.classList.add('canvas-ready');
+    // The two nearest pictures are blended, so there is always an in-between to show.
+    function draw() {
+      let low = Math.floor(position);
+      let high = Math.ceil(position);
+      while (low >= 0 && !pictures.has(low)) low -= 1;
+      while (high < total && !pictures.has(high)) high += 1;
+      if (low < 0 && high >= total) return;
+      let share = low < 0 ? 1 : high >= total || high === low ? 0 : (position - low) / (high - low);
+      if (high - low > 2) share = Math.round(share);
+      const key = `${low} ${high} ${share.toFixed(2)}`;
+      if (key === drawn) return;
+      drawn = key;
+      if (share < 1) context.drawImage(pictures.get(low), 0, 0, canvas.width, canvas.height);
+      if (share > 0) {
+        context.globalAlpha = share;
+        context.drawImage(pictures.get(high), 0, 0, canvas.width, canvas.height);
+        context.globalAlpha = 1;
+      }
+      hero.classList.add('canvas-ready');
+    }
+
+    // When the page stops, the picture settles on a whole frame: sharp, never a blend.
+    function tick() {
+      if (target === previous) quiet += 1;
+      else quiet = 0;
+      previous = target;
+      const goal = quiet > 5 ? Math.round(target) : target;
+      position = quiet > 5 ? position + (goal - position) * 0.25 : goal;
+      if (Math.abs(goal - position) < 0.02) position = goal;
+      draw();
+      if (quiet > 8 && position === goal) {
+        running = false;
+        gsap.ticker.remove(tick);
       }
     }
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * ratio);
-      canvas.height = Math.round(rect.height * ratio);
-      context.imageSmoothingQuality = 'high';
-      draw(true);
+    function run() {
+      if (running) return;
+      running = true;
+      quiet = 0;
+      gsap.ticker.add(tick);
     }
 
-    // On phones only every eighth frame loads up front (about 300 KB); the rest wait for the first gesture.
-    const lean = mobileNav.matches;
-    const coarse = order.findIndex((index, position) => position > 1 && index % 8 !== 0);
-    let limit = lean && coarse > 0 ? coarse : order.length;
     let cursor = 0;
     function loadNext() {
-      if (cursor >= limit) return;
+      if (cursor >= order.length) return;
       const index = order[cursor];
       cursor += 1;
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = `sequence/f${pad(index + 1, 3)}.webp`;
-      image.decode().then(() => {
-        frames[index] = image;
-        loaded[index] = true;
-        draw();
+      const url = `sequence/${folder}/f${pad(index + 1, 3)}.webp`;
+      const file = window.createImageBitmap
+        ? fetch(url).then((response) => (response.ok ? response.blob() : Promise.reject(new Error(url))))
+        : new Promise((resolve, reject) => {
+          const image = new Image();
+          image.addEventListener('load', () => resolve(url), { once: true });
+          image.addEventListener('error', reject, { once: true });
+          image.src = url;
+        });
+      file.then((data) => {
+        files[index] = data;
+        prepare();
       }).catch(() => undefined).then(loadNext);
     }
 
     return {
       start() {
-        resize();
-        const load = () => { for (let lane = 0; lane < 6; lane += 1) loadNext(); };
-        load();
-        if (limit === order.length) return;
-        const gestures = ['scroll', 'touchstart', 'pointerdown', 'keydown'];
-        const loadAll = () => {
-          gestures.forEach((name) => window.removeEventListener(name, loadAll));
-          limit = order.length;
-          load();
-        };
-        gestures.forEach((name) => window.addEventListener(name, loadAll, { passive: true }));
+        if (started) return;
+        started = true;
+        for (let lane = 0; lane < 8; lane += 1) loadNext();
       },
-      resize,
       seek(progress) {
-        target = clamp(Math.round(progress * (total - 1)), 0, total - 1);
-        draw();
+        const next = clamp(progress, 0, 1) * (total - 1);
+        if (next === target) return;
+        heading = next > target ? 1 : -1;
+        target = next;
+        prepare();
+        run();
       },
     };
   })();
@@ -529,9 +564,8 @@
     const steps = $$('.hero-step');
     const speed = $('[data-speed]');
     const gear = $('[data-gear]');
-    const revBar = $('.rev-lights');
-    const leds = $$('.rev-lights i');
-    const hud = { speed: '', gear: '', lit: -1, shift: null };
+    const revs = $('.rev-lights i');
+    const hud = { speed: '', gear: '' };
 
     function updateHud(progress) {
       const kmh = pad(312 * Math.pow(progress, 0.85), 3);
@@ -539,16 +573,9 @@
       const geared = progress * gears;
       const currentGear = progress < 0.015 ? 'N' : String(Math.min(gears, Math.floor(geared) + 1));
       const within = progress < 0.015 ? 0 : (progress >= 0.999 ? 1 : geared - Math.floor(geared));
-      const lit = Math.round(within * 10);
-      const shift = within > 0.92;
-      hero.style.setProperty('--speed', progress.toFixed(3));
+      revs.style.transform = `scaleX(${within.toFixed(3)})`;
       if (kmh !== hud.speed) { speed.textContent = kmh; hud.speed = kmh; }
       if (currentGear !== hud.gear) { gear.textContent = currentGear; hud.gear = currentGear; }
-      if (lit !== hud.lit) {
-        leds.forEach((led, index) => led.classList.toggle('is-on', index < lit));
-        hud.lit = lit;
-      }
-      if (shift !== hud.shift) { revBar.classList.toggle('is-shift', shift); hud.shift = shift; }
     }
 
     const tl = gsap.timeline({
@@ -561,34 +588,28 @@
         scrub: 0.6,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onRefresh: () => sequence?.resize(),
       },
       // Driven by the smoothed timeline (not raw scroll) so frames and HUD glide with the scrub.
       onUpdate() {
         const progress = this.progress();
         sequence?.seek(progress);
         updateHud(progress);
-        hero.classList.toggle('is-redline', progress > 0.965);
       },
     });
 
-    tl.to('.hero-cue', { autoAlpha: 0, duration: 0.04 }, 0)
-      .to('.hero-intro', { autoAlpha: 0, y: -26, duration: 0.07 }, 0.03)
-      .to('.hero-glow', { scale: 1.25, opacity: 0.7, duration: 1 }, 0);
+    // At rest there is only the headline and the car; the instruments appear once you accelerate.
+    tl.to('.hero-intro', { autoAlpha: 0, y: -26, duration: 0.07 }, 0.03)
+      .fromTo('.hero-dash', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.12);
 
     const windows = [[0.27, 0.42], [0.47, 0.67], [0.75, 1.2]];
-    if (isDesktop) {
-      // The headline drives off, the captions take its place and the car comes to the centre.
-      tl.to('.hero-eyebrow', { autoAlpha: 0, duration: 0.06 }, 0.08)
-        .to('.hero-title .line', { x: () => -window.innerWidth * 0.75, autoAlpha: 0, duration: 0.17, stagger: 0.025, ease: 'power2.in' }, 0.08)
-        .fromTo('.screen-view', { scale: 1.02, x: 0 }, { scale: 1.14, x: () => -window.innerWidth * 0.1, duration: 0.8, ease: 'sine.inOut' }, 0.18);
-    } else {
-      tl.fromTo('.screen-view', { scale: 1 }, { scale: 1.08, duration: 0.8 }, 0.18);
-    }
+    // The headline drives off and the captions take its place, so the car always has the stage to itself.
+    tl.to('.hero-eyebrow', { autoAlpha: 0, duration: 0.06 }, 0.08)
+      .to('.hero-title .line', { x: () => -window.innerWidth * (isDesktop ? 0.75 : 1), autoAlpha: 0, duration: 0.17, stagger: 0.025, ease: 'power2.in' }, 0.08)
+      .fromTo('.screen-view', { scale: 1 }, { scale: 1.08, duration: 1, ease: 'sine.inOut' }, 0);
     steps.forEach((step, index) => {
       const [enter, leave] = windows[index];
-      tl.fromTo(step, { autoAlpha: 0, x: isDesktop ? 120 : 0, y: isDesktop ? 0 : 28 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.08, ease: 'power2.out' }, enter);
-      if (leave < 1) tl.to(step, { autoAlpha: 0, x: isDesktop ? -120 : 0, y: isDesktop ? 0 : -24, duration: 0.06, ease: 'power2.in' }, leave);
+      tl.fromTo(step, { autoAlpha: 0, x: isDesktop ? 120 : 60 }, { autoAlpha: 1, x: 0, duration: 0.08, ease: 'power2.out' }, enter);
+      if (leave < 1) tl.to(step, { autoAlpha: 0, x: isDesktop ? -120 : -60, duration: 0.06, ease: 'power2.in' }, leave);
     });
     tl.to({}, { duration: 0.001 }, 1);
   }
@@ -1581,7 +1602,7 @@
     // Hold the hero hidden until the intro releases it.
     gsap.set('.hero-title .line-inner', { y: 0, yPercent: 112 });
     // On phones the photo is already painted: it stays visible and only its overlays wait.
-    gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen), .screen-dash' : '[data-hero-in]', { autoAlpha: 0 });
+    gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen)' : '[data-hero-in]', { autoAlpha: 0 });
     root.classList.remove('motion-pending');
     playIntro().then(heroEntrance);
   }
