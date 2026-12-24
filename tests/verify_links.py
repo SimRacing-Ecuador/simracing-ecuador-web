@@ -39,7 +39,7 @@ class Page(HTMLParser):
                     self.refs.append((tag, candidate.split()[0]))
                     if len(candidate.split()) > 1: self.descriptors.append(tuple(candidate.split()[:2]))
         if tag == 'img': self.images.append(attrs)
-        if tag == 'link' and attrs.get('rel') == 'preload' and attrs.get('as') == 'image': self.preloads.append(attrs['href'])
+        if tag == 'link' and attrs.get('rel') == 'preload' and attrs.get('as') == 'image': self.preloads.append((attrs['href'], attrs.get('fetchpriority')))
         if tag == 'a' and 'skip-link' in (attrs.get('class') or '').split(): self.skip_targets.append(attrs.get('href', ''))
         if tag == 'script' and attrs.get('type') == 'application/ld+json': self._in_ld, self._buffer = True, ''
 
@@ -110,7 +110,9 @@ for name, parser in pages.items():
             if actual is not None and int(descriptor[:-1]) != actual:
                 errors.append(f'{name}: srcset says {ref} is {descriptor} but the file is {actual}px wide')
     used = {ref.split('?')[0].lstrip('/') for tag, ref in parser.refs if tag in ('img', 'source')}
-    for href in parser.preloads:
+    for href, priority in parser.preloads:
+        # The preload starts the download, so the priority on the <img> itself arrives too late.
+        if priority != 'high': errors.append(f'{name}: the preload of {href} needs fetchpriority="high"')
         if href.split('?')[0].lstrip('/') not in used:
             errors.append(f'{name}: preloads {href} but never shows it (wasted download)')
 
