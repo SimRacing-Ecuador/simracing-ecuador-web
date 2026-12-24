@@ -403,7 +403,9 @@
       .fromTo('.hero-cue', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.1)
       .fromTo('.screen-dash', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
     if (!mobileNav.matches) {
-      tl.fromTo('.hero-screen', { autoAlpha: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.7, ease: 'expo.inOut', clearProps: 'clipPath' }, 0);
+      tl.fromTo('.hero-screen', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0)
+        // The lights come on: two flickers and then the room.
+        .fromTo('.screen-view', { opacity: 0 }, { keyframes: [{ opacity: 0.5, duration: 0.07 }, { opacity: 0.05, duration: 0.12 }, { opacity: 0.75, duration: 0.07 }, { opacity: 0.15, duration: 0.16 }, { opacity: 1, duration: 1.3, ease: 'power2.out' }] }, 0.25);
     }
     root.classList.remove('motion-pending');
     return tl;
@@ -460,7 +462,8 @@
       const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
       const w = image.naturalWidth * scale;
       const h = image.naturalHeight * scale;
-      context.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
+      // Keeps the top of the picture (the steering wheel) in view when the stage is wide.
+      context.drawImage(image, (width - w) / 2, (height - h) * 0.14, w, h);
       light?.drawImage(image, 0, 0, ambient.width, ambient.height);
       drawn = index;
       if (!ready) {
@@ -571,25 +574,21 @@
 
     tl.to('.hero-cue', { autoAlpha: 0, duration: 0.04 }, 0)
       .to('.hero-intro', { autoAlpha: 0, y: -26, duration: 0.07 }, 0.03)
-      .to('.hero-title .line:nth-child(1)', { x: () => -window.innerWidth * 0.02, duration: 1 }, 0)
-      .to('.hero-title .line:nth-child(3)', { x: () => window.innerWidth * 0.03, duration: 1 }, 0)
       .to('.hero-glow', { scale: 1.25, opacity: 0.7, duration: 1 }, 0);
 
-    const windows = [[0.1, 0.36], [0.42, 0.66], [0.72, 1.2]];
-
+    const windows = [[0.27, 0.42], [0.47, 0.67], [0.75, 1.2]];
     if (isDesktop) {
-      tl.fromTo('.hero-screen', { rotateY: -11, rotateX: 4, transformPerspective: 1400 }, { rotateY: 7, rotateX: -2, transformPerspective: 1400, duration: 0.55, ease: 'sine.inOut' }, 0)
-        .to('.hero-screen', { rotateY: 0, rotateX: 0, duration: 0.3, ease: 'sine.inOut' }, 0.5)
-        // The car arrives and the screen grows past its frame.
-        .fromTo('.hero-screen', { scale: 1, xPercent: 0, yPercent: 0 }, { scale: 1.22, xPercent: 9, yPercent: -4, duration: 0.42, ease: 'power2.inOut' }, 0.54)
-        .to('.screen-dash', { scale: 0.86, duration: 0.42, ease: 'power2.inOut' }, 0.54);
+      // The headline drives off, the captions take its place and the car comes to the centre.
+      tl.to('.hero-eyebrow', { autoAlpha: 0, duration: 0.06 }, 0.08)
+        .to('.hero-title .line', { x: () => -window.innerWidth * 0.75, autoAlpha: 0, duration: 0.17, stagger: 0.025, ease: 'power2.in' }, 0.08)
+        .fromTo('.screen-view', { scale: 1.02, x: 0 }, { scale: 1.14, x: () => -window.innerWidth * 0.1, duration: 0.8, ease: 'sine.inOut' }, 0.18);
     } else {
-      tl.fromTo('.hero-screen', { scale: 1 }, { scale: 1.06, duration: 0.45 }, 0.5);
+      tl.fromTo('.screen-view', { scale: 1 }, { scale: 1.08, duration: 0.8 }, 0.18);
     }
     steps.forEach((step, index) => {
       const [enter, leave] = windows[index];
-      tl.fromTo(step, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, enter);
-      if (leave < 1) tl.to(step, { autoAlpha: 0, y: -24, duration: 0.05, ease: 'power2.in' }, leave);
+      tl.fromTo(step, { autoAlpha: 0, x: isDesktop ? 120 : 0, y: isDesktop ? 0 : 28 }, { autoAlpha: 1, x: 0, y: 0, duration: 0.08, ease: 'power2.out' }, enter);
+      if (leave < 1) tl.to(step, { autoAlpha: 0, x: isDesktop ? -120 : 0, y: isDesktop ? 0 : -24, duration: 0.06, ease: 'power2.in' }, leave);
     });
     tl.to({}, { duration: 0.001 }, 1);
   }
@@ -768,21 +767,8 @@
     const base = $('.part-base', stage);
     const wheel = $('.part-wheel', stage);
     const pedals = $('.part-pedals', stage);
-    const bundle = $('.part-bundle', stage);
     const figures = $$('.stage-figure', stage);
     const steps = $$('.assembly-step', section);
-    // Where each part sits inside the real bundle photo (fractions of its box).
-    const fit = {
-      base: { cx: 0.87, cy: 0.45, w: 0.3 },
-      wheel: { cx: 0.615, cy: 0.36, w: 0.37 },
-      pedals: { cx: 0.285, cy: 0.49, w: 0.56 },
-    };
-    const converge = (element, box) => ({
-      x: () => bundle.offsetLeft + box.cx * bundle.offsetWidth - (element.offsetLeft + element.offsetWidth / 2),
-      y: () => bundle.offsetTop + box.cy * bundle.offsetHeight - (element.offsetTop + element.offsetHeight / 2),
-      scale: () => (box.w * bundle.offsetWidth) / element.offsetWidth,
-    });
-
     let currentStep = -1;
     const setStep = (step) => {
       if (step === currentStep) return;
@@ -812,45 +798,39 @@
       },
     });
 
-    // Each part arrives close to the camera, in front of its key figure; then all three take their place.
-    const close = (element, scale, from = {}) => ({
-      x: () => stage.offsetWidth / 2 - (element.offsetLeft + element.offsetWidth / 2) + (from.x || 0) * stage.offsetWidth,
-      y: () => stage.offsetHeight / 2 - (element.offsetTop + element.offsetHeight / 2) + ((from.y || 0) + 0.12) * stage.offsetHeight,
+    // Each part arrives close to the camera, in front of its key figure, and glides to its place
+    // while the next one is already coming in. The same three pictures stay on stage to the end.
+    const close = (element, scale, shiftX = 0, shiftY = 0) => ({
+      x: () => stage.offsetWidth * (0.5 + shiftX) - (element.offsetLeft + element.offsetWidth / 2),
+      y: () => stage.offsetHeight * (0.6 + shiftY) - (element.offsetTop + element.offsetHeight / 2),
       scale,
     });
+    const settle = { x: 0, y: 0, rotate: 0, scale: 1, duration: 1.3, ease: 'sine.inOut' };
+    const arrive = (element, at) => tl.fromTo(element, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16, ease: 'none' }, at);
     const figure = (index, at, leave) => {
-      tl.fromTo(figures[index], { autoAlpha: 0, xPercent: 12 }, { autoAlpha: 1, xPercent: 0, duration: 0.9 }, at);
-      if (leave) tl.to(figures[index], { autoAlpha: 0, xPercent: -12, duration: 0.45, ease: 'power2.in' }, leave);
+      tl.fromTo(figures[index], { autoAlpha: 0, xPercent: 10 }, { autoAlpha: 1, xPercent: 0, duration: 0.8 }, at);
+      if (leave) tl.to(figures[index], { autoAlpha: 0, xPercent: -10, duration: 0.5, ease: 'sine.in' }, leave);
     };
-    const dock = { x: 0, y: 0, scale: 1, duration: 0.9, ease: 'power3.inOut' };
 
     tl.addLabel('base', 0)
-      .fromTo(base, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14, ease: 'none' }, 'base')
-      .fromTo(base, { rotate: 22, ...close(base, 2.5, { x: 0.3 }) }, { rotate: 0, ...close(base, 1.6) }, 'base')
-      .addLabel('wheel', '+=0.35')
-      .to(base, { autoAlpha: 0, x: () => stage.offsetWidth * 0.5, duration: 0.45, ease: 'power2.in' }, 'wheel')
-      .fromTo(wheel, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14, ease: 'none' }, 'wheel+=0.35')
-      .fromTo(wheel, { rotate: -120, ...close(wheel, 2.6, { y: -0.2 }) }, { rotate: 0, ...close(wheel, 1.6), duration: 1.2 }, 'wheel+=0.35')
-      .addLabel('pedals', '+=0.35')
-      .to(wheel, { autoAlpha: 0, y: () => -stage.offsetHeight * 0.5, duration: 0.45, ease: 'power2.in' }, 'pedals')
-      .fromTo(pedals, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14, ease: 'none' }, 'pedals+=0.35')
-      .fromTo(pedals, { rotate: -14, ...close(pedals, 2.3, { x: -0.3, y: 0.2 }) }, { rotate: 0, ...close(pedals, 1.45) }, 'pedals+=0.35')
-      .addLabel('settle', '+=0.35')
-      .to(pedals, dock, 'settle')
-      .to([base, wheel], { autoAlpha: 1, duration: 0.3, ease: 'none' }, 'settle+=0.1')
-      .to([base, wheel], dock, 'settle')
-      .addLabel('assemble', '+=0.1')
-      .to(base, { ...converge(base, fit.base), duration: 0.9, ease: 'power3.inOut' }, 'assemble')
-      .to(wheel, { ...converge(wheel, fit.wheel), duration: 0.9, ease: 'power3.inOut' }, 'assemble')
-      .to(pedals, { ...converge(pedals, fit.pedals), duration: 0.9, ease: 'power3.inOut' }, 'assemble')
-      .fromTo(bundle, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 'assemble+=0.75')
-      .to([base, wheel, pedals], { autoAlpha: 0, duration: 0.25, ease: 'none' }, 'assemble+=0.85')
-      .fromTo('.assembly-price', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 'assemble+=0.1')
-      .to({}, { duration: 0.6 });
+      .fromTo(base, { rotate: 14, ...close(base, 1.9, 0.75) }, { rotate: 0, ...close(base, 1.4), duration: 1.1 }, 'base')
+      .addLabel('wheel', '+=0.3')
+      .to(base, settle, 'wheel')
+      .fromTo(wheel, { rotate: -140, ...close(wheel, 1.7, -0.2, 0.95) }, { rotate: -20, ...close(wheel, 1.18, -0.17, -0.08), duration: 1.3, ease: 'sine.out' }, 'wheel+=0.15')
+      .addLabel('pedals', '+=0.3')
+      .to(wheel, settle, 'pedals')
+      .fromTo(pedals, { rotate: -12, ...close(pedals, 1.5, -0.05, 1) }, { rotate: 0, ...close(pedals, 1.12, -0.19, 0.07), duration: 1.3, ease: 'sine.out' }, 'pedals+=0.15')
+      .addLabel('assemble', '+=0.3')
+      .to(pedals, settle, 'assemble')
+      .fromTo('.assembly-price', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 'assemble+=0.7')
+      .to({}, { duration: 0.7 });
+    arrive(base, 'base');
+    arrive(wheel, 'wheel+=0.15');
+    arrive(pedals, 'pedals+=0.15');
     figure(0, 'base', 'wheel');
-    figure(1, 'wheel+=0.3', 'pedals');
-    figure(2, 'pedals+=0.3', 'settle');
-    figure(3, 'assemble+=0.4');
+    figure(1, 'wheel+=0.35', 'pedals');
+    figure(2, 'pedals+=0.35', 'assemble');
+    figure(3, 'assemble+=0.55');
 
     setStep(0);
   }
@@ -864,8 +844,9 @@
   const ROAD = {
     length: 1000, step: 2, sight: 340,
     half: 3.6, lane: 1.8, eye: 1.5, focal: 1100, horizon: 480,
-    // from, ease in/out, hold (metres) and radius: positive bends right.
-    bends: [[130, 50, 60, 180], [395, 60, 100, -190], [730, 60, 40, 280]],
+    // from, ease in/out, hold (metres) and radius: positive bends right. Wide, open bends: a tight one
+    // swings the far end of the road across the screen and it looks as if the road itself slid sideways.
+    bends: [[130, 60, 50, 520], [395, 70, 90, -700], [730, 60, 40, 520]],
     signs: [95, 350, 925],
     altitude: [[0, 4], [115, 4], [320, 554], [375, 554], [905, 2850], [1000, 2850]],
   };
@@ -1018,7 +999,7 @@
     const roadside = (point, lit) => {
       const s = point.s;
       const outside = -Math.sign(point.bend);
-      const bent = Math.abs(point.bend) > 0.0035;
+      const bent = Math.abs(point.bend) > 0.0009;
       const railed = s > 290 && s < 900;
       const post = (right, height, width, colour) => {
         const foot = project(point, right, 0);
@@ -1188,12 +1169,13 @@
 
     const state = { s: 0, drawn: -1, turn: 0, rush: 0 };
     let dirty = true;
+    let aside = 0; // keeps the peak beside the names, and inside the narrow view of an upright phone
 
     const paint = () => {
       const { here, pitch, focal, scale } = road.draw(state.s, state.rush);
-      // The whole horizon swings the other way as the car turns.
+      // The mountains are far away: they barely move as the car turns.
       ranges.forEach(({ group, share }) => {
-        group.setAttribute('transform', `translate(${(-here.heading * focal * share).toFixed(1)} ${(pitch * focal * 0.45).toFixed(1)})`);
+        group.setAttribute('transform', `translate(${(aside * share - here.heading * focal * share * 0.3).toFixed(1)} ${(pitch * focal * 0.45).toFixed(1)})`);
       });
       gsap.set(wheel, { rotation: state.turn });
       gsap.set(scene, { rotation: state.turn * -0.022 });
@@ -1214,7 +1196,7 @@
     const drive = (time, delta) => {
       const elapsed = Math.min(delta, 60) / 1000;
       const moved = state.drawn < 0 ? 0 : state.s - state.drawn;
-      const wanted = curvature(state.s + 7) * 8200;
+      const wanted = curvature(state.s + 7) * 23000;
       const follow = (wanted - state.turn) * (1 - Math.exp(-elapsed * 4.5));
       state.turn += clamp(follow, -150 * elapsed, 150 * elapsed);
       const pace = clamp(Math.abs(moved) / Math.max(elapsed, 0.008) / 260, 0, 1);
@@ -1227,6 +1209,7 @@
     };
     const measure = () => {
       road.resize();
+      aside = window.innerWidth < window.innerHeight ? -480 : 380;
       signs.forEach((sign) => { sign.height = sign.element.offsetHeight || 1; });
       dirty = true;
     };
@@ -1270,8 +1253,8 @@
       .fromTo('.route-glow-night', { opacity: 0.3 }, { opacity: 1, duration: 0.6 }, 0.25)
       .fromTo('.route-lights', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.74)
       .fromTo('.route-stars', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3)
-      .fromTo('.route-mist', { opacity: 0, xPercent: -12 }, { opacity: 1, xPercent: 0, duration: 0.12 }, 0.3)
-      .to('.route-mist', { opacity: 0, xPercent: 14, duration: 0.16 }, 0.46)
+      .fromTo('.route-mist', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.3)
+      .to('.route-mist', { opacity: 0, duration: 0.16 }, 0.46)
       .fromTo('.route-progress i', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
       .fromTo('.route-copy:not(.route-arrival)', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.07, ease: 'power2.in' }, 0.07)
       .fromTo('.route-arrival', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.9);
