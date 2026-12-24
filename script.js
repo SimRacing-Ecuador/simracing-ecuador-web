@@ -576,7 +576,7 @@
       .to('.hero-intro', { autoAlpha: 0, y: -26, duration: 0.07 }, 0.03)
       .to('.hero-glow', { scale: 1.25, opacity: 0.7, duration: 1 }, 0);
 
-    const windows = [[0.2, 0.4], [0.47, 0.67], [0.75, 1.2]];
+    const windows = [[0.27, 0.42], [0.47, 0.67], [0.75, 1.2]];
     if (isDesktop) {
       // The headline drives off, the captions take its place and the car comes to the centre.
       tl.to('.hero-eyebrow', { autoAlpha: 0, duration: 0.06 }, 0.08)

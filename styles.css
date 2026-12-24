@@ -2329,7 +2329,7 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
     mask-composite: intersect;
   }
   .hero-copy { container-type: normal; }
-  .screen-grade { background: radial-gradient(46% 46% at 60% 40%, #8ccdec 0%, #2f7dab 36%, #0a273d 72%, #05080d 100%); }
+  .screen-grade { background: radial-gradient(66% 72% at 66% 46%, #a5dbf5 0%, #4aa3d3 40%, #17547c 72%, #05080d 100%); }
   .hero-title { font-size: min(9.6vw, 19svh); filter: drop-shadow(0 4px 22px rgba(5, 8, 13, .8)); }
   .hero-lede { max-width: 40ch; }
   .hero-ambient { opacity: calc(.3 + var(--speed, 0) * .5); }
