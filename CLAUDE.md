@@ -57,5 +57,5 @@ Every verification above must exit with code 0 before any commit or pull request
    - Accents: Electric Blue `--cyan: #00b8f2`, Yellow `--yellow: #ffd400`, Deep Blue `--blue: #075a9e`, Red `--red: #ed1c24`
    - Headings: Archivo font, 72% condensed uppercase, italic highlights
    - Data & Telemetry: JetBrains Mono
-6. **Data Integrity:** Never alter prices or specs ($350 chair cockpit, $185 tripod, $580 MOZA R3, $675 R5, $1.640 R9 kit, $1.820 R12 kit) or contact info (`098 901 9836`, WhatsApp, `@SimRacingEcuador`).
+6. **Data Integrity:** Never alter prices or specs ($350 chair cockpit, $185 tripod, $580 MOZA R3, $675 R5, $1.640 R9 kit, $1.820 R12 kit) or contact info (landline `02 334 1561`, mobile and WhatsApp `098 901 9836`, `@SimRacingEcuador`).
 7. **Accessibility:** Preserve `prefers-reduced-motion` fallbacks and responsive breakpoints (380px, 680px, 960px).
