@@ -112,7 +112,7 @@ def store(pages):
             'geo':GEO,'hasMap':MAPS,'currenciesAccepted':'USD',
             'priceRange':'USD '+f"{min(prices)}–{max(prices):,}".replace(',', '.'),
             'contactPoint':{'@type':'ContactPoint','telephone':'+593989019836','contactType':'sales','areaServed':'EC','availableLanguage':'es'},
-            'knowsAbout':['Simracing','Simuladores de carreras','Volantes Direct Drive','Cockpits para simulación','Simulación de vuelo'],
+            'knowsAbout':['Simracing','Simuladores de carreras','Volantes Direct Drive','Cockpits para simulación','Force Feedback','Simulación de vuelo'],
             'hasOfferCatalog':{'@type':'OfferCatalog','name':'Catálogo de simracing en Ecuador','url':BASE+'productos'},
             'sameAs':['https://www.instagram.com/SimRacingEcuador/','https://www.facebook.com/simracingec','https://www.tiktok.com/@simracingec']}
 
@@ -128,6 +128,13 @@ def visible_faq(source):
                 entries.append({'@type': 'Question', 'name': plain(question[1]),
                                 'acceptedAnswer': {'@type': 'Answer', 'text': answer}})
     return entries
+
+
+def visible_terms(source, url):
+    """DefinedTerm entries taken from the words actually explained in <ul data-glossary>."""
+    return [{'@type': 'DefinedTerm', '@id': f'{url}#{term}', 'name': plain(name).rstrip(':'), 'description': plain(text), 'url': f'{url}#{term}'}
+            for block in re.findall(r'<ul data-glossary>([\s\S]*?)</ul>', source)
+            for term, name, text in re.findall(r'<li id="([^"]+)"><strong>([\s\S]*?)</strong>([\s\S]*?)</li>', block)]
 
 
 LASTMOD = ROOT / 'seo-lastmod.json'
@@ -265,6 +272,8 @@ def render_pages(script_versions, ledger):
             graph.append({'@type':'Article','@id':url+'#article','headline':article['headline'],'description':data['description'],'image':image,
                           'datePublished':article['published'],'dateModified':modified,'inLanguage':'es-EC',
                           'author':organization,'publisher':organization,'mainEntityOfPage':{'@id':url+'#page'}})
+        terms = visible_terms(source, url)
+        if terms: graph.append({'@type':'DefinedTermSet','@id':url+'#glossary','name':data['name'],'url':url,'inLanguage':'es-EC','hasDefinedTerm':terms})
         faq = visible_faq(source)
         if faq: graph.append({'@type':'FAQPage','@id':url+'#faq','url':url,'inLanguage':'es-EC','mainEntity':faq})
         tags += ['<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')+'</script>', END]

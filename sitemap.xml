@@ -66,6 +66,21 @@
     <image:image><image:loc>https://simracingec.com/optimized/logitech-g29-ai.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://simracingec.com/logitech-g29-vs-moza-r3</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image><image:loc>https://simracingec.com/optimized/r3-bundle-cut.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://simracingec.com/moza-r3-vs-r5</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image><image:loc>https://simracingec.com/optimized/moza-r5-base-ai.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://simracingec.com/volante-con-palanca-y-embrague</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image><image:loc>https://simracingec.com/optimized/logitech-g29-bundle.webp</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://simracingec.com/tienda-simracing-quito</loc>
     <lastmod>2026-12-23</lastmod>
     <image:image><image:loc>https://simracingec.com/optimized/setup-garage-bg.webp</image:loc></image:image>
@@ -74,6 +89,11 @@
     <loc>https://simracingec.com/que-es-simracing</loc>
     <lastmod>2026-12-23</lastmod>
     <image:image><image:loc>https://simracingec.com/optimized/pitlane-community-bg.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://simracingec.com/glosario-simracing</loc>
+    <lastmod>2026-12-23</lastmod>
+    <image:image><image:loc>https://simracingec.com/optimized/moza-r12-kit-hero-cutout-ai.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://simracingec.com/cockpit-con-silla</loc>
