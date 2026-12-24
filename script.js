@@ -865,9 +865,10 @@
   const ROAD = {
     length: 1000, step: 2, sight: 340,
     half: 3.6, lane: 1.8, eye: 1.5, focal: 1100, horizon: 480,
-    // from, ease in/out, hold (metres) and radius: positive bends right. Wide, open bends: a tight one
-    // swings the far end of the road across the screen and it looks as if the road itself slid sideways.
-    bends: [[130, 60, 50, 520], [395, 70, 90, -700], [730, 60, 40, 520]],
+    // from, ease in/out, hold (metres) and radius: positive bends right. Very wide bends on level ground:
+    // a tight one swings the far end across the screen, and a crest hides part of the road so that the
+    // rest shows up behind it like a different road.
+    bends: [[120, 110, 60, 1500], [420, 120, 80, -1600], [720, 90, 40, 1500]],
     signs: [95, 350, 925],
     altitude: [[0, 4], [115, 4], [320, 554], [375, 554], [905, 2850], [1000, 2850]],
   };
@@ -882,17 +883,15 @@
   const curvature = (s) => ROAD.bends.reduce((sum, [from, ease, hold, radius]) => (
     sum + (smooth(from, from + ease, s) - smooth(from + ease + hold, from + ease * 2 + hold, s)) / radius), 0);
 
-  // Centre line: position, heading and height every ROAD.step metres.
+  // Centre line: position and heading every ROAD.step metres.
   function surveyRoad() {
     const track = [];
-    let x = 0; let z = 0; let heading = 0; let height = 0;
+    let x = 0; let z = 0; let heading = 0;
     for (let s = 0; s <= ROAD.length + ROAD.sight + 20; s += ROAD.step) {
-      track.push({ s, x, z, heading, height, bend: curvature(s) });
+      track.push({ s, x, z, heading, bend: curvature(s) });
       heading += curvature(s + ROAD.step / 2) * ROAD.step;
       x += Math.sin(heading) * ROAD.step;
       z += Math.cos(heading) * ROAD.step;
-      const grade = 0.05 * smooth(90, 260, s) * (1 - smooth(880, 980, s)) + 0.014 * Math.sin(s / 62) * smooth(60, 160, s);
-      height += grade * ROAD.step;
     }
     return track;
   }
@@ -920,19 +919,17 @@
       const a = track[index];
       const b = track[index + 1];
       const between = (key) => a[key] + (b[key] - a[key]) * part;
-      return { s, x: between('x'), z: between('z'), heading: between('heading'), height: between('height'), bend: between('bend') };
+      return { s, x: between('x'), z: between('z'), heading: between('heading'), bend: between('bend') };
     };
 
     // Camera for a position on the road; project() turns (point, metres right, metres up) into pixels.
-    const view = { sin: 0, cos: 1, x: 0, z: 0, height: 0, pitch: 0, focal: ROAD.focal };
+    const view = { sin: 0, cos: 1, x: 0, z: 0, focal: ROAD.focal };
     const place = (s, rush) => {
       const here = at(s);
       view.sin = Math.sin(here.heading);
       view.cos = Math.cos(here.heading);
       view.x = here.x + ROAD.lane * view.cos;
       view.z = here.z - ROAD.lane * view.sin;
-      view.height = here.height + ROAD.eye;
-      view.pitch = (at(s + 26).height - here.height) / 26;
       view.focal = ROAD.focal * (1 - rush * 0.07);
       return here;
     };
@@ -944,7 +941,7 @@
       const ratio = (view.focal * size.scale) / depth;
       return {
         x: size.width / 2 + side * ratio,
-        y: ROAD.horizon * size.scale - (point.height + up - view.height - view.pitch * depth) * ratio,
+        y: ROAD.horizon * size.scale - (up - ROAD.eye) * ratio,
         depth,
         ratio,
       };
@@ -965,13 +962,11 @@
     const shine = (point, radius, alpha) => {
       const reach = radius * point.ratio;
       if (reach < 0.4) return;
-      context.globalAlpha = alpha;
+      const visible = context.globalAlpha;
+      context.globalAlpha = alpha * visible;
       context.drawImage(glow, point.x - reach, point.y - reach, reach * 2, reach * 2);
-      context.globalAlpha = 1;
+      context.globalAlpha = visible;
     };
-
-    // The hillside cut on the left rises as the road leaves the coast.
-    const bank = (s) => 4.6 * smooth(180, 420, s) * (1 - smooth(850, 950, s)) * (0.72 + 0.28 * Math.sin(s / 17) * Math.sin(s / 41 + 1));
 
     const tree = (point, right, seed, lit) => {
       const foot = project(point, right, -0.2);
@@ -1000,6 +995,7 @@
       }
       context.beginPath(); // pines on the way up
       context.moveTo(foot.x - tall * 0.02, foot.y);
+      context.lineTo(foot.x - tall * 0.02, foot.y - tall * 0.14);
       for (let tier = 0; tier < 4; tier += 1) {
         const y = foot.y - tall * (0.14 + tier * 0.2);
         const reach = tall * (0.2 - tier * 0.042);
@@ -1013,15 +1009,13 @@
         context.lineTo(foot.x + reach * 0.42, y - tall * 0.16);
         context.lineTo(foot.x + reach, y);
       }
+      context.lineTo(foot.x + tall * 0.02, foot.y - tall * 0.14);
       context.lineTo(foot.x + tall * 0.02, foot.y);
       context.fill();
     };
 
     const roadside = (point, lit) => {
       const s = point.s;
-      const outside = -Math.sign(point.bend);
-      const bent = Math.abs(point.bend) > 0.0009;
-      const railed = s > 290 && s < 900;
       const post = (right, height, width, colour) => {
         const foot = project(point, right, 0);
         const head = project(point, right, height);
@@ -1032,34 +1026,15 @@
       };
       if (s % 10 === 0) {
         if (chance(s) > 0.35) tree(point, 14 + chance(s + 1) * 22, s, lit * 0.6);
-        if (bank(s) < 0.6 && chance(s + 9) > 0.4) tree(point, -14 - chance(s + 2) * 20, s + 9, lit * 0.6);
+        if (chance(s + 9) > 0.4) tree(point, -14 - chance(s + 2) * 20, s + 9, lit * 0.6);
       }
-      if (railed && s % 4 === 0) post(4.7, 0.62, 0.12, mix([24, 36, 52], [120, 138, 156], lit));
       if (s % 20 === 0) {
         [-4.25, 4.25].forEach((right) => {
-          if (right > 0 && railed) return;
           const head = post(right, 0.95, 0.12, mix([40, 54, 72], [226, 232, 240], lit));
           context.fillStyle = right > 0 ? '#ffd400' : '#ed1c24';
           const dot = Math.max(1, 0.12 * head.ratio);
           context.fillRect(head.x - dot / 2, head.y + dot, dot, dot * 1.6);
         });
-      }
-      if (bent && s % 14 === 0) { // chevron boards outside each bend
-        const right = outside * 5.3;
-        const foot = post(right, 0.9, 0.1, mix([24, 36, 52], [110, 126, 144], lit));
-        const half = 0.42 * foot.ratio;
-        if (half > 0.8) {
-          const turn = -outside;
-          context.fillStyle = mix([96, 82, 14], [255, 212, 0], 0.35 + lit * 0.65);
-          context.fillRect(foot.x - half, foot.y - half * 2.3, half * 2, half * 2.3);
-          context.strokeStyle = '#05080d';
-          context.lineWidth = half * 0.5;
-          context.beginPath();
-          context.moveTo(foot.x - turn * half * 0.45, foot.y - half * 2);
-          context.lineTo(foot.x + turn * half * 0.4, foot.y - half * 1.15);
-          context.lineTo(foot.x - turn * half * 0.45, foot.y - half * 0.3);
-          context.stroke();
-        }
       }
       if (s % 32 === 0 && (s < 70 || s > 880)) { // street lamps in the cities
         post(6, 7, 0.12, mix([20, 32, 48], [70, 88, 108], lit));
@@ -1114,15 +1089,18 @@
           const far = points[index + 1];
           const ahead = near.s - s;
           const lit = Math.max(0, 1 - ahead / 95) ** 1.6; // reach of the headlights
-          const haze = smooth(150, ROAD.sight, ahead);
+          const haze = smooth(90, ROAD.sight - 40, ahead);
           const low = project(near, 0, 0);
           const high = project(far, 0, 0);
           const stripe = Math.floor(near.s / 6) % 2;
-          context.fillStyle = mix(stripe ? [8, 15, 24] : [7, 12, 20], stripe ? [17, 32, 42] : [13, 25, 34], lit);
+          const ground = [7, 13, 21].map((dark, channel) => dark + ([15, 28, 38][channel] - dark) * lit);
+          context.fillStyle = mix(ground, ground, 0);
           // In a bend one side of the strip is nearer than the other: start below its lowest edge
           // so the ground never covers asphalt that is already painted.
           const top = Math.max(high.y, project(far, ROAD.half + 0.4, 0).y, project(far, -ROAD.half - 0.4, 0).y) + 0.5;
           context.fillRect(0, top, size.width, Math.max(1, low.y - top + (top - high.y) * 2 + 3));
+          // The road and everything beside it come out of the dark little by little: nothing pops up far away.
+          context.globalAlpha = 1 - haze;
           band(mix(stripe ? [21, 31, 46] : [19, 28, 42], stripe ? [55, 69, 87] : [51, 64, 81], lit), near, far, -ROAD.half - 0.35, ROAD.half + 0.35);
           if (ahead < 230) {
             const paint = mix([62, 78, 98], [242, 244, 247], 0.25 + lit * 0.75);
@@ -1135,16 +1113,9 @@
               band(yellow, near, far, 0.07, 0.2);
             } else if (Math.floor(near.s / 4) % 3 === 0) band(yellow, near, far, -0.08, 0.08);
           }
-          const rise = bank(near.s);
-          if (rise > 0.05) {
-            band(mix([8, 22, 36], [30, 56, 74], lit * (stripe ? 0.9 : 0.75)), near, far, -5, -6.6, 0, rise * 0.62);
-            shape(mix([7, 18, 30], [20, 42, 58], lit), [
-              project(near, -6.6, rise * 0.62), project(near, -13, rise), project(far, -13, bank(far.s)), project(far, -6.6, bank(far.s) * 0.62),
-            ]);
-          }
-          if (near.s > 290 && near.s < 900) band(mix([30, 46, 66], [168, 184, 200], lit), near, far, 4.6, 4.6, 0.5, 0.78);
-          if (index) roadside(near, lit * (1 - haze));
+          if (index) roadside(near, lit);
           traffic.forEach((position) => { if (position - s >= 60 && position >= near.s && position < far.s) car(position, lit); });
+          context.globalAlpha = 1;
         }
         // Close by, the glare goes over the asphalt in front of the car.
         traffic.forEach((position) => { if (position > s && position - s < 60) car(position, (1 - (position - s) / 95) ** 1.6); });
@@ -1163,7 +1134,7 @@
         context.fillStyle = beam;
         context.fillRect(-1, -1, 2, 2);
         context.restore();
-        return { here, pitch: view.pitch, focal: view.focal, scale: size.scale };
+        return { here, focal: view.focal };
       },
     };
   }
@@ -1193,10 +1164,10 @@
     let aside = 0; // keeps the peak beside the names, and inside the narrow view of an upright phone
 
     const paint = () => {
-      const { here, pitch, focal, scale } = road.draw(state.s, state.rush);
+      const { here, focal } = road.draw(state.s, state.rush);
       // The mountains are far away: they barely move as the car turns.
       ranges.forEach(({ group, share }) => {
-        group.setAttribute('transform', `translate(${(aside * share - here.heading * focal * share * 0.3).toFixed(1)} ${(pitch * focal * 0.45).toFixed(1)})`);
+        group.setAttribute('transform', `translate(${(aside * share - here.heading * focal * share * 0.3).toFixed(1)} 0)`);
       });
       gsap.set(wheel, { rotation: state.turn });
       gsap.set(scene, { rotation: state.turn * -0.022 });
@@ -1210,14 +1181,13 @@
         const size = (1.5 * foot.ratio) / sign.height;
         sign.element.style.transform = `translate(${foot.x.toFixed(1)}px, ${(foot.y - 1.5 * foot.ratio).toFixed(1)}px) translate(-50%, -100%) scale(${size.toFixed(4)})`;
       });
-      return scale;
     };
 
     // The wheel has weight: it follows the bend with its own inertia, however fast the page moves.
     const drive = (time, delta) => {
       const elapsed = Math.min(delta, 60) / 1000;
       const moved = state.drawn < 0 ? 0 : state.s - state.drawn;
-      const wanted = curvature(state.s + 7) * 23000;
+      const wanted = curvature(state.s + 7) * 48000;
       const follow = (wanted - state.turn) * (1 - Math.exp(-elapsed * 4.5));
       state.turn += clamp(follow, -150 * elapsed, 150 * elapsed);
       const pace = clamp(Math.abs(moved) / Math.max(elapsed, 0.008) / 260, 0, 1);
@@ -1274,8 +1244,6 @@
       .fromTo('.route-glow-night', { opacity: 0.3 }, { opacity: 1, duration: 0.6 }, 0.25)
       .fromTo('.route-lights', { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.74)
       .fromTo('.route-stars', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3)
-      .fromTo('.route-mist', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.3)
-      .to('.route-mist', { opacity: 0, duration: 0.16 }, 0.46)
       .fromTo('.route-progress i', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
       .fromTo('.route-copy:not(.route-arrival)', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.07, ease: 'power2.in' }, 0.07)
       .fromTo('.route-arrival', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.9);

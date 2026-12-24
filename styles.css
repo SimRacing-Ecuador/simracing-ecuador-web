@@ -1931,7 +1931,9 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 .route-ridge { fill: none; stroke: var(--cyan); stroke-width: 1.5; stroke-linejoin: round; opacity: .7; }
 .route-ridge-mid { opacity: .34; }
 .route-lights { fill: var(--yellow); fill-opacity: .75; }
-.route-ground { fill: #070c14; }
+.route-ground { fill: #070d15; }
+/* The still road is only for pages without motion: behind the driven one it would show up as a second road. */
+.motion-ready .route-still { display: none; }
 
 .route-dash { fill: var(--yellow); }
 .route-pin::after { position: absolute; right: 0; bottom: 0; left: 0; z-index: 0; height: 18%; background: linear-gradient(0deg, var(--ink), transparent); pointer-events: none; content: ""; }
@@ -2092,11 +2094,10 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
   .part-pedals { width: 44%; }
 }
 
-/* ---- Route: names behind the mountains, mist and stars -------------------- */
+/* ---- Route: names behind the mountains and stars -------------------- */
 .route-place { font-family: var(--sans); font-size: 250px; font-stretch: 66%; font-style: italic; font-weight: 850; letter-spacing: -.01em; text-anchor: middle; text-transform: uppercase; fill: var(--cyan); opacity: 0; }
 .route-place-long { font-size: 216px; }
 .route-stars { fill: var(--paper); fill-opacity: .7; opacity: 0; }
-.route-mist { position: absolute; inset: 26% -20% 14%; opacity: 0; background: radial-gradient(46% 26% at 26% 46%, rgba(160, 190, 214, .5), transparent), radial-gradient(52% 22% at 68% 40%, rgba(160, 190, 214, .46), transparent), radial-gradient(60% 30% at 50% 62%, rgba(110, 146, 176, .34), transparent); pointer-events: none; }
 @media (max-width: 960px) {
   .route-place { font-size: 88px; }
   .route-place-long { font-size: 60px; }
