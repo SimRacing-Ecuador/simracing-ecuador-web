@@ -237,8 +237,8 @@
     if (target.hasAttribute('data-consent-reject')) { choose('rejected'); return; }
     if (target.hasAttribute('data-consent-close')) { closePanel(); return; }
     if (target.matches('[data-load-video]')) {
-      const frame = document.querySelector('iframe[data-video-src]');
-      if (frame && !frame.src) { frame.src = frame.dataset.videoSrc; target.hidden = true; }
+      const frame = target.parentElement.querySelector('iframe[data-video-src]');
+      if (frame && !frame.src) { frame.src = frame.dataset.videoSrc + '&autoplay=1&playsinline=1'; target.hidden = true; frame.focus(); }
       return;
     }
     if (target.tagName !== 'A') return;

@@ -34,7 +34,7 @@
     "title": "Volantes y pedales de simracing en Ecuador | SimRacing Ecuador",
     "description": "Volantes para simulador de carreras en Ecuador: Logitech G29 desde $375 y MOZA Direct Drive de 3,9 a 12 Nm. Para PS5, Xbox y PC, con envíos al país.",
     "name": "Volantes y pedales",
-    "image": "optimized/logitech-g29-bundle.webp",
+    "image": "optimized/logitech-g29-ai.webp",
     "parent": "productos.html",
     "collection": [
       "logitech-g29.html",
@@ -72,7 +72,7 @@
     "title": "Volante para PS5 y PS4 en Ecuador | SimRacing Ecuador",
     "description": "Volante para PS5 en Ecuador: Logitech G29 con pedales a $375, compatible con PS5, PS4 y PC. Setups con trípode o cockpit y envíos a todo el país.",
     "name": "Volante para PS5",
-    "image": "optimized/logitech-g29-driver.webp",
+    "image": "optimized/logitech-g29-ai.webp",
     "parent": "productos.html",
     "collection": [
       "logitech-g29.html"
@@ -120,7 +120,7 @@
     "title": "Volante para Gran Turismo 7, Forza y F1 25 | SimRacing Ecuador",
     "description": "Qué volante sirve para Gran Turismo 7, Forza Horizon, F1 25 y Euro Truck Simulator 2 en PS5, Xbox y PC. Precios en Ecuador desde $375 con pedales.",
     "name": "Volante por juego",
-    "image": "optimized/logitech-g29-driver.webp",
+    "image": "optimized/logitech-g29-ai.webp",
     "parent": "productos.html",
     "collection": [
       "logitech-g29.html",
@@ -177,7 +177,7 @@
     "title": "Volante con palanca de cambios y embrague | SimRacing Ecuador",
     "description": "Volante con palanca de cambios y embrague en Ecuador: qué trae el Logitech G29 de $375, qué palanca le sirve y dónde montarla. PS5, PS4 y PC.",
     "name": "Volante con palanca y embrague",
-    "image": "optimized/logitech-g29-bundle.webp",
+    "image": "optimized/logitech-g29-ai.webp",
     "parent": "productos.html",
     "collection": [
       "logitech-g29.html",
@@ -275,7 +275,7 @@
     "title": "Logitech G29 en Ecuador: precio $375 | SimRacing Ecuador",
     "description": "Logitech G29 a $375 en Ecuador: volante con Force Feedback, 900° de giro y tres pedales para PS5, PS4 y PC. Tienda en Quito y envíos al país.",
     "name": "Logitech G29",
-    "image": "optimized/logitech-g29-bundle.webp",
+    "image": "optimized/logitech-g29-ai.webp",
     "item_id": "logitech-g29",
     "category": "Volantes y pedales",
     "price": 375,

@@ -144,10 +144,12 @@ require('/#comunidad"><span class="nav-index">03</span><span class="nav-label">C
 
 # ---- Product sheets ---------------------------------------------------------
 for detail in ("youtube.com/embed/Qryc6QBhAPc", "Placa para Volante Ajustable", "Diseño Plegable", "522x831x815mm", "20kg (44lbs)",
-               "optimized/tripode-pies-ai.webp", "optimized/tripode-cockpit-ai.webp", "optimized/tripode-volante.webp",
+               "optimized/tripode-pies-ai.webp", "optimized/tripode-cockpit-ai.webp", "optimized/tripode-placa.webp",
                "optimized/tripode-plegado-ai.webp", "optimized/tripode-ajuste-ai.webp", "$185"):
     require(detail in tripod, f"Missing tripod product detail: {detail}")
 require('data-video-src="https://www.youtube.com/embed/Qryc6QBhAPc?rel=0&amp;modestbranding=1"' in tripod, "Tripod video must use the canonical YouTube embed URL after an explicit click")
+for name, page in (("tripod", tripod), ("G29", g29)):
+    require('referrerpolicy="strict-origin-when-cross-origin"' in page and 'referrerpolicy="no-referrer"' not in page, f"{name} video needs a referrer: without it YouTube answers with error 153")
 for asset in ("hero", "rear", "scene", "cover", "folded", "wheel-plate", "pedal-plate", "mounting", "dimensions"):
     require(f"optimized/cockpit-silla-{asset}.webp" in chair, f"Missing chair cockpit asset: {asset}")
 for detail in ("Diseño plegable", "Soporte para palanca de cambios ajustable", "Puntos de montaje pretaladrados", "Placa de volante inclinable",
@@ -171,7 +173,7 @@ for detail in ("youtube.com/embed/IKJ4k8QA4Hk", "sandbox=", "900 grados de giro 
                "Cuero cosido a mano", "Termoplástico polioximetileno (POM)", "Windows® 11",
                "Dos años de garantía de hardware limitada", "941-000111", "941-000122"):
     require(detail in g29, f"Missing Logitech G29 detail: {detail}")
-for asset in ("bundle", "driver", "wheel-detail", "pedals", "wheel"):
+for asset in ("ai", "hero-cutout-ai", "driver", "wheel-detail", "pedals"):
     require(f"optimized/logitech-g29-{asset}.webp" in g29, f"Missing Logitech G29 asset: {asset}")
 require('href="/logitech-g29"' in products, "Logitech G29 must open its own detail page from the catalog")
 require("$375" in products, "Logitech G29 catalog price must be $375")
