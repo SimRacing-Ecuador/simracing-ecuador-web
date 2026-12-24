@@ -151,6 +151,40 @@
       "published": "2026-12-21"
     }
   },
+  "logitech-g29-vs-moza-r3.html": {
+    "title": "Logitech G29 vs MOZA R3: cuál elegir | SimRacing Ecuador",
+    "description": "Logitech G29 vs MOZA R3: consolas compatibles, fuerza, pedales y precio en Ecuador. El G29 cuesta $375 y el MOZA R3 Bundle Direct Drive, $580.",
+    "name": "Logitech G29 vs MOZA R3",
+    "image": "optimized/r3-bundle-cut.webp",
+    "parent": "productos.html",
+    "article": {
+      "headline": "Logitech G29 vs MOZA R3: cuál elegir",
+      "published": "2026-12-23"
+    }
+  },
+  "moza-r3-vs-r5.html": {
+    "title": "MOZA R3 vs R5: diferencias y precio | SimRacing Ecuador",
+    "description": "MOZA R3 vs R5: fuerza, consolas, contenido y precio en Ecuador. El R3 trae volante y pedales por $580. También comparamos el R9 Kit y el R12 Kit.",
+    "name": "MOZA R3 vs R5",
+    "image": "optimized/moza-r5-base-ai.webp",
+    "parent": "productos.html",
+    "article": {
+      "headline": "MOZA R3 vs R5: diferencias y precio",
+      "published": "2026-12-23"
+    }
+  },
+  "volante-con-palanca-y-embrague.html": {
+    "title": "Volante con palanca de cambios y embrague | SimRacing Ecuador",
+    "description": "Volante con palanca de cambios y embrague en Ecuador: qué trae el Logitech G29 de $375, qué palanca le sirve y dónde montarla. PS5, PS4 y PC.",
+    "name": "Volante con palanca y embrague",
+    "image": "optimized/logitech-g29-bundle.webp",
+    "parent": "productos.html",
+    "collection": [
+      "logitech-g29.html",
+      "moza-r3.html",
+      "cockpit-con-silla.html"
+    ]
+  },
   "tienda-simracing-quito.html": {
     "title": "Tienda de simracing en Quito y envíos a Ecuador | SimRacing Ecuador",
     "description": "Tienda de simracing en Quito (Av. Eloy Alfaro N40-413) con cita previa: volantes, pedales y cockpits. Envíos a Guayaquil, Cuenca y todo el Ecuador.",
@@ -165,6 +199,16 @@
     "article": {
       "headline": "Qué es el simracing y cómo empezar en Ecuador",
       "published": "2026-12-05"
+    }
+  },
+  "glosario-simracing.html": {
+    "title": "Glosario de simracing: Direct Drive, Nm y más | SimRacing Ecuador",
+    "description": "Glosario de simracing en español: qué es Direct Drive, Nm, Force Feedback, célula de carga, sensor Hall, cockpit, trail braking y más términos.",
+    "name": "Glosario de simracing",
+    "image": "optimized/moza-r12-kit-hero-cutout-ai.webp",
+    "article": {
+      "headline": "Glosario de simracing: palabras clave para empezar",
+      "published": "2026-12-23"
     }
   },
   "cockpit-con-silla.html": {

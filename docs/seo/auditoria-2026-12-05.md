@@ -87,3 +87,20 @@ Después de publicar: reenviar el sitemap, pedir indexación de las páginas nue
 - «simracing quito»: 1 Facebook · 2 Instagram · **3 simracingec.com**.
 - Línea base sin marca, antes de indexar las páginas nuevas: «volante ps5 ecuador», «cockpit simracing ecuador» y «moza racing ecuador» no muestran la web en el top 10. Por delante: MercadoLibre, pcgaming.com.ec, nomadaware.com.ec, idcmayoristas.com. Repetir cuando Search Console muestre las páginas nuevas como indexadas.
 - Bing pide un captcha para `site:`; se comprobará desde Bing Webmaster Tools cuando el propietario lo conecte.
+
+## Tercera ronda, 23 de diciembre de 2026
+
+Cuatro páginas para búsquedas que el sitio no respondía. Cada una trata un tema distinto y usa datos de las fichas.
+
+| URL | Búsquedas objetivo |
+|---|---|
+| `/logitech-g29-vs-moza-r3` | G29 vs MOZA R3, qué volante comprar para empezar |
+| `/moza-r3-vs-r5` | MOZA R3 vs R5, MOZA R9 vs R12, cuántos Nm necesito |
+| `/volante-con-palanca-y-embrague` | volante con palanca de cambios, volante con embrague, palanca para G29 |
+| `/glosario-simracing` | qué es Direct Drive, qué significa Nm, célula de carga, Force Feedback (con `DefinedTermSet`) |
+
+Sinónimos añadidos en páginas existentes: timón, simulador de conducción, butaca, cabina, rig. No se crean páginas repetidas por ciudad ni listas ocultas de palabras: Google las trata como spam.
+
+El dato de los dos pedales del MOZA R3 sale del extracto de la página de MOZA en el buscador y de varias tiendas. Falta comprobarlo con la caja que se vende en Ecuador.
+
+Después de publicar: `python3 tools/indexnow.py` y pedir la indexación de las cuatro URL en Search Console.
