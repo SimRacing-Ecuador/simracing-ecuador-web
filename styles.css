@@ -1364,12 +1364,14 @@ article.control-row-link:is(:hover, :focus-within) a.price-ask span { color: var
   align-items: start;
   gap: clamp(24px, 4vw, 56px);
 }
-:is(.tripod-intro-grid, .chair-intro-grid, .r3-intro-grid) .product-code { padding-top: 10px; }
+/* El celeste sobre fondo claro daba 2,08:1; el azul de marca pasa de 6:1. */
+:is(.tripod-intro-grid, .chair-intro-grid, .r3-intro-grid) .product-code { padding-top: 10px; color: var(--blue); }
 :is(.tripod-intro, .chair-intro, .r3-intro, .tripod-video-section, .chair-gallery, .tripod-features, .chair-features, .r3-components, .tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .moza-kit-section, .r3-compatibility) h2 { font-size: clamp(2.8rem, 5.8vw, 6.2rem); }
 :is(.tripod-intro-grid, .chair-intro-grid) > p:last-child, .r3-intro-grid > div { max-width: 40ch; color: var(--ink-dim); font-size: 1.04rem; }
 .r3-intro-grid > div { display: grid; gap: 18px; }
 .product-section-heading { display: grid; grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); gap: 16px clamp(24px, 4vw, 56px); margin-bottom: clamp(36px, 5vw, 64px); }
-.product-section-heading .product-code { align-self: start; padding-top: 10px; }
+.product-section-heading .product-code { align-self: start; padding-top: 10px; color: var(--blue); }
+:is(.r3-spec-heading, .moza-spec-grid, .chair-specs-title, .tripod-specs-title) .product-code { color: var(--blue); }
 .product-section-heading-dark .product-code { color: var(--yellow); }
 .product-section-heading-dark h2 span:not([class]) { color: var(--yellow); }
 
@@ -1938,7 +1940,8 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 .footer-explore { padding-block: 0; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 .footer-explore summary { padding-block: 20px; color: var(--text-dim); transition: color .3s ease; }
 .footer-explore summary:hover { color: var(--cyan); }
-.footer-explore-links { display: flex; flex-wrap: wrap; gap: 10px 26px; padding-bottom: 24px; }
+.footer-explore-links { display: flex; flex-wrap: wrap; gap: 4px 26px; padding-bottom: 24px; }
+.footer-explore-links a { display: inline-flex; align-items: center; min-height: 26px; }
 .footer-explore a { color: var(--text-dim); transition: color .3s ease; }
 .footer-explore a:hover { color: var(--cyan); }
 @media (max-width: 680px) { .footer-explore a { display: inline-flex; align-items: center; min-height: 40px; } }
@@ -2061,7 +2064,7 @@ summary:focus-visible { outline: 2px solid var(--yellow); outline-offset: 0; }
 .guide-table tbody tr:last-child > * { border-bottom: 0; }
 .guide-table tbody tr { transition: background .3s ease; }
 .guide-table tbody tr:hover { background: rgba(0, 184, 242, .07); }
-.guide-copy .guide-updated { padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-faint); }
+.guide-copy .guide-updated { padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-dim); }
 
 /* 404: red-flag stop */
 .info-page .info-copy:only-child { position: relative; }

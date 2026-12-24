@@ -475,9 +475,13 @@
       draw(true);
     }
 
+    // On phones only every eighth frame loads up front (about 300 KB); the rest wait for the first gesture.
+    const light = mobileNav.matches;
+    const coarse = order.findIndex((index, position) => position > 1 && index % 8 !== 0);
+    let limit = light && coarse > 0 ? coarse : order.length;
     let cursor = 0;
     function loadNext() {
-      if (cursor >= order.length) return;
+      if (cursor >= limit) return;
       const index = order[cursor];
       cursor += 1;
       const image = new Image();
@@ -493,7 +497,16 @@
     return {
       start() {
         resize();
-        for (let lane = 0; lane < 6; lane += 1) loadNext();
+        const load = () => { for (let lane = 0; lane < 6; lane += 1) loadNext(); };
+        load();
+        if (limit === order.length) return;
+        const gestures = ['scroll', 'touchstart', 'pointerdown', 'keydown'];
+        const loadAll = () => {
+          gestures.forEach((name) => window.removeEventListener(name, loadAll));
+          limit = order.length;
+          load();
+        };
+        gestures.forEach((name) => window.addEventListener(name, loadAll, { passive: true }));
       },
       resize,
       seek(progress) {
@@ -1239,11 +1252,20 @@
     const timeOut = $('[data-tele-time]', chart);
     const items = $$('.tech-item', section);
     const length = path.getTotalLength();
-    const samples = Array.from({ length: 301 }, (_, index) => path.getPointAtLength((length * index) / 300));
+    // Measuring the curve is slow, and the chart sits far down the page: a few points per task.
+    const samples = [path.getPointAtLength(0)];
+    let sampling = 0;
+    const sample = () => {
+      for (let count = 0; count < 12 && samples.length <= 300; count += 1) {
+        samples.push(path.getPointAtLength((length * samples.length) / 300));
+      }
+      if (samples.length <= 300) sampling = window.setTimeout(sample, 16);
+    };
+    sampling = window.setTimeout(sample, 300);
     const pointAt = (x) => {
       let best = samples[0];
-      for (const sample of samples) {
-        if (Math.abs(sample.x - x) < Math.abs(best.x - x)) best = sample;
+      for (const point of samples) {
+        if (Math.abs(point.x - x) < Math.abs(best.x - x)) best = point;
       }
       return best;
     };
@@ -1283,7 +1305,10 @@
         .to(reveal, { attr: { width: 1220 }, duration: 1 }, 0)
         .fromTo('.telemetry-bg img', { yPercent: -4, scale: 1.08 }, { yPercent: 4, scale: 1, duration: 1 }, 0);
       update(0);
-      return () => section.classList.remove('telemetry-pinned');
+      return () => {
+        window.clearTimeout(sampling);
+        section.classList.remove('telemetry-pinned');
+      };
     }
 
     gsap.to(reveal, {
@@ -1293,7 +1318,7 @@
       onUpdate() { update(this.progress()); },
     });
     update(0);
-    return undefined;
+    return () => window.clearTimeout(sampling);
   }
 
   /* ------------------------------------------------------------------------
@@ -1498,7 +1523,7 @@
   ------------------------------------------------------------------------ */
   initPointer();
 
-  if (isHome) {
+  function bootHome() {
     if (document.readyState === 'complete') sequence?.start();
     else window.addEventListener('load', () => sequence?.start(), { once: true });
     const mm = gsap.matchMedia();
@@ -1513,20 +1538,48 @@
       ScrollTrigger.sort();
       return () => { cleanupTelemetry?.(); cleanupRoute?.(); };
     });
-    initMarquee();
-    manifestoScroll();
-    initCircuit();
-    flightScroll();
-    sharedReveals();
-    footerScroll();
-    ScrollTrigger.sort();
-
     // Hold the hero hidden until the intro releases it.
     gsap.set('.hero-title .line-inner', { y: 0, yPercent: 112 });
     // On phones the photo is already painted: it stays visible and only its overlays wait.
     gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen), .screen-dash' : '[data-hero-in]', { autoAlpha: 0 });
     root.classList.remove('motion-pending');
     playIntro().then(heroEntrance);
+  }
+
+  function bootHomeScenes() {
+    initMarquee();
+    manifestoScroll();
+    initCircuit();
+    flightScroll();
+  }
+
+  function bootHomeReveals() {
+    sharedReveals();
+    footerScroll();
+    ScrollTrigger.sort();
+  }
+
+  // On phones the photo paints first; then each group of scenes is built in its own task, so taps keep responding.
+  async function bootHomeInSteps() {
+    const pause = (ms = 0) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    const poster = $('.hero-poster');
+    await Promise.race([poster ? poster.decode().catch(() => undefined) : undefined, pause(1500)]);
+    await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    await pause(80);
+    for (const step of [bootHome, bootHomeScenes, bootHomeReveals]) {
+      await pause();
+      step();
+    }
+    if (document.readyState === 'complete') refresh();
+  }
+
+  // A link to a section needs every scene measured before the page jumps to it.
+  if (isHome && mobileNav.matches && !window.location.hash) {
+    bootHomeInSteps();
+  } else if (isHome) {
+    bootHome();
+    bootHomeScenes();
+    bootHomeReveals();
   } else {
     productHero();
     sharedReveals();
@@ -1538,7 +1591,8 @@
     ScrollTrigger.refresh();
     lenis?.resize();
   };
-  document.fonts?.ready.then(refresh);
+  // Before the load event its own refresh measures everything, fonts included: one pass instead of two.
+  document.fonts?.ready.then(() => { if (document.readyState === 'complete') refresh(); });
   // An opened dropdown moves everything below it: measure again once it has finished growing.
   let foldTimer = 0;
   $$('main details').forEach((fold) => fold.addEventListener('toggle', () => {
