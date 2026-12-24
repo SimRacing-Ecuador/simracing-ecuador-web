@@ -179,14 +179,14 @@ p, li { text-wrap: pretty; }
 }
 
 /* Light surfaces flip the accents to ink + brand blue. */
-:is(.manifesto, .flight, .catalog-page .cockpit-catalog, .tripod-intro, .chair-intro, .r3-intro, .tripod-video-section, .chair-gallery, .tripod-specs, .chair-specs, .r3-specs, .moza-spec-section) {
+:is(.catalog-page .cockpit-catalog, .tripod-intro, .chair-intro, .r3-intro, .tripod-video-section, .chair-gallery, .tripod-specs, .chair-specs, .r3-specs, .moza-spec-section) {
   --text-dim: var(--ink-dim);
   --text-faint: var(--ink-faint);
   --line: var(--line-ink);
   --line-strong: var(--line-ink-strong);
   color: var(--ink);
 }
-:is(.manifesto, .flight, .catalog-page .cockpit-catalog, .tripod-intro, .chair-intro, .r3-intro, .tripod-video-section, .chair-gallery, .tripod-specs, .chair-specs, .r3-specs, .moza-spec-section) :is(h2 span:not([class]), h2 em) { color: var(--blue); }
+:is(.catalog-page .cockpit-catalog, .tripod-intro, .chair-intro, .r3-intro, .tripod-video-section, .chair-gallery, .tripod-specs, .chair-specs, .r3-specs, .moza-spec-section) :is(h2 span:not([class]), h2 em) { color: var(--blue); }
 
 /* ---- Buttons & links ----------------------------------------------------- */
 .button {
@@ -514,7 +514,7 @@ p, li { text-wrap: pretty; }
     0 40px 80px -40px rgba(0, 0, 0, .9);
   transform-origin: 70% 50%;
 }
-.hero-poster, .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-poster, .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
 .hero-canvas { opacity: 0; transition: opacity .4s ease; }
 .canvas-ready .hero-canvas { opacity: 1; }
 .screen-hud { position: absolute; inset: 0; pointer-events: none; }
@@ -757,7 +757,7 @@ html:not(.motion-ready) .hero-cue { display: none; }
 .setups-bar span { position: absolute; inset: -1px 0; background: var(--flag); transform: scaleX(0); transform-origin: 0 50%; }
 
 /* ---- Manifesto ----------------------------------------------------------- */
-.manifesto { position: relative; z-index: 1; padding-block: var(--section-pad); background: var(--paper); }
+.manifesto { position: relative; z-index: 1; padding-block: var(--section-pad); overflow: hidden; background: var(--ink); }
 /* ---- Assembly: MOZA R3 scrollytelling ------------------------------------ */
 .assembly { position: relative; overflow: hidden; background: var(--ink); }
 .assembly::before {
@@ -905,7 +905,7 @@ html:not(.motion-ready) .hero-cue { display: none; }
 .community-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 8px; }
 
 /* ---- Flight -------------------------------------------------------------- */
-.flight { position: relative; padding-block: var(--section-pad); overflow: hidden; background: var(--paper); }
+.flight { position: relative; padding-block: var(--section-pad); overflow: hidden; background: var(--ink); }
 
 .flight-layout { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(40px, 7vw, 120px); }
 .flight-copy { display: grid; justify-items: start; gap: 26px; }
@@ -1893,19 +1893,14 @@ main:has(> .seo-breadcrumb) { position: relative; }
   .seo-breadcrumb:has(+ :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero)) { padding-top: 92px; }
 }
 
-/* ---- Hero: redline flash ------------------------------------------------- */
-
-.hero-screen { will-change: transform; }
-.hero-screen::after { position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--yellow), inset 0 0 60px rgba(255, 212, 0, .45); opacity: 0; pointer-events: none; transition: opacity .25s ease; content: ""; }
-.hero.is-redline .hero-screen::after { opacity: 1; }
 
 /* ---- Manifesto: circuit that draws itself -------------------------------- */
 .circuit { position: absolute; z-index: 0; top: 50%; right: 0; width: min(46%, 600px); height: auto; overflow: visible; transform: translateY(-50%); pointer-events: none; }
 .circuit path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.circuit-base { stroke: rgba(5, 8, 13, .1); stroke-width: 14; }
-.circuit-line { stroke: var(--blue); stroke-width: 4; }
-.circuit-car { fill: var(--red); stroke: var(--paper); stroke-width: 4; }
-.circuit-flag { stroke: var(--ink); stroke-width: 3; }
+.circuit-base { stroke: rgba(242, 244, 247, .07); stroke-width: 14; }
+.circuit-line { stroke: var(--cyan); stroke-width: 4; filter: drop-shadow(0 0 12px rgba(0, 184, 242, .8)); }
+.circuit-car { fill: #fff; stroke: rgba(0, 184, 242, .5); stroke-width: 8; }
+.circuit-flag { stroke: var(--yellow); stroke-width: 4; }
 @media (max-width: 960px) { .circuit { display: none; } }
 
 /* ---- Flight: tighter rhythm ----------------------------------------------- */
@@ -2181,7 +2176,6 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 
 /* ---- Hero: the screen lights the room ------------------------------------ */
 .hero-ambient { position: absolute; top: -14%; right: -16%; width: 96%; max-width: none; height: 128%; opacity: calc(.16 + var(--speed, 0) * .62); filter: blur(46px) saturate(1.7); -webkit-mask-image: radial-gradient(closest-side at 62% 50%, #000 20%, transparent); mask-image: radial-gradient(closest-side at 62% 50%, #000 20%, transparent); }
-.hero-screen { transform-origin: 50% 50%; }
 @media (max-width: 960px) { .hero-ambient { top: -10%; right: -30%; width: 160%; height: 90%; filter: blur(30px) saturate(1.6); } }
 
 /* ---- Setups: near full-screen panels, stacked cards on phones ------------- */
@@ -2304,4 +2298,99 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
   .start-lights { margin-bottom: 4px; padding-block: 4px; }
   .start-lights i { width: 9svh; }
   .setup-panel { height: calc(100svh - var(--header-h) - 24px); }
+}
+
+/* ==========================================================================
+   Night pass: the hero becomes a place, and every scene stays dark
+   ========================================================================== */
+
+/* ---- Hero: no frame, the picture melts into the night --------------------- */
+.hero-screen { width: auto; aspect-ratio: auto; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.screen-view { position: absolute; inset: 0; isolation: isolate; transform-origin: 50% 60%; will-change: transform; }
+/* The first frames are a white studio: this turns the white into a cold spotlight. */
+.screen-grade { position: absolute; inset: 0; background: radial-gradient(54% 48% at 52% 42%, #b9e4f8 0%, #3a8dbd 34%, #0b2a42 68%, #05080d 100%); mix-blend-mode: multiply; opacity: calc(1 - var(--speed, 0) * 1.7); }
+.screen-hud { inset: auto; }
+.screen-hud::before, .screen-hud::after { content: none; }
+.screen-dash { padding: 0; border: 0; border-radius: 0; background: none; }
+.dash-speed { align-items: flex-end; gap: 14px; }
+.dash-speed strong { font-family: var(--sans); font-size: clamp(5.4rem, 13vw, 15rem); font-stretch: 66%; font-style: italic; font-weight: 850; line-height: .74; letter-spacing: -.03em; }
+.rev-lights { gap: 6px; }
+.rev-lights i { height: 5px; background: rgba(255, 255, 255, .2); }
+
+@media (min-width: 961px) {
+  .hero-layout { position: static; display: block; width: var(--shell); }
+  .hero-screen { position: absolute; z-index: -1; inset: 0; }
+  .screen-view {
+    inset: 0 -7% -8% auto;
+    width: 66vw;
+    -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 44%, #000 80%, transparent 99%), linear-gradient(180deg, rgba(0, 0, 0, .25), #000 16%, #000 70%, transparent 96%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 2%, #000 44%, #000 80%, transparent 99%), linear-gradient(180deg, rgba(0, 0, 0, .25), #000 16%, #000 70%, transparent 96%);
+    mask-composite: intersect;
+  }
+  .hero-copy { container-type: normal; }
+  .screen-grade { background: radial-gradient(46% 46% at 60% 40%, #8ccdec 0%, #2f7dab 36%, #0a273d 72%, #05080d 100%); }
+  .hero-title { font-size: min(9.6vw, 19svh); filter: drop-shadow(0 4px 22px rgba(5, 8, 13, .8)); }
+  .hero-lede { max-width: 40ch; }
+  .hero-ambient { opacity: calc(.3 + var(--speed, 0) * .5); }
+  .screen-dash { position: fixed; right: calc((100% - var(--shell)) / 2); bottom: clamp(28px, 6svh, 60px); left: auto; width: clamp(300px, 27vw, 460px); }
+  .screen-hud { position: absolute; inset: 0; }
+  .screen-dash { position: absolute; }
+  .dash-readouts { margin-top: 26px; }
+  /* Captions take the headline's place, at headline size. */
+  .hero-steps { position: absolute; inset: auto 0 auto 0; bottom: 0; }
+  .hero-step { top: auto; bottom: 0; flex-direction: column; gap: 14px; max-width: 46vw; }
+  .hero-step-index { width: auto; height: auto; border: 0; border-radius: 0; font-size: .8rem; letter-spacing: .14em; color: var(--yellow); }
+  .hero-step strong { font-size: min(9.6vw, 19svh); line-height: .86; }
+  .hero-step div > span { margin-top: 18px; font-size: 1.15rem; }
+}
+@media (max-width: 960px) {
+  .hero-pin { padding-top: 0; }
+  .hero-screen { width: 100vw; height: 60svh; margin-left: calc(50% - 50vw); }
+  .screen-view { -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%); mask-image: linear-gradient(180deg, #000 58%, transparent 98%); }
+  .screen-dash { position: absolute; right: var(--gutter); bottom: 15svh; left: var(--gutter); padding: 0; }
+  .screen-hud { position: absolute; inset: 0; }
+  .dash-speed strong { font-size: 4.6rem; }
+  .hero-copy { margin-top: -14svh; }
+  .hero-title { filter: drop-shadow(0 4px 18px rgba(5, 8, 13, .7)); }
+}
+
+/* ---- Marquee: a ribbon instead of a wall ----------------------------------- */
+.marquee-band { padding-block: clamp(12px, 1.4vw, 22px); }
+.marquee-item { font-size: clamp(1.7rem, 3.4vw, 3.8rem); }
+.marquee-mark { width: clamp(20px, 2.2vw, 36px); height: clamp(6px, .7vw, 10px); }
+
+/* ---- Assembly: one continuous move ----------------------------------------- */
+.assembly-stage { isolation: isolate; }
+.part { will-change: transform; }
+.part-base { z-index: 1; top: 13%; left: 49%; width: 47%; }
+.part-wheel { z-index: 3; top: 5%; left: 13%; width: 49%; }
+.part-pedals { z-index: 5; top: 53%; left: 1%; width: 50%; }
+.motion-ready .part-bundle { display: none; }
+/* The first figure has the stage to itself; the others read out under the base, clear of the parts. */
+.motion-ready .stage-figure:not(:first-child) { top: 80%; right: 1%; left: auto; font-size: 20cqi; }
+.motion-ready .stage-figure-kit:not(:first-child) { font-size: 27cqi; }
+.assembly::before { background: radial-gradient(46% 58% at 70% 46%, rgba(0, 184, 242, .2), transparent 72%), radial-gradient(60% 24% at 70% 94%, rgba(7, 90, 158, .4), transparent 72%); }
+
+/* ---- Manifesto and flight: dark, lit by their own subject -------------------- */
+.manifesto::before { position: absolute; inset: 0; background: radial-gradient(44% 44% at 82% 52%, rgba(7, 90, 158, .5), transparent 72%), radial-gradient(40% 50% at 4% 0%, rgba(0, 184, 242, .1), transparent 72%); content: ""; }
+.flight-copy { position: relative; z-index: 1; }
+.flight-art { overflow: hidden; background: none; }
+@media (min-width: 961px) {
+  .flight-layout { grid-template-columns: minmax(0, 1fr); }
+  .flight-copy { grid-area: 1 / 1; max-width: 1100px; }
+  .flight-copy .display-title { font-size: min(11vw, 22svh); }
+  .flight-art { grid-area: 1 / 1; justify-self: end; width: 64vw; -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgba(0, 0, 0, .3) 30%, #000 62%); mask-image: linear-gradient(90deg, transparent 4%, rgba(0, 0, 0, .3) 30%, #000 62%); }
+}
+@media (max-width: 960px) {
+  .flight-art { margin-top: -40px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 26%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 26%, #000 80%, transparent); }
+}
+
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 520px) {
+  .hero-pin { padding-top: calc(var(--header-h) + 6px); }
+  .hero-screen { position: absolute; inset: 0 0 0 auto; width: 62vw; height: 100%; margin: 0; }
+  .screen-view { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+  .screen-dash { right: 20px; bottom: 16px; left: 50%; }
+  .dash-speed strong { font-size: 3rem; }
+  .hero-copy { z-index: 1; margin-top: 0; }
 }
