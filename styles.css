@@ -2368,8 +2368,12 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 .part-pedals { z-index: 5; top: 53%; left: 1%; width: 50%; }
 .motion-ready .part-bundle { display: none; }
 /* The first figure has the stage to itself; the others read out under the base, clear of the parts. */
-.motion-ready .stage-figure:not(:first-child) { top: 80%; right: 1%; left: auto; font-size: 20cqi; }
-.motion-ready .stage-figure-kit:not(:first-child) { font-size: 27cqi; }
+/* The gradient only paints inside the box and the italic letters lean out of it: the padding holds them. */
+.stage-figure { padding: .12em .16em; }
+.motion-ready .stage-figure:first-child { top: 13%; font-size: 35cqi; }
+.motion-ready .stage-figure:not(:first-child) { top: 82%; right: -2%; left: auto; font-size: 20cqi; }
+.motion-ready .stage-figure:nth-child(2) { top: 85%; font-size: 18cqi; }
+.motion-ready .stage-figure-kit:not(:first-child) { top: 80%; font-size: 27cqi; }
 .assembly::before { background: radial-gradient(46% 58% at 70% 46%, rgba(0, 184, 242, .2), transparent 72%), radial-gradient(60% 24% at 70% 94%, rgba(7, 90, 158, .4), transparent 72%); }
 
 /* ---- Manifesto and flight: dark, lit by their own subject -------------------- */
@@ -2398,3 +2402,14 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 /* ---- Route: the still road is only for visits without motion ----------------- */
 .motion-ready .route-still { display: none; }
 @media (min-aspect-ratio: 1/1) { .motion-ready .route-place-long { font-size: 158px; } }
+/* Short upright phones: the price and the button share one row, so the button fits on screen. */
+@media (max-width: 960px) and (orientation: portrait) and (max-height: 740px) {
+  .assembly-pin { padding-block: calc(var(--header-h) - 6px) 12px; }
+  .assembly-stage { height: clamp(170px, 34svh, 420px); }
+  .assembly-steps { margin-top: 10px; }
+  .assembly-footer { flex-wrap: nowrap; gap: 12px; }
+  .assembly-footer .button { gap: 10px; padding-inline: 14px 18px; }
+  .motion-ready .stage-figure-kit:not(:first-child) { top: 86%; font-size: 22cqi; }
+  .assembly-price strong { font-size: 2.2rem; }
+  .assembly-price span { font-size: .6rem; letter-spacing: .08em; white-space: nowrap; }
+}
