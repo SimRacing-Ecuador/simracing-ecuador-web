@@ -73,7 +73,7 @@ for filename, data in PAGES.items():
         assert re.fullmatch(r'https://www\.google\.com/maps\?cid=\d+', stores[0]['hasMap']), stores[0]['hasMap']
     # Preferred image: a photo of the page, never the logo, with its real size.
     webpage = next(entry for entry in graph if entry['@type'] in ('WebPage', 'CollectionPage', 'ItemPage'))
-    if filename != 'privacidad.html':
+    if filename not in ('terminos.html', 'privacidad.html'):
         preferred = webpage['primaryImageOfPage']; relative = preferred['url'].removeprefix(BASE+'/')
         assert 'logo' not in relative and any(row.get('src') == relative for row in parser.images), (filename, relative)
         assert (preferred['width'], preferred['height']) == image_size(relative), (filename, preferred)
@@ -188,14 +188,14 @@ for filename, data in PAGES.items():
 # No orphan pages: every indexable page is one click from the home page or the catalogue.
 hubs = (ROOT/'index.html').read_text() + (ROOT/'productos.html').read_text()
 for filename in PAGES:
-    if filename in ('index.html', 'privacidad.html'): continue
+    if filename in ('index.html', 'terminos.html', 'privacidad.html'): continue
     assert f'href="/{filename[:-5]}"' in hubs, (filename, 'not linked from the home page or the catalogue')
 
 # The footer alone is a weak signal: both hubs also link every guide and category page from their content.
 main_of = lambda name: re.search(r'<main\b[\s\S]*</main>', (ROOT/name).read_text())[0]
 for hub in ('index.html', 'productos.html'):
     for filename, data in PAGES.items():
-        if 'price' in data or filename in ('index.html', 'productos.html', 'privacidad.html'): continue
+        if 'price' in data or filename in ('index.html', 'productos.html', 'terminos.html', 'privacidad.html'): continue
         assert f'href="/{filename[:-5]}"' in main_of(hub), (hub, 'does not link in its content to', filename)
 
 # The first image of each page is what Google measures as LCP: it must never wait for lazy loading.
@@ -220,7 +220,7 @@ assert images_by_page[BASE+'/privacidad'] == [], 'privacy is not a product image
 for filename, data in PAGES.items():
     route = '/' if filename == 'index.html' else '/' + filename[:-5]
     found = images_by_page[BASE+route]
-    if filename != 'privacidad.html':
+    if filename not in ('terminos.html', 'privacidad.html'):
         assert found == [BASE+'/'+data['image']], (filename, 'image inventory mismatch')
     parser = Page(); parser.feed((ROOT/filename).read_text())
     for image in found:
