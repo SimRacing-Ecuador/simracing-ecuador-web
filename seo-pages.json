@@ -281,6 +281,12 @@
     "price": 375,
     "brand": "Logitech"
   },
+  "terminos.html": {
+    "title": "Términos, garantía y devoluciones | SimRacing Ecuador",
+    "description": "Cómo comprar en SimRacing Ecuador, qué confirmar antes de pagar y qué hacer para usar la garantía o devolver un producto.",
+    "name": "Términos de compra, garantía y devoluciones",
+    "image": "social-logo.png"
+  },
   "privacidad.html": {
     "title": "Privacidad y cookies | SimRacing Ecuador",
     "description": "Consulta cómo funciona la analítica opcional, cómo cambiar tus preferencias de cookies y cómo contactar a SimRacing Ecuador sobre privacidad.",

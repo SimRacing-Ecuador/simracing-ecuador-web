@@ -1692,6 +1692,8 @@ html.menu-locked, html.menu-locked body { overflow: hidden; }
 .info-copy h1 { font-size: clamp(40px, 7vw, 80px); line-height: 1; margin-block: 30px; }
 .info-copy h2 { font-size: 28px; line-height: 1.2; margin-block: 36px 16px; }
 .info-copy p { line-height: 1.7; margin-block: 16px; }
+.terms-list li { position: relative; padding-left: 22px; margin-block: 8px; }
+.terms-list li::before { content: ""; position: absolute; top: .55em; left: 0; width: 10px; height: 3px; background: var(--cyan); }
 .info-copy a { text-decoration: underline; text-underline-offset: 4px; }
 /* Guía de simracing: lectura larga sobre la plantilla info-page */
 .guide-copy .catalog-route { margin-top: 30px; }
@@ -1959,7 +1961,7 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 .route-altitude :is(strong, .route-altitude-label) { text-shadow: 0 0 10px var(--ink), 0 0 4px var(--ink); }
 .route-altitude strong { display: flex; align-items: baseline; gap: 10px; font-weight: 500; }
 .route-altitude b { font-family: var(--mono); font-size: clamp(2.4rem, 4vw, 3.8rem); font-weight: 600; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.route-altitude strong i { font-family: var(--mono); font-size: .7rem; font-style: normal; color: var(--text-dim); }
+.route-altitude strong span { font-family: var(--mono); font-size: .7rem; font-style: normal; color: var(--text-dim); }
 .route-progress { display: block; height: 3px; background: var(--line-strong); }
 .route-progress i { display: block; height: 100%; background: var(--flag); transform-origin: 0 50%; }
 @media (max-width: 960px) {

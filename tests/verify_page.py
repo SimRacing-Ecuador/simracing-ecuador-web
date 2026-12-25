@@ -110,6 +110,7 @@ for page in sorted(ROOT.glob("*.html")):
     if 'id="contacto"' in text:
         require('<a href="tel:+59323341561">Teléfono: 02 334 1561</a><a href="tel:+593989019836">Celular: 098 901 9836</a>' in text,
                 f"{page.name}: the footer must show the landline and the mobile number")
+        require('<a href="/terminos">Términos, garantía y devoluciones</a>' in text, f"{page.name}: the footer must link the purchase terms")
 require("Cotiza tu simulador" in html, "Quote CTA label is missing")
 require("$<b data-count-to=\"580\">580</b>" in html, "Home MOZA R3 price must be $580")
 

@@ -327,9 +327,9 @@ def main():
             lines.append(f"- [{details['name']}]({BASE}{filename[:-5]}): ${details['price']:,}".replace(',', '.')+f" USD. {details['description']}")
     lines += ['', '## Guías y catálogo', '']
     for filename, details in data.items():
-        if 'price' not in details and filename not in ('index.html', 'privacidad.html'):
+        if 'price' not in details and filename not in ('index.html', 'terminos.html', 'privacidad.html'):
             lines.append(f"- [{details['name']}]({BASE}{filename[:-5]}): {details['description']}")
-    lines += ['', '## Optional', '', f"- [Privacidad y cookies]({BASE}privacidad)", f'- [Instagram](https://www.instagram.com/SimRacingEcuador/)',
+    lines += ['', '## Optional', '', f"- [Términos de compra, garantía y devoluciones]({BASE}terminos)", f"- [Privacidad y cookies]({BASE}privacidad)", f'- [Instagram](https://www.instagram.com/SimRacingEcuador/)',
               '- [Facebook](https://www.facebook.com/simracingec)', '- [TikTok](https://www.tiktok.com/@simracingec)', '']
     output['llms.txt'] = '\n'.join(lines)
     stale = []
