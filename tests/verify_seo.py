@@ -97,7 +97,8 @@ for filename, data in PAGES.items():
         assert json.loads((ROOT/'site.webmanifest').read_text())['name'] == name
         store = next(entry for entry in graph if entry['@type'] == 'Store')
         assert store['address']['addressLocality'] == 'Quito' and store['geo']['latitude'] < 0 and store['telephone'] == '+59323341561'
-        assert store['name'] == name and store.get('alternateName') == alternates
+        assert store['name'] == name and store.get('alternateName') == [*alternates, 'Racing Hobbies X SimRacing Ecuador']
+        assert not any('Racing Hobbies' in value for value in alternates), 'the joint name belongs to the shop, not to the site'
         # Los encabezados de la portada son otra fuente del nombre del sitio.
         heading = re.sub(r'<[^>]+>', ' ', re.search(r'<h1\b[\s\S]*?</h1>', text)[0])
         assert name in heading and 'Simuladores de carreras' in heading, heading

@@ -1586,6 +1586,21 @@
       gsap.fromTo(image, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
+    // The product drives in from the right and keeps rolling until the scene leaves.
+    $$('.close-art img').forEach((image) => {
+      gsap.timeline({ scrollTrigger: { trigger: image.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } })
+        .fromTo(image, { xPercent: 78, rotate: 14, scale: 0.82 }, { xPercent: 0, rotate: 0, scale: 1, duration: 0.55, ease: 'power2.out' })
+        .to(image, { xPercent: -7, rotate: -3, scale: 1.06, duration: 0.45, ease: 'none' });
+    });
+
+    // Catalog and guides: pictures never stand still while the page moves.
+    $$('.control-thumb img').forEach((image) => {
+      gsap.fromTo(image, { xPercent: -9, rotate: -5 }, { xPercent: 9, rotate: 5, ease: 'none', scrollTrigger: { trigger: image.closest('li'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+    });
+    $$('.guide-figure img').forEach((image) => {
+      gsap.to(image, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: image, start: 'top 40%', end: 'bottom top', scrub: true } });
+    });
+
     // Count-ups for prices and torque.
     $$('.moza-power-value').forEach((element) => countUp(element, { delay: 0.35, duration: 2.2 }));
     $$('[data-torque]').forEach((gauge) => gsap.fromTo(gauge, { '--torque': 0 }, { '--torque': Number(gauge.dataset.torque), duration: 2.2, delay: 0.35, ease: 'power3.out' }));
