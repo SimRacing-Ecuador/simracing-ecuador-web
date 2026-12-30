@@ -107,6 +107,22 @@
   updateChrome();
 
   /* ------------------------------------------------------------------------
+     Product sheets on phones: price and button stay at hand between the first and the last button
+  ------------------------------------------------------------------------ */
+  const buyBar = $('[data-buy-bar]');
+  if (buyBar && 'IntersectionObserver' in window) {
+    const inView = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      });
+      buyBar.classList.toggle('is-on', !inView.size);
+    });
+    $$('[data-buy], .site-footer').forEach((element) => observer.observe(element));
+  }
+
+  /* ------------------------------------------------------------------------
      Deferred card artwork (inner pages)
   ------------------------------------------------------------------------ */
   const deferredBackgrounds = [
