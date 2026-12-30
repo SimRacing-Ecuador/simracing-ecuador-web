@@ -123,6 +123,53 @@
   }
 
   /* ------------------------------------------------------------------------
+     Setup builder: only offers wheels that work on the chosen platform and adds the published prices
+  ------------------------------------------------------------------------ */
+  const builder = $('[data-builder]');
+  if (builder) {
+    const picked = (name) => $(`input[name="${name}"]:checked`, builder);
+    const wheels = $$('input[name="control"]', builder);
+    const worksOn = (wheel, platform) => wheel.dataset.for.split(' ').includes(platform.id.replace('arma-', ''));
+    const note = $('[data-builder-note]', builder);
+
+    const update = () => {
+      const platform = picked('plataforma');
+      wheels.forEach((wheel) => { wheel.disabled = !worksOn(wheel, platform); });
+      if (!picked('control') || picked('control').disabled) wheels.find((wheel) => !wheel.disabled).checked = true;
+      const wheel = picked('control');
+      const cockpit = picked('cockpit');
+      const wheelId = wheel.id.replace('arma-', '');
+      const cockpitId = cockpit.id.replace('arma-', '');
+      const names = cockpitId === 'sin-cockpit' ? wheel.value : `${wheel.value} y ${cockpit.value}`;
+      const total = `$${String(Number(wheel.dataset.price) + Number(cockpit.dataset.price)).replace(/\B(?=(\d{3})+$)/, '.')}`;
+
+      $$('[data-part]', builder).forEach((image) => { image.hidden = image.dataset.part !== wheelId && image.dataset.part !== cockpitId; });
+      $('[data-builder-names]', builder).textContent = names;
+      $('[data-builder-total]', builder).textContent = total;
+      const notes = [];
+      if (wheelId === 'moza-r5') notes.push('El MOZA R5 es solo la base. El volante y los pedales se eligen aparte.');
+      if (wheelId === 'logitech-g29' && cockpitId === 'tripode') notes.push('La lámina del trípode no nombra el G29. Te confirmamos el montaje antes de comprar.');
+      if (/r9|r12/.test(wheelId) && cockpitId === 'sin-cockpit') notes.push('La abrazadera de mesa se vende aparte.');
+      note.textContent = notes.join(' ');
+      note.hidden = !notes.length;
+      $('[data-builder-link]', builder).href = `https://wa.me/593989019836?text=${encodeURIComponent(`Hola, quiero consultar este setup para ${platform.value}: ${names}. Total ${total}`)}`;
+    };
+
+    // Product sheets link here with their product already chosen.
+    const choose = () => {
+      const wanted = /^#arma-/.test(window.location.hash) && document.getElementById(window.location.hash.slice(1));
+      if (!wanted) return;
+      if (wanted.dataset.for && !worksOn(wanted, picked('plataforma'))) $(`#arma-${wanted.dataset.for.split(' ')[0]}`, builder).checked = true;
+      wanted.checked = true;
+      window.history.replaceState(window.history.state, '', '#arma');
+    };
+    choose();
+    update();
+    builder.addEventListener('change', update);
+    $('form', builder).addEventListener('submit', (event) => event.preventDefault());
+  }
+
+  /* ------------------------------------------------------------------------
      Deferred card artwork (inner pages)
   ------------------------------------------------------------------------ */
   const deferredBackgrounds = [
@@ -1491,7 +1538,7 @@
       '.tripod-intro-grid > p', '.chair-intro-grid > p', '.r3-intro-grid > div', '.r3-intro-grid > .product-code',
       '.product-section-heading .product-code', '.tripod-specs-title > p', '.chair-specs-title > p', '.r3-spec-heading > p',
       '.moza-spec-grid > div > p', '.r3-compatibility-grid > div > p', '.r3-compatibility-grid .button',
-      '.catalog-close p', '.catalog-close a', '.tripod-close .product-code', '.tripod-close .button', '.chair-close .product-code',
+      '.tripod-close .product-code', '.tripod-close .button', '.chair-close .product-code',
       '.chair-close .button', '.moza-close .product-code', '.moza-close .button', '.manifesto-link', '.flight-copy .text-link',
       '.setups-hint',
     ].join(', ');

@@ -148,6 +148,13 @@ for name in ("moza-r3", "moza-r5", "moza-r9-kit", "moza-r12-kit", "logitech-g29"
     price = re.search(r'<div class="(?:moza-buy-line|product-price-line)"><strong>([^<]+)</strong>', markup)
     bar = re.search(r'data-buy-bar[^>]*><p>[^<]+<strong>([^<]+)</strong></p><a [^>]*href="([^"]+)"', markup)
     require(bool(price and bar and buttons) and bar[1] == price[1] and bar[2] == buttons[0], f"{name}: the phone bar must show the same price and link")
+catalog = (ROOT / "productos.html").read_text(encoding="utf-8")
+for ident, name in (("moza-r3", "moza-r3"), ("moza-r5", "moza-r5"), ("moza-r9-kit", "moza-r9-kit"), ("moza-r12-kit", "moza-r12-kit"), ("logitech-g29", "logitech-g29"), ("cockpit-silla", "cockpit-con-silla"), ("tripode", "simulador-tripode")):
+    markup = (ROOT / f"{name}.html").read_text(encoding="utf-8")
+    price = re.search(r'<div class="(?:moza-buy-line|product-price-line)"><strong>\$([^<]+)</strong>', markup)
+    option = re.search(rf'id="arma-{ident}"[^>]*data-price="(\d+)"[^>]*/><span>.*?<b>\$([^<]+)</b>', catalog)
+    require(bool(price and option) and option[2] == price[1] and option[1] == price[1].replace(".", ""), f"{name}: the setup builder must use the price on its sheet")
+    require(f'href="/productos#arma-{ident}"' in markup, f"{name}: the sheet must link to the setup builder with its product")
 for product in ("simulador%20tipo%20tr%C3%ADpode", "volante%20Logitech%20G29"):
     require(f"disponibilidad%20del%20{product}" in products, f"Catalog availability link missing for {product}")
 require("disponibilidad%20del%20MOZA%20R3" in r3, "MOZA R3 availability must link to WhatsApp")
