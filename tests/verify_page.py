@@ -141,6 +141,13 @@ for name, markup in pages.items():
         tag, attrs = match.groups()
         require(tag == "a" and 'href="https://wa.me/593989019836' in attrs,
                 f"'Consultar disponibilidad' is not a WhatsApp link on {name}: <{tag}{attrs}>")
+for name in ("moza-r3", "moza-r5", "moza-r9-kit", "moza-r12-kit", "logitech-g29", "cockpit-con-silla", "simulador-tripode"):
+    markup = (ROOT / f"{name}.html").read_text(encoding="utf-8")
+    buttons = re.findall(r'<a class="button button-yellow[^"]*" data-buy href="(https://wa\.me/593989019836\?text=[^"]+disponibilidad[^"]+)"', markup)
+    require(len(buttons) == 2 and len(set(buttons)) == 1, f"{name}: the sheet must offer its product beside the price and at the end")
+    price = re.search(r'<div class="(?:moza-buy-line|product-price-line)"><strong>([^<]+)</strong>', markup)
+    bar = re.search(r'data-buy-bar[^>]*><p>[^<]+<strong>([^<]+)</strong></p><a [^>]*href="([^"]+)"', markup)
+    require(bool(price and bar and buttons) and bar[1] == price[1] and bar[2] == buttons[0], f"{name}: the phone bar must show the same price and link")
 for product in ("simulador%20tipo%20tr%C3%ADpode", "volante%20Logitech%20G29"):
     require(f"disponibilidad%20del%20{product}" in products, f"Catalog availability link missing for {product}")
 require("disponibilidad%20del%20MOZA%20R3" in r3, "MOZA R3 availability must link to WhatsApp")
