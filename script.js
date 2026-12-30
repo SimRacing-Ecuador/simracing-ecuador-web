@@ -351,7 +351,8 @@
   ------------------------------------------------------------------------ */
   function playIntro() {
     const intro = $('.intro');
-    if (!intro || !root.classList.contains('intro-pending')) {
+    // A slow connection has already made the visitor wait: go straight to the page.
+    if (!intro || !root.classList.contains('intro-pending') || performance.now() > 3000) {
       intro?.remove();
       root.classList.remove('intro-pending');
       return Promise.resolve();
@@ -1450,21 +1451,19 @@
   ------------------------------------------------------------------------ */
   function sharedReveals() {
     const productHero = $('.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero');
-    // On phones the product hero is already painted: animating it in would hide it again.
-    const paintedHero = (element) => mobileNav.matches && productHero?.contains(element);
+    // The product hero is already painted and enters with CSS: animating it here would hide it again.
+    const paintedHero = (element) => productHero?.contains(element);
 
     // Headlines: masked line rise.
     $$('main h2, main h1, .footer-cta > span:first-child').forEach((heading) => {
       if (heading.closest('.hero') || heading.matches('[data-words]') || paintedHero(heading)) return;
       const inners = splitLines(heading);
       if (!inners.length) return;
-      const inHero = productHero && productHero.contains(heading);
       gsap.fromTo(inners, { yPercent: 112 }, {
         yPercent: 0,
         duration: 1.4,
         stagger: 0.1,
-        delay: inHero ? 0.15 : 0,
-        scrollTrigger: inHero ? undefined : { trigger: heading, start: 'top 90%', once: true },
+        scrollTrigger: { trigger: heading, start: 'top 90%', once: true },
       });
     });
 
@@ -1485,7 +1484,7 @@
     ScrollTrigger.batch(fades, {
       start: 'top 92%',
       once: true,
-      onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.07, overwrite: true, delay: productHero && batch.some((el) => productHero.contains(el)) ? 0.35 : 0 }),
+      onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.07, overwrite: true }),
     });
 
     // Cards and rows.
@@ -1535,10 +1534,7 @@
     const copy = $('.catalog-hero-copy, .tripod-hero-copy, .chair-hero-copy, .r3-hero-copy, .moza-hero-grid > div:first-child', hero);
 
     if (stage) {
-      const entrance = !mobileNav.matches;
-      if (entrance) gsap.fromTo(stage, { clipPath: 'inset(0% 0% 0% 100% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.8, ease: 'expo.inOut', delay: 0.1 });
       if (image) {
-        if (entrance) gsap.fromTo(image, { scale: 1.25, autoAlpha: 0, rotate: -4 }, { scale: 1, autoAlpha: 1, rotate: 0, duration: 2, delay: 0.5 });
         // Starts once the stage is centred, so stacked mobile layouts don't lift the product before it is in view.
         gsap.to(image, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: stage, start: 'center center', end: 'bottom top', scrub: true } });
       }

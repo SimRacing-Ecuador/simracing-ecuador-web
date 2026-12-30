@@ -1601,10 +1601,16 @@ article.control-row-link:is(:hover, :focus-within) a.price-ask span { color: var
 .footer-cta .split-line { display: inline-block; vertical-align: bottom; }
 html.menu-locked, html.menu-locked body { overflow: hidden; }
 
-/* En móviles el nombre, el precio y la foto de cada ficha se ven desde el primer pintado, sin esperar a los scripts. */
-@media (min-width: 961px) {
-  .motion-pending :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) :is(h1, p, .product-price-line, .moza-buy-line, .catalog-jump, figure, .moza-power, .catalog-hero-index) { visibility: hidden; }
+/* El nombre, el precio y la foto de cada ficha se ven desde el primer pintado, sin esperar a los scripts.
+   En pantallas grandes entran con CSS, a partir de algo que ya se ve. */
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) :is(h1, h1 ~ *, .catalog-route) { animation: hero-rise .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+  :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) h1 ~ * { animation-delay: .06s; }
+  :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) :is(.moza-buy-line, .product-price-line, .catalog-jump) { animation-delay: .12s; }
+  :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) :is(.catalog-hero-art, .tripod-hero-product, .chair-hero-product, .r3-bundle-visual, .moza-power) { animation: hero-unveil 1.3s cubic-bezier(.16, 1, .3, 1) backwards; }
 }
+@keyframes hero-rise { from { opacity: .4; transform: translateY(30px); } }
+@keyframes hero-unveil { from { clip-path: inset(0 0 0 42% round 20px); transform: translateX(48px); } to { clip-path: inset(0 0 0 0 round 20px); } }
 
 /* Logitech G29: full product sheet */
 .g29-platform { display: inline-flex; margin: 18px 0 0; padding: 7px 10px; background: var(--yellow); color: var(--ink); font-family: var(--mono); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
