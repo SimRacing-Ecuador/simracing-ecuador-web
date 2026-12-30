@@ -33,9 +33,9 @@ COCKPIT_QUALITY = 90  # La de sus otras copias: con menos se pierde el grano de 
 # imagen: (anchos de las copias, {página: ancho mostrado})
 IMAGES = {
     'optimized/logo.webp': ((480,), {'*': '150px'}),
-    'optimized/kit-components-bg.webp': (WIDTHS, {'index.html': PANEL, 'guia-simracing-ecuador.html': GUIDE}),
-    'optimized/setup-garage-bg.webp': (WIDTHS, {'index.html': PANEL, 'tienda-simracing-quito.html': GUIDE}),
-    'optimized/accessories-track-bg.webp': (WIDTHS, {'index.html': PANEL}),
+    'optimized/kit-components-bg.webp': ((*WIDTHS, 1280), {'index.html': PANEL, 'guia-simracing-ecuador.html': GUIDE}),
+    'optimized/setup-garage-bg.webp': ((*WIDTHS, 1280), {'index.html': PANEL, 'tienda-simracing-quito.html': GUIDE}),
+    'optimized/accessories-track-bg.webp': ((*WIDTHS, 1280), {'index.html': PANEL}),
     'optimized/telemetry-tech-bg.webp': (WIDTHS, {'index.html': FULL, 'simulador-f1-ecuador.html': GUIDE}),
     'optimized/pitlane-community-bg.webp': (WIDTHS, {'index.html': FULL, 'que-es-simracing.html': GUIDE}),
     'optimized/tripode-cockpit-ai.webp': (WIDTHS, {
@@ -44,9 +44,9 @@ IMAGES = {
     'optimized/r3-bundle-cut.webp': (WIDTHS, {
         'index.html': '(max-width: 960px) 87vw, 50vw', 'moza-r3.html': '(max-width: 960px) 82vw, 40vw',
         'volante-xbox-ecuador.html': GUIDE, 'logitech-g29-vs-moza-r3.html': GUIDE}),
-    'optimized/r3-base-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
-    'optimized/r3-wheel-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
-    'optimized/r3-pedals-cut.webp': ((480, 768), {'index.html': '(max-width: 960px) 39vw, 26vw'}),
+    'optimized/r3-base-cut.webp': (WIDTHS, {'index.html': '(max-width: 960px) 39vw, 26vw'}),
+    'optimized/r3-wheel-cut.webp': (WIDTHS, {'index.html': '(max-width: 960px) 39vw, 26vw'}),
+    'optimized/r3-pedals-cut.webp': (WIDTHS, {'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/cockpit-silla-hero.webp': ((640, 960, 1280, 1920, 2560), {
         'cockpit-con-silla.html': HERO, 'productos.html': HERO}),
     'optimized/cockpit-silla-scene.webp': (COCKPIT_WIDTHS, {

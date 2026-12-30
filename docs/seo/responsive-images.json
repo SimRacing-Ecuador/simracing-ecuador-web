@@ -330,6 +330,11 @@
         "width": 960,
         "file": "optimized/responsive/setup-garage-bg-960.webp",
         "bytes": 29482
+      },
+      {
+        "width": 1280,
+        "file": "optimized/responsive/setup-garage-bg-1280.webp",
+        "bytes": 42890
       }
     ]
   },
@@ -451,6 +456,11 @@
         "width": 768,
         "file": "optimized/responsive/r3-base-cut-768.webp",
         "bytes": 48062
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-base-cut-960.webp",
+        "bytes": 61736
       }
     ]
   },
@@ -467,6 +477,11 @@
         "width": 768,
         "file": "optimized/responsive/r3-wheel-cut-768.webp",
         "bytes": 65456
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-wheel-cut-960.webp",
+        "bytes": 89108
       }
     ]
   },
@@ -483,6 +498,11 @@
         "width": 768,
         "file": "optimized/responsive/r3-pedals-cut-768.webp",
         "bytes": 68668
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/r3-pedals-cut-960.webp",
+        "bytes": 93982
       }
     ]
   },
