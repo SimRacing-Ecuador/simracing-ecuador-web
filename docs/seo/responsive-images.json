@@ -32,105 +32,105 @@
   },
   {
     "original": "optimized/cockpit-silla-cover.webp",
-    "original_bytes": 4700782,
+    "original_bytes": 255354,
     "variants": [
       {
         "width": 640,
         "file": "optimized/responsive/cockpit-silla-cover-640.webp",
-        "bytes": 30874
+        "bytes": 16706
       },
       {
         "width": 1280,
         "file": "optimized/responsive/cockpit-silla-cover-1280.webp",
-        "bytes": 84338
+        "bytes": 44352
       },
       {
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-cover-1920.webp",
-        "bytes": 171846
+        "bytes": 105466
       },
       {
         "width": 2560,
         "file": "optimized/responsive/cockpit-silla-cover-2560.webp",
-        "bytes": 320070
+        "bytes": 190566
       }
     ]
   },
   {
     "original": "optimized/cockpit-silla-pedal-plate.webp",
-    "original_bytes": 857072,
+    "original_bytes": 114182,
     "variants": [
       {
         "width": 640,
         "file": "optimized/responsive/cockpit-silla-pedal-plate-640.webp",
-        "bytes": 16870
+        "bytes": 9002
       },
       {
         "width": 1280,
         "file": "optimized/responsive/cockpit-silla-pedal-plate-1280.webp",
-        "bytes": 39494
+        "bytes": 22056
       },
       {
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-pedal-plate-1920.webp",
-        "bytes": 74426
+        "bytes": 46178
       },
       {
         "width": 2560,
         "file": "optimized/responsive/cockpit-silla-pedal-plate-2560.webp",
-        "bytes": 142068
+        "bytes": 82608
       }
     ]
   },
   {
     "original": "optimized/cockpit-silla-folded.webp",
-    "original_bytes": 2491062,
+    "original_bytes": 158108,
     "variants": [
       {
         "width": 640,
         "file": "optimized/responsive/cockpit-silla-folded-640.webp",
-        "bytes": 26148
+        "bytes": 14882
       },
       {
         "width": 1280,
         "file": "optimized/responsive/cockpit-silla-folded-1280.webp",
-        "bytes": 69020
+        "bytes": 42656
       },
       {
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-folded-1920.webp",
-        "bytes": 124390
+        "bytes": 74850
       },
       {
         "width": 2560,
         "file": "optimized/responsive/cockpit-silla-folded-2560.webp",
-        "bytes": 205222
+        "bytes": 116162
       }
     ]
   },
   {
     "original": "optimized/cockpit-silla-wheel-plate.webp",
-    "original_bytes": 768686,
+    "original_bytes": 175936,
     "variants": [
       {
         "width": 640,
         "file": "optimized/responsive/cockpit-silla-wheel-plate-640.webp",
-        "bytes": 17736
+        "bytes": 10708
       },
       {
         "width": 1280,
         "file": "optimized/responsive/cockpit-silla-wheel-plate-1280.webp",
-        "bytes": 51630
+        "bytes": 34684
       },
       {
         "width": 1920,
         "file": "optimized/responsive/cockpit-silla-wheel-plate-1920.webp",
-        "bytes": 103024
+        "bytes": 76310
       },
       {
         "width": 2560,
         "file": "optimized/responsive/cockpit-silla-wheel-plate-2560.webp",
-        "bytes": 193872
+        "bytes": 129592
       }
     ]
   },
@@ -525,6 +525,11 @@
         "width": 960,
         "file": "optimized/responsive/logitech-g29-ai-960.webp",
         "bytes": 72484
+      },
+      {
+        "width": 1120,
+        "file": "optimized/responsive/logitech-g29-ai-1120.webp",
+        "bytes": 84256
       }
     ]
   },
@@ -677,49 +682,49 @@
   },
   {
     "original": "optimized/tripode-ajuste-ai.webp",
-    "original_bytes": 165596,
+    "original_bytes": 133504,
     "variants": [
       {
         "width": 480,
         "file": "optimized/responsive/tripode-ajuste-ai-480.webp",
-        "bytes": 34960
+        "bytes": 28710
       },
       {
         "width": 768,
         "file": "optimized/responsive/tripode-ajuste-ai-768.webp",
-        "bytes": 77632
+        "bytes": 63904
       }
     ]
   },
   {
     "original": "optimized/tripode-pies-ai.webp",
-    "original_bytes": 101374,
+    "original_bytes": 63950,
     "variants": [
       {
         "width": 480,
         "file": "optimized/responsive/tripode-pies-ai-480.webp",
-        "bytes": 22518
+        "bytes": 14524
       },
       {
         "width": 768,
         "file": "optimized/responsive/tripode-pies-ai-768.webp",
-        "bytes": 48746
+        "bytes": 31074
       }
     ]
   },
   {
     "original": "optimized/tripode-plegado-ai.webp",
-    "original_bytes": 131830,
+    "original_bytes": 123504,
     "variants": [
       {
         "width": 480,
         "file": "optimized/responsive/tripode-plegado-ai-480.webp",
-        "bytes": 37434
+        "bytes": 26814
       },
       {
         "width": 768,
         "file": "optimized/responsive/tripode-plegado-ai-768.webp",
-        "bytes": 72130
+        "bytes": 60238
       }
     ]
   },
@@ -731,6 +736,16 @@
         "width": 480,
         "file": "optimized/responsive/logitech-g29-hero-cutout-ai-480.webp",
         "bytes": 33080
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/logitech-g29-hero-cutout-ai-768.webp",
+        "bytes": 66358
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/logitech-g29-hero-cutout-ai-960.webp",
+        "bytes": 93748
       }
     ]
   }

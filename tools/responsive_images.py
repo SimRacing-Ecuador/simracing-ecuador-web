@@ -59,8 +59,8 @@ IMAGES = {
     'optimized/cockpit-silla-pedal-plate.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
     'optimized/moza-r12-kit-hero-cutout-ai.webp': ((480, 640, 768, 960), {'moza-racing-ecuador.html': GUIDE, 'glosario-simracing.html': GUIDE}),
     'optimized/moza-r5-base-ai.webp': (WIDTHS, {'volante-pc-ecuador.html': GUIDE, 'moza-r3-vs-r5.html': GUIDE, 'moza-r5.html': PART}),
-    'optimized/logitech-g29-ai.webp': (WIDTHS, {'logitech-g29-vs-g923.html': GUIDE}),
-    'optimized/logitech-g29-hero-cutout-ai.webp': ((480,), {
+    'optimized/logitech-g29-ai.webp': ((480, 768, 960, 1120), {'logitech-g29-vs-g923.html': GUIDE}),
+    'optimized/logitech-g29-hero-cutout-ai.webp': (WIDTHS, {
         'productos.html': '(max-width: 680px) 104px, 170px', 'logitech-g29.html': '(max-width: 680px) 60vw, 640px'}),
     'optimized/r3-base-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
     'optimized/r3-wheel-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
@@ -117,10 +117,12 @@ def main():
             source = path.read_text(encoding='utf-8')
 
             def update(match):
+                # The width already written on the page was adjusted by hand to its layout: it wins over the list.
+                shown = re.search(r'\ssizes="([^"]*)"', match[0])
                 tag = re.sub(r'\s+(?:srcset|sizes)="[^"]*"', '', match[0])
                 # 404.html usa rutas desde la raíz porque responde en cualquier URL.
                 candidates = re.sub(r'(^|, )', r'\1/', srcset) if match[1] else srcset
-                return tag.replace(' />', f' srcset="{candidates}" sizes="{sizes}" />')
+                return tag.replace(' />', f' srcset="{candidates}" sizes="{shown[1] if shown else sizes}" />')
 
             updated, count = re.subn(r'<img\b[^>]*\bsrc="(/?)' + re.escape(relative) + r'"[^>]*>', update, source)
             if not count:
