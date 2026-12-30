@@ -1947,7 +1947,7 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 .route-altitude :is(strong, .route-altitude-label) { text-shadow: 0 0 10px var(--ink), 0 0 4px var(--ink); }
 .route-altitude strong { display: flex; align-items: baseline; gap: 10px; font-weight: 500; }
 .route-altitude b { font-family: var(--mono); font-size: clamp(2.4rem, 4vw, 3.8rem); font-weight: 600; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.route-altitude strong span { font-family: var(--mono); font-size: .7rem; font-style: normal; color: var(--text-dim); }
+.route-altitude strong span { font-size: .95rem; font-style: normal; white-space: nowrap; color: var(--paper); }
 .route-progress { display: block; height: 3px; background: var(--line-strong); }
 .route-progress i { display: block; height: 100%; background: var(--flag); transform-origin: 0 50%; }
 @media (max-width: 960px) {
@@ -2353,4 +2353,12 @@ html:not(.js) .builder-steps { display: none; }
   .builder-options-3 .builder-option strong { font-size: .92rem; }
   .builder-options-3 .builder-option small { font-size: .76rem; }
   .builder-result .button { width: 100%; }
+}
+
+/* ---- Community on phones: the lights hang at the top, the text stays below and the wet track shows between them ---- */
+@media (max-width: 680px) and (orientation: portrait) {
+  .community-content { grid-template-rows: 1fr; min-height: 100svh; gap: 18px; padding-block: calc(var(--header-h) + 12px) 36px; }
+  .community-content .start-lights { align-self: start; margin-bottom: 0; }
+  .community-title { font-size: min(13.2vw, 11svh); }
+  .community-actions { width: 100%; }
 }
