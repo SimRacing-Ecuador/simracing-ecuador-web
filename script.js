@@ -897,14 +897,19 @@
       if (leave) tl.to(figures[index], { autoAlpha: 0, xPercent: -10, duration: 0.5, ease: 'sine.in' }, leave);
     };
 
+    // Phones: the text sits under the stage, so the wheel and pedals come in from the side and never cross it.
+    const enter = isDesktop
+      ? { wheel: close(wheel, 1.7, -0.2, 0.95), pedals: close(pedals, 1.5, -0.05, 1), pedalsNear: close(pedals, 1.12, -0.19, 0.07) }
+      : { wheel: close(wheel, 1.3, -1.05, -0.2), pedals: close(pedals, 1.2, 1.05, -0.2), pedalsNear: close(pedals, 1, -0.1, -0.19) };
+
     tl.addLabel('base', 0)
       .fromTo(base, { rotate: 14, ...close(base, 1.9, 0.75) }, { rotate: 0, ...close(base, 1.24, 0, 0.05), duration: 1.1 }, 'base')
       .addLabel('wheel', '+=0.3')
       .to(base, settle, 'wheel')
-      .fromTo(wheel, { rotate: -140, ...close(wheel, 1.7, -0.2, 0.95) }, { rotate: -20, ...close(wheel, 1.14, -0.18, -0.15), duration: 1.3, ease: 'sine.out' }, 'wheel+=0.15')
+      .fromTo(wheel, { rotate: -140, ...enter.wheel }, { rotate: -20, ...close(wheel, 1.14, -0.18, -0.15), duration: 1.3, ease: 'sine.out' }, 'wheel+=0.15')
       .addLabel('pedals', '+=0.3')
       .to(wheel, settle, 'pedals')
-      .fromTo(pedals, { rotate: -12, ...close(pedals, 1.5, -0.05, 1) }, { rotate: 0, ...close(pedals, 1.12, -0.19, 0.07), duration: 1.3, ease: 'sine.out' }, 'pedals+=0.15')
+      .fromTo(pedals, { rotate: -12, ...enter.pedals }, { rotate: 0, ...enter.pedalsNear, duration: 1.3, ease: 'sine.out' }, 'pedals+=0.15')
       .addLabel('assemble', '+=0.3')
       .to(pedals, settle, 'assemble')
       .fromTo('.assembly-price', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 'assemble+=0.7')
