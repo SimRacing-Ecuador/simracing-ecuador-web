@@ -26,6 +26,9 @@ NAME = "SimRacing Ecuador"
 # El dominio no se declara: Google lo tomaría como preferencia y es justo lo que se quiere evitar.
 ALT_NAME = "Sim Racing Ecuador"
 ALT_NAMES = [ALT_NAME, "SimRacing EC"]
+# Nombre conjunto del local que comparte con Racing Hobbies. Solo describe la tienda física: el sitio
+# conserva su propio nombre.
+SHOP_NAME = "Racing Hobbies X SimRacing Ecuador"
 VERIFY = "Gu_d4Ptti0s6A-qwPAxk8G0DzkrN6_cwcLYZ2DY35jA"
 START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 # Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).
@@ -105,7 +108,7 @@ def product_images(source, main_image):
 def store(pages):
     """The physical shop, with the same data its Google profile and the pages show."""
     prices = [page['price'] for page in pages.values() if 'price' in page]
-    return {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':ALT_NAMES,'url':BASE,'logo':BASE+'brand-logo.png',
+    return {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':[*ALT_NAMES, SHOP_NAME],'url':BASE,'logo':BASE+'brand-logo.png',
             'image':BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
             'telephone':'+59323341561','areaServed':{'@type':'Country','name':'Ecuador'},
             'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro N40-413 y Granados','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
