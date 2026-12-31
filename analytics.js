@@ -205,15 +205,23 @@
   }
 
   const panel = document.getElementById('consent-panel');
-  function openPanel() {
+  // On a first visit the panel is a notice: it takes no focus and does not hold
+  // the Tab key, so the page can be read and used before deciding. Opened from
+  // the footer it is a dialog the visitor asked for, and it does both.
+  let requested = false;
+  function openPanel({ onRequest = false } = {}) {
     if (!panel) return;
-    lastFocus = document.activeElement;
+    requested = onRequest;
+    panel.className = onRequest ? 'consent-panel' : 'consent-panel is-notice';
     panel.hidden = false;
+    if (!onRequest) return;
+    lastFocus = document.activeElement;
     panel.querySelector('button')?.focus({ preventScroll: true });
   }
   function closePanel() {
     if (panel) panel.hidden = true;
-    lastFocus?.focus({ preventScroll: true });
+    if (requested) lastFocus?.focus({ preventScroll: true });
+    requested = false;
   }
 
   function choose(value) {
@@ -232,7 +240,7 @@
   document.addEventListener('click', event => {
     const target = event.target.closest('button, a');
     if (!target) return;
-    if (target.hasAttribute('data-consent-open')) { openPanel(); return; }
+    if (target.hasAttribute('data-consent-open')) { openPanel({ onRequest: true }); return; }
     if (target.hasAttribute('data-consent-accept')) { choose('accepted'); return; }
     if (target.hasAttribute('data-consent-reject')) { choose('rejected'); return; }
     if (target.hasAttribute('data-consent-close')) { closePanel(); return; }
@@ -282,8 +290,8 @@
     }
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && choice) closePanel();
-    if (event.key !== 'Tab' || !panel || panel.hidden || !panel.contains(document.activeElement)) return;
+    if (event.key === 'Escape' && requested) closePanel();
+    if (event.key !== 'Tab' || !requested || !panel || panel.hidden || !panel.contains(document.activeElement)) return;
     const focusables = [...panel.querySelectorAll('button, a')];
     if (event.shiftKey && document.activeElement === focusables[0]) { event.preventDefault(); focusables.at(-1)?.focus(); }
     else if (!event.shiftKey && document.activeElement === focusables.at(-1)) { event.preventDefault(); focusables[0]?.focus(); }
