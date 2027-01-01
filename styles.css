@@ -2432,3 +2432,13 @@ body:has(:is(.community, .flight, .setups) :focus-visible) .consent-panel.is-not
   .guide-copy > .guide-figure:first-of-type img[src*="-cut"] { object-fit: contain; padding: 6%; }
 }
 @media (min-width: 1024px) and (max-width: 1200px) { .guide-table :is(th, td) { padding-inline: 12px; } }
+
+/* ---- Without JavaScript --------------------------------------------------- */
+/* boot.js adds .js to <html>. If it never runs, the menu button opens nothing:
+   the links sit in the header instead. */
+@media (max-width: 960px) {
+  html:not(.js) .site-header { position: relative; margin-bottom: 44px; }
+  html:not(.js) .menu-toggle, html:not(.js) .nav-extra, html:not(.js) .site-nav::before { display: none; }
+  html:not(.js) .site-nav { position: absolute; inset: 100% 0 auto; flex-flow: row wrap; gap: 0 14px; padding: 0 var(--gutter); overflow: visible; background: var(--ink); clip-path: none; visibility: visible; }
+  html:not(.js) .nav-link { min-height: 44px; align-items: center; padding: 0; border: 0; font-size: .92rem; opacity: 1; transform: none; }
+}
