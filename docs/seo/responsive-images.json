@@ -524,6 +524,11 @@
         "width": 960,
         "file": "optimized/responsive/moza-r5-base-ai-960.webp",
         "bytes": 54402
+      },
+      {
+        "width": 1120,
+        "file": "optimized/responsive/moza-r5-base-ai-1120.webp",
+        "bytes": 70020
       }
     ]
   },
@@ -634,6 +639,11 @@
         "width": 960,
         "file": "optimized/responsive/moza-r9-base-ai-960.webp",
         "bytes": 57986
+      },
+      {
+        "width": 1120,
+        "file": "optimized/responsive/moza-r9-base-ai-1120.webp",
+        "bytes": 72038
       }
     ]
   },
@@ -655,6 +665,11 @@
         "width": 960,
         "file": "optimized/responsive/moza-r12-base-ai-960.webp",
         "bytes": 43368
+      },
+      {
+        "width": 1120,
+        "file": "optimized/responsive/moza-r12-base-ai-1120.webp",
+        "bytes": 56114
       }
     ]
   },
@@ -676,6 +691,11 @@
         "width": 960,
         "file": "optimized/responsive/moza-cs-v2p-wheel-ai-960.webp",
         "bytes": 130526
+      },
+      {
+        "width": 1120,
+        "file": "optimized/responsive/moza-cs-v2p-wheel-ai-1120.webp",
+        "bytes": 151526
       }
     ]
   },
@@ -697,6 +717,11 @@
         "width": 960,
         "file": "optimized/responsive/moza-crp2-pedals-ai-960.webp",
         "bytes": 81364
+      },
+      {
+        "width": 1120,
+        "file": "optimized/responsive/moza-crp2-pedals-ai-1120.webp",
+        "bytes": 105016
       }
     ]
   },
@@ -766,6 +791,48 @@
         "width": 960,
         "file": "optimized/responsive/logitech-g29-hero-cutout-ai-960.webp",
         "bytes": 93748
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-r9-hero-cutout-ai.webp",
+    "original_bytes": 224804,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r9-hero-cutout-ai-480.webp",
+        "bytes": 33848
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r9-hero-cutout-ai-768.webp",
+        "bytes": 67060
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r9-hero-cutout-ai-960.webp",
+        "bytes": 94700
+      }
+    ]
+  },
+  {
+    "original": "optimized/moza-r12-hero-cutout-ai.webp",
+    "original_bytes": 203120,
+    "variants": [
+      {
+        "width": 480,
+        "file": "optimized/responsive/moza-r12-hero-cutout-ai-480.webp",
+        "bytes": 33542
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/moza-r12-hero-cutout-ai-768.webp",
+        "bytes": 66620
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/moza-r12-hero-cutout-ai-960.webp",
+        "bytes": 93194
       }
     ]
   }

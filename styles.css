@@ -1286,7 +1286,7 @@ article.control-row-link:is(:hover, :focus-within) a.price-ask span { color: var
   gap: clamp(36px, 6vw, 96px);
 }
 :is(.tripod-specs-title, .chair-specs-title, .r3-spec-heading, .moza-spec-grid > div) { position: sticky; top: calc(var(--header-h) + 28px); display: grid; gap: 22px; min-width: 0; }
-:is(.tripod-specs-title, .chair-specs-title, .r3-spec-heading, .moza-spec-grid > div) > p:last-child { max-width: 36ch; color: var(--ink-dim); }
+:is(.tripod-specs-title, .chair-specs-title, .r3-spec-heading, .moza-spec-grid > div) > p:last-of-type { max-width: 36ch; color: var(--ink-dim); }
 :is(.spec-table-wrap, .chair-spec-table-wrap) { min-width: 0; border-top: 2px solid var(--ink); }
 :is(.spec-table-wrap, .chair-spec-table-wrap, .moza-spec-grid, .r3-spec-block) table { width: 100%; }
 .moza-spec-grid table { border-top: 2px solid var(--ink); }
@@ -2442,3 +2442,13 @@ body:has(:is(.community, .flight, .setups) :focus-visible) .consent-panel.is-not
   html:not(.js) .site-nav { position: absolute; inset: 100% 0 auto; flex-flow: row wrap; gap: 0 14px; padding: 0 var(--gutter); overflow: visible; background: var(--ink); clip-path: none; visibility: visible; }
   html:not(.js) .nav-link { min-height: 44px; align-items: center; padding: 0; border: 0; font-size: .92rem; opacity: 1; transform: none; }
 }
+
+/* ---- Spec sheets: the product keeps the reader company and the row being read lights up ---- */
+.spec-stage { display: grid; place-items: center; width: min(100%, 100svh - 480px); aspect-ratio: 1; margin: 12px 0 0; }
+.spec-stage img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 26px 22px rgba(5, 8, 13, .28)); }
+.spec-stage img[data-piece] { opacity: 0; transition: opacity .45s ease; }
+.spec-stage img[data-piece].is-active { opacity: 1; }
+@media (max-width: 960px), (max-height: 680px) { .spec-stage { display: none; } }
+:is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read { background: rgba(7, 90, 158, .06); }
+:is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read, :is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read > * { border-bottom-color: var(--blue); }
+:is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read > th { color: var(--blue); }

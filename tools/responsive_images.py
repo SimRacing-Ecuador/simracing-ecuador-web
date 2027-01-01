@@ -20,6 +20,7 @@ from PIL import Image
 from responsive_heroes import REGISTRY, ROOT, TARGET, composite, psnr
 
 GUIDE = '(min-width: 1024px) 42vw, calc(100vw - 32px)'
+STAGE = '36vw'
 PART = '(max-width: 960px) calc(100vw - 32px), 32vw'
 PANEL = '(max-width: 960px) 116vw, 58vw'
 HERO = '(max-width: 960px) 77vw, 37vw'
@@ -44,9 +45,9 @@ IMAGES = {
     'optimized/r3-bundle-cut.webp': (WIDTHS, {
         'index.html': '(max-width: 960px) 87vw, 50vw', 'moza-r3.html': '(max-width: 960px) 82vw, 40vw',
         'volante-xbox-ecuador.html': GUIDE, 'logitech-g29-vs-moza-r3.html': GUIDE}),
-    'optimized/r3-base-cut.webp': (WIDTHS, {'index.html': '(max-width: 960px) 39vw, 26vw'}),
-    'optimized/r3-wheel-cut.webp': (WIDTHS, {'index.html': '(max-width: 960px) 39vw, 26vw'}),
-    'optimized/r3-pedals-cut.webp': (WIDTHS, {'index.html': '(max-width: 960px) 39vw, 26vw'}),
+    'optimized/r3-base-cut.webp': (WIDTHS, {'moza-r3.html': STAGE, 'index.html': '(max-width: 960px) 39vw, 26vw'}),
+    'optimized/r3-wheel-cut.webp': (WIDTHS, {'moza-r3.html': STAGE, 'index.html': '(max-width: 960px) 39vw, 26vw'}),
+    'optimized/r3-pedals-cut.webp': (WIDTHS, {'moza-r3.html': STAGE, 'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/cockpit-silla-hero.webp': ((640, 960, 1280, 1920, 2560), {
         'cockpit-con-silla.html': HERO, 'productos.html': HERO}),
     'optimized/cockpit-silla-scene.webp': (COCKPIT_WIDTHS, {
@@ -58,17 +59,19 @@ IMAGES = {
     'optimized/cockpit-silla-wheel-plate.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
     'optimized/cockpit-silla-pedal-plate.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
     'optimized/moza-r12-kit-hero-cutout-ai.webp': ((480, 640, 768, 960), {'moza-racing-ecuador.html': GUIDE, 'glosario-simracing.html': GUIDE}),
-    'optimized/moza-r5-base-ai.webp': (WIDTHS, {'volante-pc-ecuador.html': GUIDE, 'moza-r3-vs-r5.html': GUIDE, 'moza-r5.html': PART}),
+    'optimized/moza-r5-base-ai.webp': ((*WIDTHS, 1120), {'volante-pc-ecuador.html': GUIDE, 'moza-r3-vs-r5.html': GUIDE, 'moza-r5.html': PART}),
     'optimized/logitech-g29-ai.webp': ((480, 768, 960, 1120), {'logitech-g29-vs-g923.html': GUIDE}),
     'optimized/logitech-g29-hero-cutout-ai.webp': (WIDTHS, {
         'productos.html': '(max-width: 680px) 104px, 170px', 'logitech-g29.html': '(max-width: 680px) 60vw, 640px'}),
-    'optimized/r3-base-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
-    'optimized/r3-wheel-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
-    'optimized/r3-pedals-ai.webp': (WIDTHS, {'moza-r3.html': PART}),
-    'optimized/moza-r9-base-ai.webp': (WIDTHS, {'moza-r9-kit.html': PART}),
-    'optimized/moza-r12-base-ai.webp': (WIDTHS, {'moza-r12-kit.html': PART}),
-    'optimized/moza-cs-v2p-wheel-ai.webp': (WIDTHS, {'moza-r9-kit.html': PART, 'moza-r12-kit.html': PART}),
-    'optimized/moza-crp2-pedals-ai.webp': (WIDTHS, {'moza-r9-kit.html': PART, 'moza-r12-kit.html': PART}),
+    'optimized/r3-base-ai.webp': ((*WIDTHS, 1120), {'moza-r3.html': PART}),
+    'optimized/r3-wheel-ai.webp': ((*WIDTHS, 1120), {'moza-r3.html': PART}),
+    'optimized/r3-pedals-ai.webp': ((*WIDTHS, 1120), {'moza-r3.html': PART}),
+    'optimized/moza-r9-hero-cutout-ai.webp': (WIDTHS, {'moza-r9-kit.html': STAGE}),
+    'optimized/moza-r12-hero-cutout-ai.webp': (WIDTHS, {'moza-r12-kit.html': STAGE}),
+    'optimized/moza-r9-base-ai.webp': ((*WIDTHS, 1120), {'moza-r9-kit.html': PART}),
+    'optimized/moza-r12-base-ai.webp': ((*WIDTHS, 1120), {'moza-r12-kit.html': PART}),
+    'optimized/moza-cs-v2p-wheel-ai.webp': ((*WIDTHS, 1120), {'moza-r9-kit.html': PART, 'moza-r12-kit.html': PART}),
+    'optimized/moza-crp2-pedals-ai.webp': ((*WIDTHS, 1120), {'moza-r9-kit.html': PART, 'moza-r12-kit.html': PART}),
     'optimized/tripode-ajuste-ai.webp': ((480, 768), {'simulador-tripode.html': '(max-width: 680px) calc(100vw - 32px), 300px'}),
     'optimized/tripode-pies-ai.webp': ((480, 768), {'simulador-tripode.html': '(max-width: 680px) calc(100vw - 32px), 300px'}),
     'optimized/tripode-plegado-ai.webp': ((480, 768), {'simulador-tripode.html': '(max-width: 680px) calc(100vw - 32px), 300px'}),

@@ -215,6 +215,16 @@
   // Layout, not motion: has to run for reduced-motion visitors too.
   initStackedTables();
 
+  // MOZA R3 spec sheet: the stage shows the piece whose sheet was opened last.
+  const pieces = $$('.spec-stage [data-piece]');
+  pieces.forEach((piece) => {
+    const sheet = document.getElementById(piece.dataset.piece)?.closest('details');
+    sheet?.addEventListener('toggle', () => {
+      const shown = sheet.open ? piece : pieces.find((other) => document.getElementById(other.dataset.piece)?.closest('details')?.open);
+      if (shown) pieces.forEach((other) => other.classList.toggle('is-active', other === shown));
+    });
+  });
+
   if (!motion) {
     root.classList.remove('motion-pending', 'intro-pending');
     $('.intro')?.remove();
@@ -1590,6 +1600,14 @@
       gsap.timeline({ scrollTrigger: { trigger: image.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } })
         .fromTo(image, { xPercent: 78, rotate: 14, scale: 0.82 }, { xPercent: 0, rotate: 0, scale: 1, duration: 0.55, ease: 'power2.out' })
         .to(image, { xPercent: -7, rotate: -3, scale: 1.06, duration: 0.45, ease: 'none' });
+    });
+
+    // Spec sheets: the product leans with the scroll while its rows light up one by one.
+    $$('.spec-stage img').forEach((image) => {
+      gsap.fromTo(image, { rotate: -7, xPercent: -5, scale: 0.9 }, { rotate: 7, xPercent: 5, scale: 1, ease: 'none', scrollTrigger: { trigger: image.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+    });
+    $$(':is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tbody tr').forEach((row) => {
+      ScrollTrigger.create({ trigger: row, start: 'top 50%', end: 'bottom 50%', toggleClass: 'is-read' });
     });
 
     // Catalog and guides: pictures never stand still while the page moves.
