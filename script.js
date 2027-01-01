@@ -474,9 +474,7 @@
     tl.fromTo('.hero-title .line-inner', { yPercent: 112 }, { yPercent: 0, duration: 1.5, stagger: 0.11 }, 0)
       .fromTo('.hero-eyebrow', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.1)
       .fromTo('.hero-lede, .hero-actions', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.55);
-    if (!mobileNav.matches) {
-      tl.fromTo('.hero-screen', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: 'power1.out' }, 0.1);
-    }
+    tl.fromTo('.hero-screen', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: 'power1.out' }, 0.1);
     root.classList.remove('motion-pending');
     return tl;
   }
@@ -1680,10 +1678,20 @@
   function bootHome() {
     if (document.readyState === 'complete') sequence?.start();
     else window.addEventListener('load', () => sequence?.start(), { once: true });
+    // On phones the hero enters with CSS from the first paint; GSAP only finishes what is still moving.
+    if (mobileNav.matches) {
+      const moving = $$('.hero-title .line-inner, .hero-lede, .hero-actions').map((element) => {
+        const style = window.getComputedStyle(element);
+        return { element, y: new DOMMatrixReadOnly(style.transform).m42, opacity: Number(style.opacity) };
+      }).filter(({ y, opacity }) => Math.abs(y) > 0.5 || opacity < 0.99);
+      root.classList.remove('motion-pending');
+      moving.forEach(({ element, y, opacity }) => gsap.fromTo(element, { y, opacity }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform,opacity' }));
+      playIntro();
+      return;
+    }
     // Hold the hero hidden until the intro releases it.
     gsap.set('.hero-title .line-inner', { y: 0, yPercent: 112 });
-    // On phones the photo is already painted: it stays visible and only its overlays wait.
-    gsap.set(mobileNav.matches ? '[data-hero-in]:not(.hero-screen)' : '[data-hero-in]', { autoAlpha: 0 });
+    gsap.set('[data-hero-in]', { autoAlpha: 0 });
     root.classList.remove('motion-pending');
     playIntro().then(heroEntrance);
   }

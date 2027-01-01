@@ -299,4 +299,6 @@
   choice = readPreference()?.value ?? null;
   if (choice === 'accepted') start();
   else { clearCookies(); if (!choice) openPanel(); }
+  // From here the open notice itself holds the room boot.js had reserved for it.
+  document.documentElement?.classList?.remove('consent-due');
 })();
