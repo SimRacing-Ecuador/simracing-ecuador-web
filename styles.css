@@ -1830,7 +1830,8 @@ summary:focus-visible { outline: 2px solid var(--yellow); outline-offset: 0; }
 .info-page .info-copy h1 { font-stretch: 72%; font-weight: 800; line-height: .92; text-wrap: balance; }
 .info-copy h2 { font-stretch: 74%; font-weight: 800; line-height: 1; text-wrap: balance; }
 .guide-copy h2 { position: relative; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-size: clamp(1.8rem, 3vw, 2.4rem); }
-.guide-copy h2::before { position: absolute; top: -1px; left: 0; width: 56px; height: 3px; background: var(--flag); content: ""; }
+/* The flag line fills while its chapter is read (script.js sets --lap). */
+.guide-copy h2::before { position: absolute; top: -1px; left: 0; width: 100%; height: 3px; background: var(--flag) 0 0 / calc(56px + (100% - 56px) * var(--lap, 0)) 100% no-repeat; content: ""; }
 .guide-copy h3 { margin-top: 28px; font-size: 1.2rem; }
 .guide-figure { border-radius: var(--radius); background: var(--ink-2); box-shadow: 0 40px 80px -50px rgba(0, 184, 242, .45); }
 .guide-toc { border-radius: var(--radius); background: linear-gradient(160deg, rgba(7, 90, 158, .18), var(--ink-2) 60%); }
@@ -2420,6 +2421,17 @@ body:has(:is(.community, .flight, .setups) :focus-visible) .consent-panel.is-not
   main :is(.button, caption, a, p) { white-space: normal; max-width: 100%; }
   main :is(.shell, .hero-copy, .setup-panel, .tech-item, .buy-end, .moza-buy-line, .builder-result) > * { min-width: 0; }
 }
+
+/* ---- Guides on desktop: the picture stays on stage while the chapters go by ---- */
+@media (min-width: 1024px) {
+  .guide-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 43%); column-gap: clamp(40px, 5vw, 88px); max-width: none; }
+  .guide-copy > * { grid-column: 1; min-width: 0; }
+  .guide-copy > p:not(.catalog-route) + p, .guide-copy > :is(h2, h3) + * { margin-top: 0; }
+  .guide-copy > .guide-figure:first-of-type { position: sticky; top: calc(var(--header-h) + 24px); grid-column: 2; grid-row: 1 / span 80; align-self: start; justify-self: end; width: min(100%, 100svh - var(--header-h) - 130px); margin: 30px 0 0; }
+  .guide-copy > .guide-figure:first-of-type img { aspect-ratio: 1; object-fit: cover; }
+  .guide-copy > .guide-figure:first-of-type img[src*="-cut"] { object-fit: contain; padding: 6%; }
+}
+@media (min-width: 1024px) and (max-width: 1200px) { .guide-table :is(th, td) { padding-inline: 12px; } }
 
 /* ---- Without JavaScript --------------------------------------------------- */
 /* boot.js adds .js to <html>. If it never runs, the menu button opens nothing:

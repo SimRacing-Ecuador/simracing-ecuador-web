@@ -98,6 +98,9 @@ for filename, data in PAGES.items():
         store = next(entry for entry in graph if entry['@type'] == 'Store')
         assert store['address']['addressLocality'] == 'Quito' and store['geo']['latitude'] < 0 and store['telephone'] == '+59323341561'
         assert store['name'] == name and store.get('alternateName') == [*alternates, 'Racing Hobbies X SimRacing Ecuador']
+        shop_page = (ROOT / 'tienda-simracing-quito.html').read_text(encoding='utf-8')
+        for area in store['areaServed']:
+            assert area['name'] in shop_page, ('area served that the shop page does not mention', area)
         assert not any('Racing Hobbies' in value for value in alternates), 'the joint name belongs to the shop, not to the site'
         # Los encabezados de la portada son otra fuente del nombre del sitio.
         heading = re.sub(r'<[^>]+>', ' ', re.search(r'<h1\b[\s\S]*?</h1>', text)[0])

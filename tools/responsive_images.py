@@ -19,7 +19,7 @@ from PIL import Image
 
 from responsive_heroes import REGISTRY, ROOT, TARGET, composite, psnr
 
-GUIDE = '(max-width: 960px) calc(100vw - 32px), 860px'
+GUIDE = '(min-width: 1024px) 42vw, calc(100vw - 32px)'
 PART = '(max-width: 960px) calc(100vw - 32px), 32vw'
 PANEL = '(max-width: 960px) 116vw, 58vw'
 HERO = '(max-width: 960px) 77vw, 37vw'

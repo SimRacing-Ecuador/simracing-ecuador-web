@@ -29,6 +29,8 @@ ALT_NAMES = [ALT_NAME, "SimRacing EC"]
 # Nombre conjunto del local que comparte con Racing Hobbies. Solo describe la tienda física: el sitio
 # conserva su propio nombre.
 SHOP_NAME = "Racing Hobbies X SimRacing Ecuador"
+# Las mismas ciudades que nombra "Envíos a todo el Ecuador" en tienda-simracing-quito.html.
+CITIES = ["Quito", "Guayaquil", "Cuenca", "Ambato", "Manta", "Loja", "Ibarra", "Riobamba", "Santo Domingo"]
 VERIFY = "Gu_d4Ptti0s6A-qwPAxk8G0DzkrN6_cwcLYZ2DY35jA"
 START, END = "<!-- SEO: generated -->", "<!-- /SEO -->"
 # Coordenadas y enlace de la ficha "SimRacing Ecuador" en Google Maps (docs/seo/local-business-verified.json).
@@ -110,7 +112,7 @@ def store(pages):
     prices = [page['price'] for page in pages.values() if 'price' in page]
     return {'@type':'Store','@id':BASE+'#organization','name':NAME,'alternateName':[*ALT_NAMES, SHOP_NAME],'url':BASE,'logo':BASE+'brand-logo.png',
             'image':BASE+'social-logo.png','description':'Equipos y asesoría para simulación de carreras en Ecuador.',
-            'telephone':'+59323341561','areaServed':{'@type':'Country','name':'Ecuador'},
+            'telephone':'+59323341561','areaServed':[{'@type':'Country','name':'Ecuador'}, *({'@type':'City','name':city} for city in CITIES)],
             'address':{'@type':'PostalAddress','streetAddress':'Av. Eloy Alfaro N40-413 y Granados','addressLocality':'Quito','addressRegion':'Pichincha','postalCode':'170513','addressCountry':'EC'},
             'geo':GEO,'hasMap':MAPS,'currenciesAccepted':'USD',
             'priceRange':'USD '+f"{min(prices)}–{max(prices):,}".replace(',', '.'),

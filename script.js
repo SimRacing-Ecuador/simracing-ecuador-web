@@ -1342,17 +1342,19 @@
     const car = $('.chart-car', chart);
     const speedOut = $('[data-tele-speed]', section);
     const items = $$('.tech-item', section);
-    const length = path.getTotalLength();
-    // Measuring the curve is slow, and the chart sits far down the page: a few points per task.
-    const samples = [path.getPointAtLength(0)];
-    let sampling = 0;
-    const sample = () => {
-      for (let count = 0; count < 12 && samples.length <= 300; count += 1) {
-        samples.push(path.getPointAtLength((length * samples.length) / 300));
+    // The curve is solved from its own "M x y C ..." data: getPointAtLength() kept phones busy for a quarter of a second.
+    const [startX, startY, ...curve] = path.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+    const samples = [{ x: startX, y: startY }];
+    for (let index = 0; index < curve.length; index += 6) {
+      const from = samples[samples.length - 1];
+      const [x1, y1, x2, y2, x3, y3] = curve.slice(index, index + 6);
+      for (let step = 1; step <= 24; step += 1) {
+        const t = step / 24;
+        const u = 1 - t;
+        const along = (a, b, c, d) => u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+        samples.push({ x: along(from.x, x1, x2, x3), y: along(from.y, y1, y2, y3) });
       }
-      if (samples.length <= 300) sampling = window.setTimeout(sample, 16);
-    };
-    sampling = window.setTimeout(sample, 300);
+    }
     const pointAt = (x) => {
       let best = samples[0];
       for (const point of samples) {
@@ -1395,10 +1397,7 @@
         .to(reveal, { attr: { width: 1220 }, duration: 1 }, 0)
         .fromTo('.telemetry-bg img', { yPercent: -4, scale: 1.08 }, { yPercent: 4, scale: 1, duration: 1 }, 0);
       update(0);
-      return () => {
-        window.clearTimeout(sampling);
-        section.classList.remove('telemetry-pinned');
-      };
+      return () => section.classList.remove('telemetry-pinned');
     }
 
     gsap.to(reveal, {
@@ -1408,7 +1407,7 @@
       onUpdate() { update(this.progress()); },
     });
     update(0);
-    return () => window.clearTimeout(sampling);
+    return undefined;
   }
 
   /* ------------------------------------------------------------------------
@@ -1597,8 +1596,27 @@
     $$('.control-thumb img').forEach((image) => {
       gsap.fromTo(image, { xPercent: -9, rotate: -5 }, { xPercent: 9, rotate: 5, ease: 'none', scrollTrigger: { trigger: image.closest('li'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
     });
-    $$('.guide-figure img').forEach((image) => {
-      gsap.to(image, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: image, start: 'top 40%', end: 'bottom top', scrub: true } });
+    gsap.matchMedia().add({ staged: '(min-width: 1024px)', inline: '(max-width: 1023px)' }, (context) => {
+      $$('.guide-figure img').forEach((image) => {
+        const figure = image.closest('.guide-figure');
+        const article = figure.closest('.guide-copy');
+        if (context.conditions.staged && article && figure === $('.guide-figure', article)) {
+          // Pinned by CSS next to the text: the camera pushes in and pans for as long as the guide lasts.
+          // Cut-out products only lean in a little, so no part of them leaves the frame.
+          const cutout = image.getAttribute('src').includes('-cut');
+          const shot = cutout ? { scale: 1.08, rotate: -3 } : { scale: 1.2, xPercent: -5, objectPosition: '78% 50%' };
+          gsap.fromTo(image, { scale: 1, xPercent: 0, rotate: 0, objectPosition: '50% 50%' }, { ...shot, ease: 'none', scrollTrigger: { trigger: article, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+          return;
+        }
+        gsap.to(image, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: image, start: 'top 40%', end: 'bottom top', scrub: true } });
+      });
+    });
+
+    // Each chapter of a guide fills its flag line while it is being read.
+    const chapters = $$('.guide-copy h2');
+    chapters.forEach((heading, index) => {
+      const next = chapters[index + 1] || $('.guide-related', heading.parentElement);
+      gsap.fromTo(heading, { '--lap': 0 }, { '--lap': 1, ease: 'none', scrollTrigger: { trigger: heading, start: 'top 70%', endTrigger: next || heading.parentElement, end: next ? 'top 70%' : 'bottom 70%', scrub: 0.4 } });
     });
 
     // Count-ups for prices and torque.
@@ -1632,21 +1650,18 @@
   ------------------------------------------------------------------------ */
   initPointer();
 
+  // Every scene owns its breakpoint context, so phones can build them one task at a time. The order is the page order.
+  const homeScenes = [heroScroll, setupsScroll, assemblyScroll, routeScroll, telemetryScroll, communityScroll].map((scene) => () => {
+    gsap.matchMedia().add({ isDesktop: '(min-width: 961px)', isMobile: '(max-width: 960px)' }, (context) => {
+      const cleanup = scene(context.conditions.isDesktop);
+      ScrollTrigger.sort();
+      return () => { if (typeof cleanup === 'function') cleanup(); };
+    });
+  });
+
   function bootHome() {
     if (document.readyState === 'complete') sequence?.start();
     else window.addEventListener('load', () => sequence?.start(), { once: true });
-    const mm = gsap.matchMedia();
-    mm.add({ isDesktop: '(min-width: 961px)', isMobile: '(max-width: 960px)' }, (context) => {
-      const { isDesktop } = context.conditions;
-      heroScroll(isDesktop);
-      setupsScroll(isDesktop);
-      assemblyScroll(isDesktop);
-      const cleanupRoute = routeScroll(isDesktop);
-      const cleanupTelemetry = telemetryScroll(isDesktop);
-      communityScroll(isDesktop);
-      ScrollTrigger.sort();
-      return () => { cleanupTelemetry?.(); cleanupRoute?.(); };
-    });
     // Hold the hero hidden until the intro releases it.
     gsap.set('.hero-title .line-inner', { y: 0, yPercent: 112 });
     // On phones the photo is already painted: it stays visible and only its overlays wait.
@@ -1675,7 +1690,7 @@
     await Promise.race([poster ? poster.decode().catch(() => undefined) : undefined, pause(1500)]);
     await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
     await pause(80);
-    for (const step of [bootHome, bootHomeScenes, bootHomeReveals]) {
+    for (const step of [bootHome, ...homeScenes, bootHomeScenes, bootHomeReveals]) {
       await pause();
       step();
     }
@@ -1686,6 +1701,7 @@
   if (isHome && mobileNav.matches && !window.location.hash) {
     bootHomeInSteps();
   } else if (isHome) {
+    homeScenes.forEach((build) => build());
     bootHome();
     bootHomeScenes();
     bootHomeReveals();
