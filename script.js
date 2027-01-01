@@ -1597,8 +1597,27 @@
     $$('.control-thumb img').forEach((image) => {
       gsap.fromTo(image, { xPercent: -9, rotate: -5 }, { xPercent: 9, rotate: 5, ease: 'none', scrollTrigger: { trigger: image.closest('li'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
     });
-    $$('.guide-figure img').forEach((image) => {
-      gsap.to(image, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: image, start: 'top 40%', end: 'bottom top', scrub: true } });
+    gsap.matchMedia().add({ staged: '(min-width: 1024px)', inline: '(max-width: 1023px)' }, (context) => {
+      $$('.guide-figure img').forEach((image) => {
+        const figure = image.closest('.guide-figure');
+        const article = figure.closest('.guide-copy');
+        if (context.conditions.staged && article && figure === $('.guide-figure', article)) {
+          // Pinned by CSS next to the text: the camera pushes in and pans for as long as the guide lasts.
+          // Cut-out products only lean in a little, so no part of them leaves the frame.
+          const cutout = image.getAttribute('src').includes('-cut');
+          const shot = cutout ? { scale: 1.08, rotate: -3 } : { scale: 1.2, xPercent: -5, objectPosition: '78% 50%' };
+          gsap.fromTo(image, { scale: 1, xPercent: 0, rotate: 0, objectPosition: '50% 50%' }, { ...shot, ease: 'none', scrollTrigger: { trigger: article, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+          return;
+        }
+        gsap.to(image, { scale: 1.14, ease: 'none', scrollTrigger: { trigger: image, start: 'top 40%', end: 'bottom top', scrub: true } });
+      });
+    });
+
+    // Each chapter of a guide fills its flag line while it is being read.
+    const chapters = $$('.guide-copy h2');
+    chapters.forEach((heading, index) => {
+      const next = chapters[index + 1] || $('.guide-related', heading.parentElement);
+      gsap.fromTo(heading, { '--lap': 0 }, { '--lap': 1, ease: 'none', scrollTrigger: { trigger: heading, start: 'top 70%', endTrigger: next || heading.parentElement, end: next ? 'top 70%' : 'bottom 70%', scrub: 0.4 } });
     });
 
     // Count-ups for prices and torque.
