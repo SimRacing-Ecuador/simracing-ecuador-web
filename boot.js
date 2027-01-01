@@ -3,6 +3,13 @@
   var root = document.documentElement;
   root.classList.add('js');
 
+  // Sin una elección guardada saldrá el aviso de cookies: la portada le deja sitio desde ya. Lo retira analytics.js.
+  try {
+    if (!window.localStorage.getItem('sre-consent-v1') && !window.sessionStorage.getItem('sre-consent-v1')) root.classList.add('consent-due');
+  } catch (error) {
+    /* Storage blocked: the hero makes room when the notice opens. */
+  }
+
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
 
