@@ -852,6 +852,16 @@
       },
     });
 
+    // With the keyboard the focused card drives the track: it always ends up in the middle of the screen.
+    panels.forEach((panel) => panel.addEventListener('focusin', () => {
+      if (!panel.matches(':focus-visible, :has(:focus-visible)')) return;
+      const { start, end } = tween.scrollTrigger;
+      const shift = clamp(panel.offsetLeft + panel.offsetWidth / 2 - window.innerWidth / 2, 0, distance());
+      const top = start + (distance() ? shift / distance() : 0) * (end - start);
+      if (lenis) lenis.scrollTo(top, { duration: 0.8 });
+      else window.scrollTo(0, top);
+    }));
+
     panels.forEach((panel) => {
       const along = { trigger: panel, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true };
       gsap.fromTo($('.setup-media img', panel), { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: along });
@@ -1070,10 +1080,22 @@
       context.closePath();
       context.fill();
     };
-    const band = (colour, near, far, from, to, up = 0, top = up) => {
-      const back = [project(far, to, top), project(far, from, up)];
-      back.forEach((point) => { point.y -= 1; }); // overlap the strip behind: no seams on the asphalt
-      shape(colour, [project(near, from, up), project(near, to, top), ...back]);
+    // Everything of one colour in a strip is filled at once.
+    const bands = (colour, near, far, ...lanes) => {
+      context.fillStyle = colour;
+      context.beginPath();
+      lanes.forEach(([from, to]) => {
+        const a = project(near, from, 0);
+        const b = project(near, to, 0);
+        const c = project(far, to, 0);
+        const d = project(far, from, 0);
+        context.moveTo(a.x, a.y);
+        context.lineTo(b.x, b.y);
+        context.lineTo(c.x, c.y - 1); // overlap the strip behind: no seams on the asphalt
+        context.lineTo(d.x, d.y - 1);
+        context.closePath();
+      });
+      context.fill();
     };
     const shine = (point, radius, alpha) => {
       const reach = radius * point.ratio;
@@ -1098,15 +1120,19 @@
         context.moveTo(foot.x, foot.y);
         context.quadraticCurveTo(foot.x, foot.y - tall * 0.6, crown.x, crown.y);
         context.stroke();
+        context.beginPath();
         for (let leaf = 0; leaf < 9; leaf += 1) {
           const angle = Math.PI * (leaf / 8);
           const tip = { x: crown.x + Math.cos(angle) * tall * 0.36, y: crown.y - Math.sin(angle) * tall * 0.24 + tall * 0.12 };
-          context.beginPath();
+          if (leaf === 5) { // each side turns its own way: one fill for each
+            context.fill();
+            context.beginPath();
+          }
           context.moveTo(crown.x, crown.y);
           context.quadraticCurveTo(crown.x + Math.cos(angle) * tall * 0.2, crown.y - tall * (0.06 + 0.14 * Math.sin(angle)), tip.x, tip.y);
           context.quadraticCurveTo(crown.x + Math.cos(angle) * tall * 0.16, crown.y - tall * 0.02, crown.x, crown.y);
-          context.fill();
         }
+        context.fill();
         return;
       }
       context.beginPath(); // pines on the way up
@@ -1176,13 +1202,26 @@
       [-0.66, 0.66].forEach((offset) => shine(project(point, -ROAD.lane + offset, 0.66), 0.5 + middle.depth * 0.013, 0.95));
     };
 
+    // Headlights on the asphalt: always the same light, drawn once.
+    const beam = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+    beam.addColorStop(0, 'rgba(214,234,255,.2)');
+    beam.addColorStop(1, 'rgba(214,234,255,0)');
+    let sharpness = 1.75;
+
     return {
       at,
+      // A phone that cannot keep up gets a slightly softer road instead of a slower one.
+      soften() {
+        if (sharpness <= 1) return false;
+        sharpness = sharpness > 1.25 ? 1.25 : 1;
+        this.resize();
+        return true;
+      },
       resize() {
         size.width = canvas.clientWidth;
         size.height = canvas.clientHeight;
         size.scale = size.height / 900;
-        const density = Math.min(window.devicePixelRatio || 1, 1.75);
+        const density = Math.min(window.devicePixelRatio || 1, sharpness);
         canvas.width = Math.round(size.width * density);
         canvas.height = Math.round(size.height * density);
         context.setTransform(density, 0, 0, density, 0, 0);
@@ -1197,7 +1236,13 @@
         context.clearRect(0, 0, size.width, size.height);
         const first = Math.ceil((s + 3.2) / ROAD.step);
         const points = [at(s + 3)];
-        for (let index = first; index * ROAD.step < s + ROAD.sight && index < track.length; index += 1) points.push(track[index]);
+        // Past 56 m a 2 m strip is thinner than a pixel: far strips are longer, always cut at the same metres of road.
+        for (let index = first; index * ROAD.step < s + ROAD.sight && index < track.length;) {
+          points.push(track[index]);
+          const ahead = index * ROAD.step - s;
+          const stride = ahead < 56 ? 1 : ahead < 112 ? 2 : 4;
+          index += stride - (index % stride);
+        }
         const traffic = [225, 660].map((meet) => meet + (meet - s) * 0.9);
 
         for (let index = points.length - 2; index >= 0; index -= 1) {
@@ -1217,29 +1262,28 @@
           context.fillRect(0, top, size.width, Math.max(1, low.y - top + (top - high.y) * 2 + 3));
           // The road and everything beside it come out of the dark little by little: nothing pops up far away.
           context.globalAlpha = 1 - haze;
-          band(mix(stripe ? [21, 31, 46] : [19, 28, 42], stripe ? [55, 69, 87] : [51, 64, 81], lit), near, far, -ROAD.half - 0.35, ROAD.half + 0.35);
+          const asphalt = mix(stripe ? [21, 31, 46] : [19, 28, 42], stripe ? [55, 69, 87] : [51, 64, 81], lit);
+          bands(asphalt, near, far, [-ROAD.half - 0.35, ROAD.half + 0.35]);
           if (ahead < 230) {
             const paint = mix([62, 78, 98], [242, 244, 247], 0.25 + lit * 0.75);
             const yellow = mix([98, 84, 16], [255, 212, 0], 0.35 + lit * 0.65);
-            band(paint, near, far, -ROAD.half + 0.1, -ROAD.half + 0.27);
-            band(paint, near, far, ROAD.half - 0.27, ROAD.half - 0.1);
+            bands(paint, near, far, [-ROAD.half + 0.1, -ROAD.half + 0.27], [ROAD.half - 0.27, ROAD.half - 0.1]);
             // Overtaking line on the straights, double line through the bends.
             if (Math.abs(at(near.s + 25).bend) + Math.abs(near.bend) > 0.0004) {
-              band(yellow, near, far, -0.2, -0.07);
-              band(yellow, near, far, 0.07, 0.2);
-            } else if (Math.floor(near.s / 4) % 3 === 0) band(yellow, near, far, -0.08, 0.08);
+              bands(yellow, near, far, [-0.2, -0.07], [0.07, 0.2]);
+            } else if (far.s - near.s > 4) { // dashes too far to tell apart: a third of the colour, all along
+              context.globalAlpha = (1 - haze) / 3;
+              bands(yellow, near, far, [-0.08, 0.08]);
+              context.globalAlpha = 1 - haze;
+            } else if (Math.floor(near.s / 4) % 3 === 0) bands(yellow, near, far, [-0.08, 0.08]);
           }
-          if (index) roadside(near, lit);
+          if (index) for (let post = far.s - ROAD.step; post >= near.s; post -= ROAD.step) roadside(track[post / ROAD.step], lit);
           traffic.forEach((position) => { if (position - s >= 60 && position >= near.s && position < far.s) car(position, lit); });
           context.globalAlpha = 1;
         }
         // Close by, the glare goes over the asphalt in front of the car.
         traffic.forEach((position) => { if (position > s && position - s < 60) car(position, (1 - (position - s) / 95) ** 1.6); });
 
-        // Headlights on the asphalt.
-        const beam = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-        beam.addColorStop(0, 'rgba(214,234,255,.2)');
-        beam.addColorStop(1, 'rgba(214,234,255,0)');
         context.save();
         context.globalCompositeOperation = 'lighter';
         context.beginPath();
@@ -1277,6 +1321,7 @@
 
     const state = { s: 0, drawn: -1, turn: 0, rush: 0 };
     let dirty = true;
+    let late = 0;
     let aside = 0; // keeps the peak beside the names, and inside the narrow view of an upright phone
 
     const paint = () => {
@@ -1312,6 +1357,12 @@
       if (!dirty && !moved && settled) return;
       dirty = false;
       state.drawn = state.s;
+      // Only steady slowness counts: one long frame says nothing about the phone.
+      late = delta > 30 ? late + 1 : Math.max(0, late - 2);
+      if (late > 24) {
+        late = 0;
+        road.soften();
+      }
       paint();
     };
     const measure = () => {
