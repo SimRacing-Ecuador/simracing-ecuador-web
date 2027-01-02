@@ -831,7 +831,7 @@ p, li { text-wrap: pretty; }
   flex-wrap: wrap;
   align-items: center;
   gap: .2em .3em;
-  font-size: clamp(2.9rem, 8.2vw, 9rem);
+  font-size: clamp(2.9rem, 8.2vw, 8.25rem);
   font-stretch: 70%;
   font-weight: 800;
   line-height: .9;
@@ -2474,3 +2474,45 @@ body:has(:is(.community, .flight, .setups) :focus-visible) .consent-panel.is-not
 :is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read { background: rgba(7, 90, 158, .06); }
 :is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read, :is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read > * { border-bottom-color: var(--blue); }
 :is(.tripod-specs, .chair-specs, .r3-specs, .moza-spec-section, .g29-specs) tr.is-read > th { color: var(--blue); }
+
+/* ---- Product sheets on a phone held sideways: name, price and product share the first screen ---- */
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 520px) {
+  .seo-breadcrumb:has(+ :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero)) { padding-top: calc(var(--header-h) - 6px); }
+  .seo-breadcrumb + :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) { padding-top: calc(var(--header-h) + 22px); }
+  :is(.catalog-hero-layout, .tripod-hero-layout, .chair-hero-layout, .r3-product-hero-grid, .moza-hero-grid) { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: 28px; padding-block: 4px 24px; }
+  :is(.catalog-hero-art, .tripod-hero-product, .chair-hero-product, .r3-bundle-visual, .moza-power) { height: calc(100svh - var(--header-h) - 56px); min-height: 220px; }
+  :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) h1 { margin-block: 8px; font-size: clamp(2.4rem, 15svh, 4rem); }
+  /* The breadcrumb right above already says what this line says. */
+  main :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) .catalog-route.catalog-route { display: none; }
+  :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) :is(.r3-platform, .g29-platform) { margin: 0; }
+  :is(.r3-product-hero, .moza-hero) h1 br { display: none; }
+  :is(.r3-product-hero, .moza-hero) h1 em { display: inline-block; margin-left: .22em; }
+  :is(.catalog-hero, .tripod-hero, .chair-hero, .r3-product-hero, .moza-hero) h1 ~ * { margin-top: 10px; }
+  .buy-bar { padding-block: 6px max(6px, env(safe-area-inset-bottom)); }
+  .js .buy-bar .button { min-height: 44px; padding-block: 0; }
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  :is(.moza-close, .chair-close, .tripod-close) .buy-end { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (max-width: 360px) {
+  :is(.moza-close, .chair-close, .tripod-close):has(.close-art) h2 { font-size: 13.4vw; }
+  .buy-end .button { max-width: 100%; padding-inline: 18px; letter-spacing: .04em; }
+}
+
+/* ---- Fingers need room wherever there is a touch screen, not only on narrow ones ---- */
+@media (pointer: coarse) {
+  .footer-column a, .footer-links a, .back-to-top, .privacy-links :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; }
+  .footer-column { gap: 0; }
+  a.control-row-action { display: inline-flex; align-items: center; min-height: 40px; margin-top: 0; }
+}
+
+/* ---- Error page: lined up with the header on wide screens ---- */
+.info-page:not(:has(.seo-breadcrumb)) .info-copy { max-width: none; }
+.info-page:not(:has(.seo-breadcrumb)) .info-copy p { max-width: 60ch; }
+.info-copy .button { text-decoration: none; }
+.info-copy .button:has(+ .text-link) { margin-right: 20px; }
+@media (pointer: coarse) { .site-nav .nav-extra a { min-height: 44px; } }
+@media (max-width: 360px) {
+  .buy-bar .button { padding-inline: 14px; font-size: .62rem; letter-spacing: .03em; }
+  .hero .eyebrow.eyebrow { gap: 8px; font-size: .56rem; letter-spacing: 0; }
+}
