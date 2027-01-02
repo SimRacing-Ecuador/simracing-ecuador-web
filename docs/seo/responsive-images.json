@@ -144,6 +144,16 @@
         "bytes": 65448
       },
       {
+        "width": 768,
+        "file": "optimized/responsive/cockpit-silla-scene-768.webp",
+        "bytes": 91110
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/cockpit-silla-scene-960.webp",
+        "bytes": 135848
+      },
+      {
         "width": 1280,
         "file": "optimized/responsive/cockpit-silla-scene-1280.webp",
         "bytes": 209846
@@ -168,6 +178,16 @@
         "width": 640,
         "file": "optimized/responsive/cockpit-silla-rear-640.webp",
         "bytes": 37644
+      },
+      {
+        "width": 768,
+        "file": "optimized/responsive/cockpit-silla-rear-768.webp",
+        "bytes": 63908
+      },
+      {
+        "width": 960,
+        "file": "optimized/responsive/cockpit-silla-rear-960.webp",
+        "bytes": 85514
       },
       {
         "width": 1280,
