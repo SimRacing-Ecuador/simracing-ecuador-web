@@ -1917,7 +1917,7 @@ body:not(.home-page) .info-page:not(:has(.seo-breadcrumb)) { display: grid; alig
 .catalog-route + h1 .hero-kicker { display: flex; margin-bottom: 16px; }
 
 /* ---- Route: Guayaquil to Quito, at night ---------------------------------- */
-.route { position: relative; overflow: hidden; background: var(--ink); }
+.route { position: relative; overflow: clip; background: var(--ink); }
 .route-pin { position: relative; isolation: isolate; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--ink); }
 /* Scaled by height only: the range keeps clear of the headline on wide screens. */
 .route-view { position: absolute; inset: 0 -2%; z-index: -1; transform-origin: 50% 60%; will-change: transform; }
@@ -2386,7 +2386,7 @@ html:not(.js) .builder-steps { display: none; }
 
 /* ---- Closing scene: the product drives in from the right (script.js moves it with the scroll) ---- */
 .close-art { position: absolute; z-index: 0; top: 50%; right: max(2vw, calc((100% - 1500px) / 2)); width: min(44vw, 640px); aspect-ratio: 1; translate: 0 -50%; pointer-events: none; }
-.close-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 40px 36px rgba(0, 0, 0, .55)); }
+.close-art img { width: 100%; height: 100%; object-fit: contain; }
 :is(.moza-close, .chair-close, .tripod-close) > .shell { z-index: 1; }
 @media (min-width: 681px) {
   :is(.moza-close, .chair-close, .tripod-close):has(.close-art) > .shell { align-content: center; min-height: min(78svh, 700px); }
@@ -2516,3 +2516,7 @@ body:has(:is(.community, .flight, .setups) :focus-visible) .consent-panel.is-not
   .buy-bar .button { padding-inline: 14px; font-size: .62rem; letter-spacing: .03em; }
   .hero .eyebrow.eyebrow { gap: 8px; font-size: .56rem; letter-spacing: 0; }
 }
+
+/* ---- Held scenes of the home page: the browser keeps them still while .scene-run passes ---- */
+.scene-track { position: relative; }
+.scene-track > :first-child { position: sticky; top: 0; }

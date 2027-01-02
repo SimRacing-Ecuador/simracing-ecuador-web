@@ -50,9 +50,9 @@ IMAGES = {
     'optimized/r3-pedals-cut.webp': (WIDTHS, {'moza-r3.html': STAGE, 'index.html': '(max-width: 960px) 39vw, 26vw'}),
     'optimized/cockpit-silla-hero.webp': ((640, 960, 1280, 1920, 2560), {
         'cockpit-con-silla.html': HERO, 'productos.html': HERO}),
-    'optimized/cockpit-silla-scene.webp': (COCKPIT_WIDTHS, {
+    'optimized/cockpit-silla-scene.webp': ((640, 768, 960, *COCKPIT_WIDTHS[1:]), {
         'cockpit-con-silla.html': COCKPIT, 'cockpits-simracing-ecuador.html': GUIDE}),
-    'optimized/cockpit-silla-rear.webp': (COCKPIT_WIDTHS, {
+    'optimized/cockpit-silla-rear.webp': ((640, 768, 960, *COCKPIT_WIDTHS[1:]), {
         'cockpit-con-silla.html': COCKPIT, 'soporte-volante-logitech-ecuador.html': GUIDE}),
     'optimized/cockpit-silla-cover.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),
     'optimized/cockpit-silla-folded.webp': (COCKPIT_WIDTHS, {'cockpit-con-silla.html': COCKPIT}),

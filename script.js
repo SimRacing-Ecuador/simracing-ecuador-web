@@ -249,6 +249,34 @@
     gsap.ticker.lagSmoothing(0);
   }
 
+  // Figures that change on every frame: the text node stays and only its characters change, so the page's
+  // styles are not checked again each time.
+  const write = (element, text) => {
+    const node = element.firstChild;
+    if (!node || node.nodeType !== Node.TEXT_NODE || node.nextSibling) element.textContent = text;
+    else if (node.data !== text) node.data = text;
+  };
+
+  // A held scene keeps still while the page runs past it. The browser does the holding (position: sticky),
+  // not a script one frame late: it never jumps when it starts or ends, not even under a fast finger.
+  let releases = [];
+  function hold(element, length) {
+    const track = createElement('div', 'scene-track');
+    const run = createElement('div', 'scene-run');
+    const measure = () => { run.style.height = `${length()}px`; };
+    element.before(track);
+    track.append(element, run);
+    measure();
+    ScrollTrigger.addEventListener('refreshInit', measure);
+    releases.push(() => {
+      ScrollTrigger.removeEventListener('refreshInit', measure);
+      track.replaceWith(element);
+    });
+    return track;
+  }
+  // A link to a held scene goes to where it starts.
+  const landing = (target) => target.closest('.scene-track') || target;
+
   // Smooth in-page anchors (also for index.html#... links while on the home page).
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href*="#"]');
@@ -259,8 +287,8 @@
     const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if (!target) return;
     event.preventDefault();
-    if (lenis) lenis.scrollTo(target, { duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
-    else target.scrollIntoView({ behavior: 'smooth' });
+    if (lenis) lenis.scrollTo(landing(target), { duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    else landing(target).scrollIntoView({ behavior: 'smooth' });
     if (link.classList.contains('skip-link') || target.id === 'contenido') {
       target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
@@ -593,8 +621,23 @@
       gsap.ticker.add(tick);
     }
 
+    // One picture in four is enough to start moving; the rest travels once somebody does move.
+    const opening = Math.ceil(total / 4) + 1;
+    let moved = window.scrollY > 0;
+    let waiting = 0;
+    const wake = () => {
+      if (moved) return;
+      moved = true;
+      for (; waiting > 0; waiting -= 1) loadNext();
+    };
+    ['scroll', 'wheel', 'touchstart', 'keydown'].forEach((type) => window.addEventListener(type, wake, { once: true, passive: true }));
+
     let cursor = 0;
     function loadNext() {
+      if (!moved && cursor >= opening) {
+        waiting += 1;
+        return;
+      }
       if (cursor >= order.length) return;
       const index = order[cursor];
       cursor += 1;
@@ -646,19 +689,18 @@
       const currentGear = progress < 0.015 ? 'N' : String(Math.min(gears, Math.floor(geared) + 1));
       const within = progress < 0.015 ? 0 : (progress >= 0.999 ? 1 : geared - Math.floor(geared));
       revs.style.transform = `scaleX(${within.toFixed(3)})`;
-      if (kmh !== hud.speed) { speed.textContent = kmh; hud.speed = kmh; }
-      if (currentGear !== hud.gear) { gear.textContent = currentGear; hud.gear = currentGear; }
+      if (kmh !== hud.speed) { write(speed, kmh); hud.speed = kmh; }
+      if (currentGear !== hud.gear) { write(gear, currentGear); hud.gear = currentGear; }
     }
 
+    const length = () => Math.round(window.innerHeight * (isDesktop ? 2.6 : 2.1));
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: hero,
+        trigger: hold(hero, length),
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 2.6 : 2.1))}`,
-        pin: true,
+        end: () => `+=${length()}`,
         scrub: 0.6,
-        anticipatePin: 1,
         invalidateOnRefresh: true,
       },
       // Driven by the smoothed timeline (not raw scroll) so frames and HUD glide with the scrub.
@@ -789,12 +831,10 @@
       x: () => -distance(),
       ease: 'none',
       scrollTrigger: {
-        trigger: section,
+        trigger: hold(section, distance),
         start: 'top top',
         end: () => `+=${distance()}`,
-        pin: true,
         scrub: 0.8,
-        anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           bar.style.transform = `scaleX(${self.progress.toFixed(4)})`;
@@ -872,15 +912,14 @@
       });
     };
 
+    const length = () => Math.round(window.innerHeight * (isDesktop ? 3.4 : 2.9));
     const tl = gsap.timeline({
       defaults: { ease: 'power3.out', duration: 1 },
       scrollTrigger: {
-        trigger: section,
+        trigger: hold(section, length),
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 3.4 : 2.9))}`,
-        pin: true,
+        end: () => `+=${length()}`,
         scrub: 0.8,
-        anticipatePin: 1,
         invalidateOnRefresh: true,
       },
       onUpdate() {
@@ -1248,7 +1287,7 @@
       });
       gsap.set(wheel, { rotation: state.turn });
       gsap.set(scene, { rotation: state.turn * -0.022 });
-      altitude.textContent = formatFigure(figure, altitudeAt(state.s));
+      write(altitude, formatFigure(figure, altitudeAt(state.s)));
       const name = state.s < 215 ? 'Guayaquil' : state.s < 620 ? 'Santo Domingo' : 'Quito';
       if (city.textContent !== name) city.textContent = name;
       signs.forEach((sign) => {
@@ -1296,15 +1335,14 @@
       onToggle: (self) => engine(self.isActive),
     });
 
+    const length = () => Math.round(window.innerHeight * (isDesktop ? 4.6 : 3.6));
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: section,
+        trigger: hold(pin, length),
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 4.6 : 3.6))}`,
-        pin,
+        end: () => `+=${length()}`,
         scrub: 1.1,
-        anticipatePin: 1,
         invalidateOnRefresh: true,
         onRefresh: measure,
       },
@@ -1383,21 +1421,20 @@
         y: plot.top - box.top + (point.y / 260) * plot.height,
         autoAlpha: progress > 0.002 ? 1 : 0,
       });
-      speedOut.textContent = pad(clamp(48 + (1 - (point.y - 30) / 180) * 262, 0, 330), 3);
+      write(speedOut, pad(clamp(48 + (1 - (point.y - 30) / 180) * 262, 0, 330), 3));
       items.forEach((item, index) => item.classList.toggle('is-active', progress >= 0.08 + index * 0.24));
     };
 
     if (isDesktop) {
       section.classList.add('telemetry-pinned');
+      const length = () => Math.round(window.innerHeight * 1.5);
       gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: section,
+          trigger: hold(section, length),
           start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * 1.5)}`,
-          pin: true,
+          end: () => `+=${length()}`,
           scrub: 0.6,
-          anticipatePin: 1,
           invalidateOnRefresh: true,
         },
         onUpdate() { update(this.progress()); },
@@ -1426,31 +1463,25 @@
     if (!section) return;
     const frame = $('.community-frame', section);
     const lights = $$('.start-lights span', section);
+    const track = hold(section, () => Math.round(window.innerHeight * (isDesktop ? 1.4 : 1.1)));
 
     gsap.fromTo(frame,
       { clipPath: isDesktop ? 'inset(10% 3% 10% 3% round 28px)' : 'inset(5% 3% 5% 3% round 18px)' },
-      { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true } });
-    gsap.fromTo($('.community-media img', section), { scale: 1.3, yPercent: -5 }, { scale: 1.12, yPercent: 5, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
+      { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: track, start: 'top bottom', end: 'top top', scrub: true } });
+    gsap.fromTo($('.community-media img', section), { scale: 1.3, yPercent: -5 }, { scale: 1.12, yPercent: 5, ease: 'none', scrollTrigger: { trigger: track, start: 'top bottom', end: 'bottom top', scrub: true } });
 
     gsap.from($$('.community-content > .eyebrow, .community-content > .lead, .community-actions', section), {
       y: 44,
       autoAlpha: 0,
       duration: 1.3,
       stagger: 0.08,
-      scrollTrigger: { trigger: section, start: 'top 40%', once: true },
+      scrollTrigger: { trigger: track, start: 'top 40%', once: true },
     });
 
     // Five red lights, one by one; when they go out, the track lights up.
     let lit = -1;
     ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 1.4 : 1.1))}`,
-      pin: true,
-      anticipatePin: 1,
-    });
-    ScrollTrigger.create({
-      trigger: section,
+      trigger: track,
       start: 'top 30%',
       end: () => `+=${Math.round(window.innerHeight * (isDesktop ? 1.45 : 1.2))}`,
       onUpdate: (self) => {
@@ -1669,9 +1700,14 @@
   // Every scene owns its breakpoint context, so phones can build them one task at a time. The order is the page order.
   const homeScenes = [heroScroll, setupsScroll, assemblyScroll, routeScroll, telemetryScroll, communityScroll].map((scene) => () => {
     gsap.matchMedia().add({ isDesktop: '(min-width: 961px)', isMobile: '(max-width: 960px)' }, (context) => {
+      releases = [];
       const cleanup = scene(context.conditions.isDesktop);
+      const undo = releases;
       ScrollTrigger.sort();
-      return () => { if (typeof cleanup === 'function') cleanup(); };
+      return () => {
+        undo.forEach((release) => release());
+        if (typeof cleanup === 'function') cleanup();
+      };
     });
   });
 
@@ -1756,8 +1792,8 @@
       const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
       if (target) {
         window.setTimeout(() => {
-          if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
-          else target.scrollIntoView();
+          if (lenis) lenis.scrollTo(landing(target), { immediate: true, force: true });
+          else landing(target).scrollIntoView();
           window.setTimeout(() => {
             lastY = window.scrollY;
             header?.classList.remove('is-hidden');

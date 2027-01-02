@@ -86,10 +86,12 @@ for rule in ("prefers-reduced-motion", "@view-transition", "overflow-x: clip", "
 require(not re.search(r"min-width: 5[0-9]{2}px;", css), "Spec tables must stack on phones instead of forcing horizontal scroll")
 
 # ---- Motion system ----------------------------------------------------------
-for hook in ("ScrollTrigger", "registerPlugin", "gsap.matchMedia", "containerAnimation", "scrub", "pin: true",
+for hook in ("ScrollTrigger", "registerPlugin", "gsap.matchMedia", "containerAnimation", "scrub", "function hold(", "hold(hero", "hold(pin",
              "Lenis", "prefers-reduced-motion", "menu-toggle", "sessionStorage", "playIntro", "splitLines",
              "splitWords", "ScrollTrigger.batch", "sequence/", "getVelocity"):
     require(hook in js, f"Missing motion hook in script.js: {hook}")
+require("pin: true" not in js, "Home scenes are held with position: sticky; a ScrollTrigger pin counts as a layout shift")
+require(re.search(r"\.scene-track > :first-child \{ position: sticky; top: 0; \}", css), "Missing the sticky rule that holds the home scenes")
 for hook in ("motion-ready", "motion-pending", "intro-pending", "split-line", "scroll-progress", "rev-lights"):
     require(hook in css, f"Missing motion style: {hook}")
 
